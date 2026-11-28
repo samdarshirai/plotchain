@@ -198,7 +198,8 @@ $card-tables: '.admin-users .editable-table', '.master-projects .editable-table'
   '.expense-types .editable-table', '.invoice-expenses .editable-table', '.invoice-loans .editable-table',
   '.invoice-payments .editable-table', '.invoice-loans__repayments', '.cycle-management .editable-table',
   '.ledger-register .editable-table', '.payout-approval .editable-table', '.payout-history .editable-table',
-  '.my-bookings__table', '.ticket-history__table', '.compensation-step .editable-table';
+  '.my-bookings__table', '.ticket-history__table', '.support-tickets__table', '.add-plot-emi__table',
+  '.compensation-step .editable-table';
 $zoom-table: 'table:not([data-scroll]):not([hidden] *):not(#{$card-tables})';
 
 // Phones and narrow tablets: no scroll box. A table keeps its natural column widths and the PAGE
@@ -256,6 +257,7 @@ $zoom-table: 'table:not([data-scroll]):not([hidden] *):not(#{$card-tables})';
   .app-content > :not(router-outlet):has(#{$zoom-table}) > * > :is(div, section, form, header, p, nav, app-tab-bar):not(:has(table)),
   .app-content > :not(router-outlet):has(#{$zoom-table}) > * > * > :is(div, section, form, header, p, nav, app-tab-bar):not(:has(table)) {
     contain: inline-size;
+    width: 100%; // else an item its parent does not stretch (flex-start, flex row) collapses to min-content
   }
 }
 
