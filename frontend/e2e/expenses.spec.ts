@@ -1,5 +1,5 @@
 import { expect, test, Page } from '@playwright/test';
-import { audit } from './table-audit';
+import { audit, pageOverflow } from './table-audit';
 
 // Invoice > Add / View Expense (/admin/settings/invoice-expenses). API fully mocked, so only the dev server is needed
 // (BASE_URL=http://localhost:4201 npx playwright test e2e/expenses.spec.ts).
@@ -34,7 +34,7 @@ async function setup(page: Page) {
 }
 
 const noSideScroll = (page: Page) =>
-  page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+  page.evaluate(pageOverflow).then(o => o <= 0);
 
 for (const width of [390, 800, 1280]) {
   test.describe(`expenses at ${width}px`, () => {

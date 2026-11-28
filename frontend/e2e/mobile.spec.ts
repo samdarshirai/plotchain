@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { audit, zoomableTable } from './table-audit';
 
 // Every screen each role can reach. Add new admin routes here so they are checked at phone width.
 import { ROLES } from './routes';
@@ -27,15 +28,14 @@ for (const role of ROLES) for (const width of [360, 390]) {
 
     for (const route of role.routes) {
       test(`${route} has no horizontal page overflow`, async ({ page }) => {
-        // Associate Directory is deliberately zoomable: below 1200px the page scrolls sideways with the table.
-        test.skip(route === '/admin/settings/associate-directory', 'zoomable table screen');
         await page.goto(route, { waitUntil: 'networkidle' });
         expect(new URL(page.url()).pathname).toBe(route);
         const { scrollWidth, clientWidth } = await page.evaluate(() => ({
           scrollWidth: document.documentElement.scrollWidth,
           clientWidth: document.documentElement.clientWidth
         }));
-        expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+        // A page with a table may scroll sideways (and pinch-zoom); a page without one may not.
+        if (!(await page.evaluate(zoomableTable))) expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
       });
     }
 
@@ -49,8 +49,8 @@ for (const role of ROLES) for (const width of [360, 390]) {
           await page.waitForTimeout(500);
           if (await page.locator('.projects-plots__table').count()) break;
         }
-        const w = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
-        expect(w[0]).toBeLessThanOrEqual(w[1]);
+        // The plot table keeps its natural width; the page (not a scroll box) scrolls sideways, so just check nothing is clipped.
+        expect(await page.evaluate(audit)).toEqual([]);
       });
 
       test('compensation reward tier inputs stay usable', async ({ page }) => {

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { pageOverflow } from './table-audit';
 
 for (const width of [390, 1024, 1440, 1920]) {
   test(`cycle gross income and column layout at ${width}px`, async ({ page }, testInfo) => {
@@ -56,7 +57,7 @@ for (const width of [390, 1024, 1440, 1920]) {
       const clipped = await button.evaluate(el => el.scrollWidth > el.clientWidth);
       expect(clipped).toBe(false);
     }
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    expect(await page.evaluate(pageOverflow)).toBeLessThanOrEqual(0);
     await page.screenshot({ path: testInfo.outputPath('cycle-management.png'), fullPage: true });
   });
 }

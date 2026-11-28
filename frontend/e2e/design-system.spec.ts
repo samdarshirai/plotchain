@@ -1,5 +1,6 @@
 import { expect, test, Page } from '@playwright/test';
 import { ROLES } from './routes';
+import { zoomableTable } from './table-audit';
 
 async function checkScreen(page: Page, route: string, screenshotPath: string, navigate = true): Promise<void> {
   if (navigate) { await page.goto(route, { waitUntil: 'networkidle' }); }
@@ -16,11 +17,11 @@ async function checkScreen(page: Page, route: string, screenshotPath: string, na
       if (await page.locator('.projects-plots__table').count()) { break; }
     }
   }
-  const violations = await page.evaluate(() => {
+  // A page with a table may scroll sideways below 1200px (the table keeps its width and the page zooms).
+  const zoomable = await page.evaluate(zoomableTable);
+  const violations = await page.evaluate(zoomable => {
     const problems: string[] = [];
     const root = document.documentElement;
-    // Associate Directory is deliberately zoomable below 1200px: the page scrolls sideways with the table.
-    const zoomable = location.pathname === '/admin/settings/associate-directory' && root.clientWidth < 1200;
     if (!zoomable && root.scrollWidth > root.clientWidth) { problems.push(`page overflows by ${root.scrollWidth - root.clientWidth}px`); }
     for (const th of document.querySelectorAll('thead th')) {
       if (!th.getBoundingClientRect().height) { continue; }
@@ -34,7 +35,7 @@ async function checkScreen(page: Page, route: string, screenshotPath: string, na
       if (getComputedStyle(button).backgroundColor !== 'rgb(92, 26, 42)') { problems.push(`incorrect primary CTA: ${button.textContent}`); }
     }
     return problems;
-  });
+  }, zoomable);
   expect.soft(violations, route).toEqual([]);
   await page.screenshot({ path: screenshotPath, fullPage: true, animations: 'disabled' });
 }

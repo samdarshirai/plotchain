@@ -1,5 +1,5 @@
 import { expect, test, Page } from '@playwright/test';
-import { audit } from './table-audit';
+import { audit, pageOverflow } from './table-audit';
 
 // Plot Transfer, Plot Cancel and View Cancelled Plots with one realistic, fully populated row.
 // Rule (CLAUDE.md): page never scrolls sideways at 390 / 800 / 1280px; phones scroll inside the table, desktop never.
@@ -91,7 +91,7 @@ for (const width of [390, 800, 1280]) {
       await modal.locator('input[name=mvChargePct]').fill('35');
       await expect(modal.locator('input[name=mvCharge]')).toHaveValue(/17,500/); // 35% of 50000
       await expect(modal.locator('input[name=mvRefund]')).toHaveValue(/32,500/);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+      expect(await page.evaluate(pageOverflow)).toBeLessThanOrEqual(0);
       expect(await modal.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
       await modal.locator('textarea[name=mvReason]').fill('Customer asked');
       await modal.getByRole('button', { name: 'Move money', exact: true }).click();
@@ -116,7 +116,7 @@ for (const width of [390, 800, 1280]) {
       await modal.locator('input[name=trChargePct]').fill('-1'); // below 0%: Confirm is blocked
       await expect(modal.getByRole('button', { name: 'Confirm transfer', exact: true })).toBeDisabled();
       await modal.locator('input[name=trChargePct]').fill('35');
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+      expect(await page.evaluate(pageOverflow)).toBeLessThanOrEqual(0);
       expect(await modal.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
       await modal.getByRole('button', { name: 'Confirm transfer', exact: true }).click();
       await expect.poll(() => posted).toEqual({ plotId: 'pl9', chargePct: 35, payMode: 'CASH' });
@@ -171,7 +171,7 @@ for (const width of [390, 800, 1280]) {
 
       // The popup never needs a sideways scrollbar, on the page or inside itself.
       expect(await modal.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+      expect(await page.evaluate(pageOverflow)).toBeLessThanOrEqual(0);
 
       await modal.locator('input[name=chargePct]').fill('-1');
       await expect(modal).toContainText('0 to 100');

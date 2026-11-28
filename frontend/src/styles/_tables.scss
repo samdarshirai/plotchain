@@ -191,22 +191,71 @@ th {
   border-top: 2px solid var(--border-subtle);
 }
 
-// Phones and narrow tablets: tables keep their natural column widths and scroll sideways inside
-// themselves (display:block makes the table its own scroll container, so no wrapper is needed).
-// !important because screen rules set table-layout / width / min-width on tables and cells.
+// Tables that restack into stacked cards on phones (see _admin-mobile.scss / _admin.scss). They are
+// already phone-friendly, so they keep their card layout and the old scroll-box behaviour between
+// the card breakpoint and 1199px.
+$card-tables: '.admin-users .editable-table', '.master-projects .editable-table', '.news .editable-table',
+  '.expense-types .editable-table', '.invoice-expenses .editable-table', '.invoice-loans .editable-table',
+  '.invoice-payments .editable-table', '.invoice-loans__repayments', '.cycle-management .editable-table',
+  '.ledger-register .editable-table', '.payout-approval .editable-table', '.payout-history .editable-table',
+  '.my-bookings__table', '.ticket-history__table', '.compensation-step .editable-table';
+$zoom-table: 'table:not([data-scroll]):not([hidden] *):not(#{$card-tables})';
+
+// Phones and narrow tablets: no scroll box. A table keeps its natural column widths and the PAGE
+// scrolls sideways / pinch-zooms, so the user zooms out to see every column. The rest of the screen
+// (cards, tabs, filters) is sized to the table so every box is as wide as the page.
+// Tables inside dialogs/popups/drawers, card tables and `data-scroll` tables scroll inside themselves.
+// !important because screen rules set table-layout / width / min-width / overflow on tables and cells.
 @media (max-width: 1199px) {
-  table {
-    position: relative; // contains absolutely-positioned sr-only spans so they do not widen the page
+  th,
+  td {
+    white-space: nowrap !important;
+  }
+
+  table:not([data-scroll]):not(#{$card-tables}) {
+    display: table !important;
+    width: max-content !important;
+    min-width: 100%;
+    max-width: none !important;
+    table-layout: auto !important;
+  }
+
+  // Scroll-box fallback: overlays are viewport-sized and cannot grow with the table; card tables keep their old behaviour.
+  :is([role='dialog'], [class*='modal'], [class*='dialog'], [class*='popup'], [class*='drawer'], [class*='overlay']) table,
+  #{$card-tables} {
+    position: relative;
     display: block !important;
     width: 100% !important;
-    max-width: 100%;
+    max-width: 100% !important;
+    min-width: 0;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
   }
 
-  th,
-  td {
-    white-space: nowrap !important;
+  // Card/panel wrappers clip with overflow:hidden for rounded corners; that would cut a wide table off.
+  // (Tables inside [hidden] panels, e.g. collapsed accordions, are ignored in the :has() checks.)
+  .app-content :has(#{$zoom-table}):not(:is([role='dialog'], [class*='modal'], [class*='dialog'], [class*='popup'], [class*='drawer'], [class*='overlay'])) {
+    overflow: visible !important;
+    max-width: none !important; // screen roots cap at ~1200px, which a wide table outgrows
+  }
+
+  // The top bar and the routed screen grow to the widest table.
+  app-root:has(.app-content #{$zoom-table}) {
+    display: block;
+    min-width: max-content;
+  }
+
+  .app-content > :not(router-outlet):has(#{$zoom-table}) {
+    display: block;
+    width: max-content;
+    min-width: 100%;
+  }
+
+  // Boxes without a table take the table's width: `contain: inline-size` zeroes their intrinsic
+  // width so they stretch to the screen instead of widening it. Two levels covers header/tab/filter rows.
+  .app-content > :not(router-outlet):has(#{$zoom-table}) > * > :is(div, section, form, header, p, nav, app-tab-bar):not(:has(table)),
+  .app-content > :not(router-outlet):has(#{$zoom-table}) > * > * > :is(div, section, form, header, p, nav, app-tab-bar):not(:has(table)) {
+    contain: inline-size;
   }
 }
 

@@ -1,4 +1,5 @@
 import { expect, Locator, Page, test } from '@playwright/test';
+import { pageOverflow } from './table-audit';
 
 // Layout fixtures avoid a backend dependency and never modify real records.
 test.describe.configure({ mode: 'parallel' });
@@ -48,7 +49,7 @@ async function mockSession(page: Page, role = 'ADMIN') {
 }
 
 async function noPageOverflow(page: Page) {
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+  expect(await page.evaluate(pageOverflow)).toBeLessThanOrEqual(1);
 }
 async function fitsInside(locator: Locator) {
   expect(await locator.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
@@ -93,18 +94,19 @@ for (const width of [320, 390, 768, 1024, 1440]) {
       await noPageOverflow(page);
       for (const cell of await page.locator('.projects-plots__table th, .projects-plots__table td').all()) await fitsInside(cell);
       await page.screenshot({ path: testInfo.outputPath('plots.png'), fullPage: true });
-      await page.locator('.projects-plots__row-edit').click();
+      // dispatchEvent: under mobile emulation a real click on a button far along the wide, zoomed-out page lands on the wrong cell.
+      await page.locator('.projects-plots__row-edit').dispatchEvent('click');
       const modal = page.locator('.projects-plots__modal');
       await expect(modal.locator('input[name=plotNo]')).toHaveValue('A-101');
       await fitsInside(modal);
       if (width < 768) expect(await modal.locator('input[name=plotNo]').evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
       await page.setViewportSize({ width, height: 400 });
-      await modal.locator('button[type=button]').last().click();
+      await modal.locator('button[type=button]').last().dispatchEvent('click');
       await expect(modal).toBeHidden();
-      await page.locator('.projects-plots__project-actions button').last().click();
+      await page.locator('.projects-plots__project-actions button').last().dispatchEvent('click');
       await expect(modal.locator('input[name=plotNo]')).toHaveValue('');
       await fitsInside(modal);
-      await modal.locator('button[type=button]').last().click();
+      await modal.locator('button[type=button]').last().dispatchEvent('click');
     });
 
     test('admin user password reset fits on short screens', async ({ page }) => {
@@ -122,7 +124,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
       await expect(page.locator('.projects-plots__table tbody tr')).toHaveCount(1);
       await noPageOverflow(page);
       for (const cell of await page.locator('.projects-plots__table th, .projects-plots__table td').all()) await fitsInside(cell);
-      await page.locator('.projects-plots__row-book').click();
+      await page.locator('.projects-plots__row-book').dispatchEvent('click');
       await expect(page.locator('.book-form')).toBeVisible();
       await fitsInside(page.locator('.projects-plots__modal'));
       await noPageOverflow(page);
@@ -162,7 +164,8 @@ for (const width of [320, 390, 768, 1024, 1440]) {
       await page.locator('.epin-reg__cols summary').click();
       const bounds = (await page.locator('.epin-reg__column-menu').boundingBox())!;
       expect(bounds.x).toBeGreaterThanOrEqual(0);
-      expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
+      // The menu is anchored to the table toolbar, which is as wide as the (sideways-scrolling) page.
+      expect(bounds.x + bounds.width).toBeLessThanOrEqual(await page.evaluate(() => document.documentElement.scrollWidth));
       await page.screenshot({ path: testInfo.outputPath('epins.png'), fullPage: true });
     });
   }

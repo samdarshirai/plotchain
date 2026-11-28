@@ -6,10 +6,12 @@
 - Every UI change must work at 360-390px: `npm run test:mobile`, `ADMIN_ROUTES` in `frontend/e2e/mobile.spec.ts`. Admin shell = off-canvas drawer <768px; use `minmax(0, 1fr)` in collapsing grids.
 - Page must never scroll sideways at phone width (`scrollWidth <= clientWidth`).
 
-## Tables: scroll on narrow windows, fit on desktop
+## Tables: zoomable page on phones, fit on desktop
 
-- Narrow windows and phones (<=1199px CSS px): tables keep their real columns and scroll left/right inside themselves. `frontend/src/styles/_tables.scss` makes every `table` `display:block; overflow-x:auto` with nowrap cells. No wrapper div is needed and the page itself must never scroll sideways.
+- Phones and narrow windows (<=1199px CSS px): a table keeps its natural column widths and is NOT in a scroll box. The page itself scrolls sideways and pinch-zooms, and the rest of the screen (header, tabs, filters, top bar) is sized to the table so every box is as wide as the page. `frontend/src/styles/_tables.scss` does this for every `table`; no wrapper div needed.
+- Exempt (still display:block, scroll inside themselves): tables inside dialogs/popups/drawers, `data-scroll` tables (view-cancelled-plot, 23 columns), and the card-restacking tables listed in `$card-tables` in `_tables.scss`. Add new card-restack tables to that list.
+- A page with no zoomable table must still not scroll sideways (`scrollWidth <= clientWidth`). e2e: use `zoomableTable` / `pageOverflow` / `audit` from `frontend/e2e/table-audit.ts`, not a raw scrollWidth check. They test `matchMedia('(max-width: 1199px)')`, not `innerWidth` (that is the window width under mobile emulation).
+- Under Playwright mobile emulation, real clicks on controls far to the right of a wide page can hit the wrong element; use `dispatchEvent('click')` there.
 - Desktop (>=1200px): no table may need a horizontal scrollbar. Don't give tables or cells a fixed `min-width` or wrap them in `overflow-x: auto`; text wraps and padding tightens (see the desktop block in `_tables.scss`).
-- A table too wide for any desktop (e.g. view-cancelled-plot, 23 columns) may opt in to scrolling at every width with the `data-scroll` attribute. Use sparingly.
 - Write tables as a normal `<thead>` + `<tbody>` (or use `app-editable-table`). Keep money and IDs on one line.
-- Check every new or changed table at 1280px (table container `scrollWidth <= clientWidth`). Also check at 390px and 800px (table may scroll, page must not).
+- Check every new or changed table at 1280px (table container `scrollWidth <= clientWidth`) and at 390px (table `display:table`, nothing clipped by an ancestor).
