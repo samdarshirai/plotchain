@@ -6445,7 +6445,7 @@ button.tree-explorer__vacant-card {
 
 .final-report table td.table-number,
 .final-report table td.final-report__cycle {
-  white-space: nowrap !important; // beats the desktop td wrap rule in _tables.scss; wide tables stack instead
+  white-space: nowrap !important; // beats the desktop td wrap rule in _tables.scss; the table has data-scroll and scrolls inside itself
 }
 
 .final-report__filter label {

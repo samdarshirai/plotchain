@@ -33,7 +33,7 @@ import { formatInr } from '../../shared/utils/plot-grid.util';
         </label>
       </div>
       <section class="card final-report__table-card" *ngIf="data as d">
-        <table class="final-report__table">
+        <table class="final-report__table" data-scroll>
           <thead><tr>
             <th>{{ 'admin.finalReport.columnCycle' | translate }}</th>
             <th class="table-number">{{ 'admin.finalReport.totalBusiness' | translate }}</th>
