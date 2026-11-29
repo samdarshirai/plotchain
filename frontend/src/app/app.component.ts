@@ -107,13 +107,13 @@ export class AppComponent implements OnInit, OnDestroy {
     this.router.navigate([realm === 'admin' ? '/admin/login' : '/login']);
   }
 
-  // Dashboards keep the real phone layout; every other screen is the desktop layout scaled to fit
-  // (a 1200px-wide viewport: the phone breakpoints stay dormant). Meta is swapped on each navigation.
+  // Dashboards and the login screens keep the real phone layout; every other screen is the desktop layout
+  // scaled to fit (a 1200px-wide viewport: the phone breakpoints stay dormant). Swapped on each navigation.
   private updateViewport(url: string): void {
     const path = url.split(/[?#]/)[0];
-    const dashboard = path === '/dashboard' || path === '/admin/dashboard';
+    const responsive = ['/dashboard', '/admin/dashboard', '/login', '/admin/login'].includes(path);
     document.querySelector('meta[name=viewport]')?.setAttribute(
-      'content', dashboard ? 'width=device-width, initial-scale=1' : 'width=1200');
+      'content', responsive ? 'width=device-width, initial-scale=1' : 'width=1200');
   }
 
   private updateSetupRouteState(url: string): void {

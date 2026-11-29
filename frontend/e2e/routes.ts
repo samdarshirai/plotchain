@@ -16,8 +16,9 @@ export const ASSOCIATE_ROUTES = [
   '/messages', '/messages/new', '/change-password'
 ];
 
-// Dashboards keep the real phone layout; all other screens are the desktop layout scaled to a 1200px viewport.
+// Dashboards (and login) keep the real phone layout; all other screens are the desktop layout scaled to a 1200px viewport.
 export const isDashboard = (route: string) => route === '/dashboard' || route === '/admin/dashboard';
+export const LOGIN_ROUTES = ['/login', '/admin/login'];
 
 export const ROLES = [
   { name: 'admin', user: 'ADMIN_USER', pass: 'ADMIN_PASSWORD', defaults: ['admin', 'ChangeMe123!'], routes: ADMIN_ROUTES, home: '/admin/dashboard' },

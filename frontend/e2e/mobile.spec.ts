@@ -3,7 +3,7 @@ import { audit, zoomableTable } from './table-audit';
 
 // Every screen each role can reach. Add new admin routes here so they are checked at phone width.
 import { loginAs } from './login';
-import { ROLES, isDashboard } from './routes';
+import { LOGIN_ROUTES, ROLES, isDashboard } from './routes';
 
 for (const role of ROLES) for (const width of [360, 390]) {
   test.describe(`${role.name} at ${width}px`, () => {
@@ -72,5 +72,24 @@ for (const role of ROLES) for (const width of [360, 390]) {
       await page.locator('.mobile-drawer-backdrop').click({ position: { x: width - 5, y: 400 } });
       await expect(sidebar).toBeHidden();
     });
+  });
+}
+
+for (const width of [360, 390]) {
+  test.describe(`login at ${width}px`, () => {
+    test.use({ viewport: { width, height: 800 }, isMobile: true, hasTouch: true });
+    for (const route of LOGIN_ROUTES) {
+      test(`${route} is phone-sized and does not scroll sideways`, async ({ page }) => {
+        await page.goto(route, { waitUntil: 'networkidle' });
+        expect(new URL(page.url()).pathname).toBe(route);
+        const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+          scrollWidth: document.documentElement.scrollWidth,
+          clientWidth: document.documentElement.clientWidth
+        }));
+        expect(clientWidth).toBe(width);
+        expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+        await expect(page.locator('.login-form input[type=password]')).toBeVisible();
+      });
+    }
   });
 }
