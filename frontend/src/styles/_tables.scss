@@ -351,3 +351,19 @@ table[data-scroll] {
 @media print {
   .table-tools { display: none !important; }
 }
+
+// Money never breaks mid-number (CLAUDE.md: keep money on one line). !important beats the desktop
+// wrap block above and the per-screen `td { overflow-wrap: anywhere }` rules.
+td:is(.table-money, .table-number) {
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+}
+
+// A fixed layout would let a one-line amount spill into the next cell; auto layout sizes columns
+// around the amounts and the text columns wrap instead.
+@media (min-width: 1200px) {
+  table:has(td:is(.table-money, .table-number)) {
+    table-layout: auto !important;
+  }
+}

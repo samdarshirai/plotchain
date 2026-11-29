@@ -42,6 +42,9 @@ export interface EditableTableColumn {
   total?: (rows: Record<string, string | number>[]) => string;
 }
 
+// Formatted money ("₹1,00,000", "-₹50", "10 INR"): such cells stay on one line (.table-money in _tables.scss).
+export const isMoney = (v: unknown): boolean => /^[-−+]?\s*₹|\bINR\b/.test(String(v ?? ''));
+
 // Sums a column of pre-formatted money cells ("₹1,00,000", "50,000", "10 INR") and formats the
 // result like its first non-empty cell: same prefix/suffix, same decimals, Indian grouping.
 // ponytail: parses display text; swap for raw numbers if a column ever formats non-numerically.
@@ -87,6 +90,7 @@ export function sumColumn(values: (string | number | undefined)[]): string {
             [attr.data-label]="column.label"
             [class.editable-table__cell--ellipsis]="!!column.ellipsis"
             [class.editable-table__cell--bold]="!!column.bold"
+            [class.table-money]="isMoney(row[column.key])"
             [class.editable-table__cell--fit-md]="column.fitText && fitSize(row[column.key]) === 'md'"
             [class.editable-table__cell--fit-sm]="column.fitText && fitSize(row[column.key]) === 'sm'"
             [attr.title]="column.ellipsis ? row[column.key] : null"
@@ -150,7 +154,7 @@ export function sumColumn(values: (string | number | undefined)[]): string {
         <tr>
           <td *ngIf="selectable"></td>
           <td *ngIf="serial" class="table__sno"></td>
-          <td *ngFor="let t of totalRow" [attr.data-label]="t.label">{{ t.value }}</td>
+          <td *ngFor="let t of totalRow" [attr.data-label]="t.label" [class.table-money]="isMoney(t.value)">{{ t.value }}</td>
           <td *ngIf="!readOnly"></td>
         </tr>
       </tfoot>
@@ -216,6 +220,7 @@ export class EditableTableComponent implements OnChanges {
   }
 
   readonly fitSize = fitSize;
+  readonly isMoney = isMoney;
 
   trackByIndex(index: number): number {
     return index;

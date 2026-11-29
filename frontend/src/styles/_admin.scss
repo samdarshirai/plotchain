@@ -1032,7 +1032,7 @@
   font-size: 1rem;
   font-weight: 600;
   color: var(--text-primary);
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 
 .cycle-metric--hero .cycle-metric__value {
@@ -1227,7 +1227,7 @@
   min-width: 0;
 }
 
-// Keep every column visible on desktop; long amounts and action text wrap in place.
+// Keep every column visible on desktop; action text wraps in place, amounts stay on one line (.table-money).
 @media (min-width: 769px) {
   .cycle-management .editable-table {
     table-layout: fixed;

@@ -261,7 +261,7 @@ type Panel =
                   <td class="table__sno" [attr.data-label]="'common.serialNo' | translate">{{ (page?.page ?? 0) * (page?.size ?? 0) + i + 1 }}</td>
                   <td [attr.data-label]="'admin.epinRegister.colBatch' | translate">{{ p.batchId }}</td>
                   <td class="epin-register__code" [attr.data-label]="'admin.epinRegister.colCode' | translate">{{ p.code }}</td>
-                  <td class="epin-register__amount" [attr.data-label]="'admin.epinRegister.colAmount' | translate">{{ amount(p) | currency:'INR':'symbol':'1.0-0' }}</td>
+                  <td class="epin-register__amount table-number" [attr.data-label]="'admin.epinRegister.colAmount' | translate">{{ amount(p) | currency:'INR':'symbol':'1.0-0' }}</td>
                   <td [attr.data-label]="'admin.epinRegister.colCreated' | translate">{{ datePipe.transform(p.generatedAt, 'd MMM y, h:mm:ss a', '+0530') }}</td>
                   <td class="editable-table__cell--bold" [attr.data-label]="'admin.epinRegister.colAssignedAssociateId' | translate">{{ userId(p.allocatedTo) }}</td>
                   <td [attr.data-label]="'admin.epinRegister.colAssignedAssociateName' | translate">{{ assocName(p.allocatedTo) }}</td>

@@ -244,8 +244,8 @@ const PLOT_TYPE_LABELS: Record<PlotType, string> = {
                 <td>{{ plot.plotNo }}</td>
                 <td>{{ plotTypeLabel(plot.plotType) }}</td>
                 <td>{{ plot.areaSqft }}</td>
-                <td>{{ plot.rate | currency:'INR':'symbol':'1.0-0' }}</td>
-                <td>{{ plot.price | currency:'INR':'symbol':'1.0-0' }}</td>
+                <td class="table-number">{{ plot.rate | currency:'INR':'symbol':'1.0-0' }}</td>
+                <td class="table-number">{{ plot.price | currency:'INR':'symbol':'1.0-0' }}</td>
                 <td>
                   <span class="projects-step__status-pill" [ngClass]="plotStatusClass(plot.status)">
                     {{ plotStatusLabel(plot.status) }}
@@ -270,7 +270,7 @@ const PLOT_TYPE_LABELS: Record<PlotType, string> = {
                 <td></td>
                 <td [attr.data-label]="'setup.projects.areaLabel' | translate">{{ totalArea }}</td>
                 <td></td>
-                <td [attr.data-label]="'setup.projects.priceLabel' | translate">{{ totalPrice | currency:'INR':'symbol':'1.0-0' }}</td>
+                <td class="table-number" [attr.data-label]="'setup.projects.priceLabel' | translate">{{ totalPrice | currency:'INR':'symbol':'1.0-0' }}</td>
                 <td></td>
                 <td></td>
               </tr>

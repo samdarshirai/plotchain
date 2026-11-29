@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { pageOverflow } from './table-audit';
 
-for (const width of [390, 1024, 1440, 1920]) {
+for (const width of [390, 1024, 1200, 1440, 1920]) { // 1200 = every phone (non-dashboard screens render at width=1200)
   test(`cycle gross income and column layout at ${width}px`, async ({ page }, testInfo) => {
-    await page.setViewportSize({ width, height: 900 });
+    await page.setViewportSize({ width, height: 1100 }); // tall enough that the Credit Wallets row is not near the fold at 1200px
     await page.addInitScript(() => {
       localStorage.setItem('plotchain.auth.admin.token', `e30.${btoa(JSON.stringify({ exp: 4102444800 }))}.test`);
       localStorage.setItem('plotchain.auth.admin.role', 'ADMIN');
@@ -53,6 +53,11 @@ for (const width of [390, 1024, 1440, 1920]) {
       expect(aligned).toBe(true);
       const bounds = await table.locator('tbody tr:first-child td').evaluateAll(cells => cells.every(cell => cell.scrollWidth <= cell.clientWidth + 1));
       expect(bounds).toBe(true);
+      // Money stays on one line (CLAUDE.md), in table cells and the current-cycle stat cards.
+      const wrapped = await page.locator('td.table-money, .cycle-metric__value').evaluateAll(els => els
+        .filter(el => { const r = document.createRange(); r.selectNodeContents(el); return new Set(Array.from(r.getClientRects()).map(x => Math.round(x.top))).size > 1; })
+        .map(el => el.textContent));
+      expect(wrapped).toEqual([]);
       await expect(button).toBeInViewport();
       const clipped = await button.evaluate(el => el.scrollWidth > el.clientWidth);
       expect(clipped).toBe(false);

@@ -382,3 +382,24 @@ describe('EditableTableComponent custom total', () => {
     expect(cells[1].textContent).toContain('2 rows');
   });
 });
+
+describe('EditableTableComponent money cells', () => {
+  it('marks formatted amounts (body and Total row) with table-money so they never wrap', async () => {
+    await TestBed.configureTestingModule({ imports: [EditableTableComponent] }).compileComponents();
+    const fixture = TestBed.createComponent(EditableTableComponent);
+    fixture.componentInstance.serial = false;
+    fixture.componentInstance.readOnly = true;
+    fixture.componentInstance.columns = [
+      { key: 'period', label: 'Period', type: 'text' },
+      { key: 'amount', label: 'Amount', type: 'text', sum: true }
+    ];
+    fixture.componentInstance.rows = [{ period: '2026-01-01 – 2026-01-15', amount: '₹1,00,000' }, { period: 'x', amount: '-₹500' }];
+    fixture.componentInstance.ngOnChanges();
+    fixture.detectChanges();
+    const body = fixture.nativeElement.querySelectorAll('tbody tr:first-child td');
+    expect(body[0].classList).not.toContain('table-money');
+    expect(body[1].classList).toContain('table-money');
+    expect(fixture.nativeElement.querySelectorAll('tbody tr')[1].querySelectorAll('td')[1].classList).toContain('table-money');
+    expect(fixture.nativeElement.querySelectorAll('tfoot td')[1].classList).toContain('table-money');
+  });
+});
