@@ -33,9 +33,10 @@ const TAB_ROUTES = [
 ];
 
 const IDENTITY_KEYS = ['associateId', 'name', 'memberId'];
-const DOWNLINE_KEYS = ['paymentDate', 'associateId', 'name', 'direct', 'matching', 'royalty', 'rewards', 'totalIncome',
+// No Rewards column: rewards are paid separately and show only on the Reward tab (CLAUDE.md).
+const DOWNLINE_KEYS = ['paymentDate', 'associateId', 'name', 'direct', 'matching', 'royalty', 'totalIncome',
   'tds', 'processing', 'payable', 'paidStatus'];
-const DOWNLINE_MONEY = ['direct', 'matching', 'royalty', 'rewards', 'totalIncome', 'tds', 'processing', 'payable'] as const;
+const DOWNLINE_MONEY = ['direct', 'matching', 'royalty', 'totalIncome', 'tds', 'processing', 'payable'] as const;
 
 const MATCHING_KEYS = ['bflb', 'bfrb', 'nlb', 'nrb', 'tlb', 'trb', 'clb', 'crb'];
 
@@ -382,9 +383,9 @@ export class IncomeStatementComponent implements OnInit, OnDestroy {
   }
 
   // My Downline Income Report: one row per downline associate x cycle covering
-  // Direct, Matching, Royalty and Rewards, then a Total row.
+  // Direct, Matching and Royalty (Rewards excluded, paid separately), then a Total row.
   private buildDownlineColumns(): void {
-    const keys = ['PaymentDate', 'AssociateId', 'AssociateName', 'DirectIncome', 'MatchingIncome', 'RoyaltyIncome', 'Rewards', 'TotalIncome',
+    const keys = ['PaymentDate', 'AssociateId', 'AssociateName', 'DirectIncome', 'MatchingIncome', 'RoyaltyIncome', 'TotalIncome',
       'Tds', 'ProcessingFee', 'PayableAmount', 'PaidStatus'];
     this.translate
       .get(keys.map(k => 'incomeStatement.column' + k))
@@ -413,7 +414,6 @@ export class IncomeStatementComponent implements OnInit, OnDestroy {
         direct: r.gross.DIRECT ?? 0,
         matching: r.gross.MATCHING ?? 0,
         royalty: r.gross.ROYALTY ?? 0,
-        rewards: r.gross.REWARD ?? 0,
         totalIncome: r.totalGross,
         tds: r.tds,
         processing: r.adminCharges,

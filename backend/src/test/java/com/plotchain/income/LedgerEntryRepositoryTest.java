@@ -492,14 +492,14 @@ class LedgerEntryRepositoryTest {
     }
 
     @Test
-    void summariseDownlineCoversFourIncomeTypesAndExcludesUnlistedAssociatesAndSponsorMatching() {
+    void summariseDownlineCoversThreeIncomeTypesAndExcludesUnlistedAssociatesSponsorMatchingAndReward() {
         Associate a = seedAssociate();
         Associate outsider = seedAssociate();
         Cycle cycle = seedCycle();
         Instant paidAt = Instant.parse("2026-10-20T10:00:00Z");
         for (IncomeType type : IncomeType.values()) {
             LedgerEntry entry = newEntry(a.getId(), cycle.getId(), type, UUID.randomUUID());
-            // Only the newly included types are paid; Sponsor Matching must not affect metadata.
+            // Royalty is paid; paid Sponsor Matching and Reward rows must not affect metadata.
             if (type == IncomeType.ROYALTY || type == IncomeType.REWARD) {
                 entry.setFulfilledAt(paidAt);
             } else if (type == IncomeType.SPONSOR_MATCHING) {
@@ -518,19 +518,19 @@ class LedgerEntryRepositoryTest {
         assertThat(row.getDirect()).isEqualByComparingTo("100.00");
         assertThat(row.getMatching()).isEqualByComparingTo("100.00");
         assertThat(row.getRoyalty()).isEqualByComparingTo("100.00");
-        assertThat(row.getReward()).isEqualByComparingTo("100.00");
+        assertThat(row.getReward()).isEqualByComparingTo("0");
         assertThat(row.getSponsorMatching()).isEqualByComparingTo("0");
-        assertThat(row.getTotalGross()).isEqualByComparingTo("400.00");
-        assertThat(row.getTds()).isEqualByComparingTo("20.00");
-        assertThat(row.getAdminCharges()).isEqualByComparingTo("16.00");
-        assertThat(row.getTotalNet()).isEqualByComparingTo("364.00");
-        assertThat(row.getEntryCount()).isEqualTo(4);
-        assertThat(row.getPaidCount()).isEqualTo(2);
+        assertThat(row.getTotalGross()).isEqualByComparingTo("300.00");
+        assertThat(row.getTds()).isEqualByComparingTo("15.00");
+        assertThat(row.getAdminCharges()).isEqualByComparingTo("12.00");
+        assertThat(row.getTotalNet()).isEqualByComparingTo("273.00");
+        assertThat(row.getEntryCount()).isEqualTo(3);
+        assertThat(row.getPaidCount()).isEqualTo(1);
         assertThat(row.getPaidAt()).isEqualTo(paidAt);
     }
 
     @Test
-    void summariseDownlineIncludesRoyaltyOnlyAndRewardOnlyAssociates() {
+    void summariseDownlineIncludesRoyaltyOnlyAssociatesButNotRewardOnlyOnes() {
         Associate royaltyOnly = seedAssociate();
         Associate rewardOnly = seedAssociate();
         Cycle cycle = seedCycle();
@@ -542,20 +542,20 @@ class LedgerEntryRepositoryTest {
         ledgerEntryRepository.flush();
 
         List<LedgerSummaryRow> rows = ledgerEntryRepository.summariseDownline(List.of(royaltyOnly.getId(), rewardOnly.getId()), null, null);
-        assertThat(rows).hasSize(2);
-        for (LedgerSummaryRow row : rows) {
-            boolean isRoyalty = row.getAssociateId().equals(royaltyOnly.getId());
-            assertThat(row.getRoyalty()).isEqualByComparingTo(isRoyalty ? "100" : "0");
-            assertThat(row.getReward()).isEqualByComparingTo(isRoyalty ? "0" : "100");
-            assertThat(row.getDirect()).isEqualByComparingTo("0");
-            assertThat(row.getMatching()).isEqualByComparingTo("0");
-            assertThat(row.getTotalGross()).isEqualByComparingTo("100");
-            assertThat(row.getTds()).isEqualByComparingTo("5");
-            assertThat(row.getAdminCharges()).isEqualByComparingTo("4");
-            assertThat(row.getTotalNet()).isEqualByComparingTo("91");
-            assertThat(row.getEntryCount()).isEqualTo(1);
-            assertThat(row.getPaidCount()).isEqualTo(isRoyalty ? 1 : 0);
-            assertThat(row.getPaidAt()).isEqualTo(isRoyalty ? paidAt : null);
-        }
+        // Rewards are paid separately: a Reward-only associate has no downline income row.
+        assertThat(rows).hasSize(1);
+        LedgerSummaryRow row = rows.get(0);
+        assertThat(row.getAssociateId()).isEqualTo(royaltyOnly.getId());
+        assertThat(row.getRoyalty()).isEqualByComparingTo("100");
+        assertThat(row.getReward()).isEqualByComparingTo("0");
+        assertThat(row.getDirect()).isEqualByComparingTo("0");
+        assertThat(row.getMatching()).isEqualByComparingTo("0");
+        assertThat(row.getTotalGross()).isEqualByComparingTo("100");
+        assertThat(row.getTds()).isEqualByComparingTo("5");
+        assertThat(row.getAdminCharges()).isEqualByComparingTo("4");
+        assertThat(row.getTotalNet()).isEqualByComparingTo("91");
+        assertThat(row.getEntryCount()).isEqualTo(1);
+        assertThat(row.getPaidCount()).isEqualTo(1);
+        assertThat(row.getPaidAt()).isEqualTo(paidAt);
     }
 }

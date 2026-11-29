@@ -15,3 +15,7 @@
 - Desktop (>=1200px): no table may need a horizontal scrollbar. Don't give tables or cells a fixed `min-width` or wrap them in `overflow-x: auto`; text wraps and padding tightens (see the desktop block in `_tables.scss`).
 - Write tables as a normal `<thead>` + `<tbody>` (or use `app-editable-table`). Keep money and IDs on one line.
 - Check every new or changed table at 1280px (table container `scrollWidth <= clientWidth`) and at 390px (table `display:table`, nothing clipped by an ancestor).
+
+## Rewards are paid separately (decided 2026-11-29)
+
+- Reward amounts never appear in, or get added to, income tables and totals: Income Statement All tab and My Downline Income Report (`LedgerEntryRepository#summarise` / `#summariseDownline` exclude REWARD), admin Ledger Register Summary tab. They show only on the dedicated Reward screens: `/income-statement/reward`, admin Ledger Register Reward tab, My Account rank tiers. Cycle Management keeps its own separate Reward column (its Total Income excludes Reward).

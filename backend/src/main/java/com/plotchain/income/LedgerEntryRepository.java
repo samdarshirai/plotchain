@@ -220,22 +220,22 @@ public interface LedgerEntryRepository extends JpaRepository<LedgerEntry, UUID> 
     }
 
     // Associate "My Downline Income Report": same per associate x cycle rows as summarise, but for
-    // a set of associates and DIRECT, MATCHING, ROYALTY and REWARD entries. Totals, deductions
-    // and payment metadata cover all four types. Unpaged (ponytail: rows = downline x cycles; add paging/cycle param if large).
+    // a set of associates and DIRECT, MATCHING and ROYALTY entries. REWARD is paid separately and
+    // excluded (see CLAUDE.md "Rewards are paid separately"). Totals, deductions and payment metadata cover the three types. Unpaged (ponytail: rows = downline x cycles; add paging/cycle param if large).
     @Query("""
         SELECT l.associateId AS associateId, l.cycleId AS cycleId,
           COALESCE(SUM(CASE WHEN l.incomeType = com.plotchain.income.IncomeType.DIRECT THEN l.grossAmount ELSE 0 END), 0) AS direct,
           COALESCE(SUM(CASE WHEN l.incomeType = com.plotchain.income.IncomeType.MATCHING THEN l.grossAmount ELSE 0 END), 0) AS matching,
           0 AS sponsorMatching,
           COALESCE(SUM(CASE WHEN l.incomeType = com.plotchain.income.IncomeType.ROYALTY THEN l.grossAmount ELSE 0 END), 0) AS royalty,
-          COALESCE(SUM(CASE WHEN l.incomeType = com.plotchain.income.IncomeType.REWARD THEN l.grossAmount ELSE 0 END), 0) AS reward,
+          0 AS reward,
           COALESCE(SUM(l.grossAmount), 0) AS totalGross, COALESCE(SUM(l.tdsDeduction), 0) AS tds,
           COALESCE(SUM(l.adminDeduction), 0) AS adminCharges, COALESCE(SUM(l.netAmount), 0) AS totalNet,
           COUNT(l) AS entryCount, COUNT(l.fulfilledAt) AS paidCount, MAX(l.fulfilledAt) AS paidAt
         FROM LedgerEntry l
         WHERE l.associateId IN :associateIds
         AND l.incomeType IN (com.plotchain.income.IncomeType.DIRECT, com.plotchain.income.IncomeType.MATCHING,
-          com.plotchain.income.IncomeType.ROYALTY, com.plotchain.income.IncomeType.REWARD)
+          com.plotchain.income.IncomeType.ROYALTY)
         AND (CAST(:from AS timestamp) IS NULL OR l.createdAt >= :from)
         AND (CAST(:toExclusive AS timestamp) IS NULL OR l.createdAt < :toExclusive)
         AND l.cycleId IN (SELECT c.id FROM Cycle c WHERE c.status = com.plotchain.cycle.CycleStatus.CLOSED)

@@ -271,6 +271,7 @@ describe('LedgerRegisterComponent', () => {
     const keys = fixture.componentInstance.registerColumns.map(c => c.key);
     expect(keys.slice(0, 5)).toEqual(['associateId', 'name', 'cyclePeriod', 'DIRECT', 'MATCHING']);
     expect(keys.slice(-5)).toEqual(['totalGross', 'tds', 'adminCharges', 'totalNet', 'payStatus']);
+    expect(keys).not.toContain('REWARD'); // rewards are paid separately
     const rowText: string = fixture.nativeElement.querySelector('.editable-table tbody tr').textContent;
     expect(rowText).toContain('Jane Doe');
     expect(rowText).toContain('1,000');

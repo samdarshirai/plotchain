@@ -49,8 +49,8 @@ const SUMMARY_TYPES = [
   { type: 'DIRECT', labelKey: 'incomeStatement.columnDirectIncome' },
   { type: 'MATCHING', labelKey: 'incomeStatement.columnMatchingIncome' },
   { type: 'SPONSOR_MATCHING', labelKey: 'incomeStatement.columnSponsorMatchingIncome' },
-  { type: 'ROYALTY', labelKey: 'incomeStatement.columnRoyaltyBonus' },
-  { type: 'REWARD', labelKey: 'incomeStatement.columnReward' }
+  { type: 'ROYALTY', labelKey: 'incomeStatement.columnRoyaltyBonus' }
+  // No REWARD: rewards are paid separately and show only on the Reward tab (CLAUDE.md).
 ];
 
 const LEG_FIELD: Record<string, string> = {

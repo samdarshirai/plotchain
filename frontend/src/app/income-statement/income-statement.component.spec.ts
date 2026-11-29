@@ -131,7 +131,7 @@ describe('IncomeStatementComponent', () => {
         columnDesignation: 'Designation', columnDate: 'Date', columnPayStatus: 'Pay Status',
         columnPaymentDate: 'Payment Date', columnRemarks: 'Remarks', statusAchieved: 'Achieved', statusPending: 'Pending',
         statusInProgress: 'In progress', leftLeg: 'Left leg', rightLeg: 'Right leg', columnAchieved: 'Achieved', columnMatchingVolume: 'Matching Income Volume', payStatusPaid: 'Paid', payStatusUnpaid: 'Unpaid', payStatusPartial: 'Partially Paid', totalRow: 'Total',
-        columnRoyaltyIncome: 'Royalty Income', columnRewards: 'Rewards', columnDirectIncome: 'Direct Income', columnSponsorIncome: 'Sponsor Income', columnTotalIncome: 'Total Income', columnTds: 'TDS',
+        columnRoyaltyIncome: 'Royalty Income', columnDirectIncome: 'Direct Income', columnSponsorIncome: 'Sponsor Income', columnTotalIncome: 'Total Income', columnTds: 'TDS',
         columnProcessingCharge: 'Processing Charge', columnPayableAmount: 'Payable Amount', columnPaidStatus: 'Paid Status',
         tabDownline: 'My Downline Income Report', columnSNo: 'S No', columnProcessingFee: 'Processing Fee',
         columnAssociateId: 'Associate ID', columnAssociateName: 'Name',
@@ -214,8 +214,8 @@ describe('IncomeStatementComponent', () => {
   describe('My Downline Income Report', () => {
     const DOWNLINE_URL = '/api/associates/me/downline-income';
     const downlineRows = [
-      summaryRow({ associateUserId: 'AS002', associateName: 'Ravi', gross: { DIRECT: 1000, MATCHING: 500, ROYALTY: 300, REWARD: 200 },
-        totalGross: 2000, tds: 40, adminCharges: 100, totalNet: 1860, entryCount: 4, paidCount: 2 }),
+      summaryRow({ associateUserId: 'AS002', associateName: 'Ravi', gross: { DIRECT: 1000, MATCHING: 500, ROYALTY: 300 },
+        totalGross: 1800, tds: 36, adminCharges: 90, totalNet: 1674, entryCount: 3, paidCount: 2 }),
       summaryRow({ associateUserId: 'AS003', associateName: 'Sita', cycleId: 'c0', cyclePeriodStart: '2025-12-16',
         cyclePeriodEnd: '2025-12-31', gross: { MATCHING: 200 }, totalGross: 200, tds: 4, adminCharges: 10, totalNet: 186,
         entryCount: 1, paidCount: 0, paidAt: null })
@@ -231,44 +231,40 @@ describe('IncomeStatementComponent', () => {
     it('lists each downline associate x cycle, then a Total row summing every money column', () => {
       const c = fixture.componentInstance;
       expect(c.statementColumns.map(col => col.label)).toEqual(['Payment Date', 'Associate ID', 'Name',
-        'Direct Income', 'Matching Income', 'Royalty Income', 'Rewards', 'Total Income', 'TDS', 'Processing Fee', 'Payable Amount', 'Paid Status']);
+        'Direct Income', 'Matching Income', 'Royalty Income', 'Total Income', 'TDS', 'Processing Fee', 'Payable Amount', 'Paid Status']);
       expect(c.statementRows[0]).toEqual({
         paymentDate: '20 Jan 2026, 15:30:00', associateId: 'AS002', name: 'Ravi',
-        direct: '₹1,000', matching: '₹500', royalty: '₹300', rewards: '₹200', totalIncome: '₹2,000', tds: '₹40', processing: '₹100',
-        payable: '₹1,860', paidStatus: 'Partially Paid'
+        direct: '₹1,000', matching: '₹500', royalty: '₹300', totalIncome: '₹1,800', tds: '₹36', processing: '₹90',
+        payable: '₹1,674', paidStatus: 'Partially Paid'
       });
       expect(c.statementRows[1]['paidStatus']).toBe('Unpaid');
       expect(c.statementRows[2]).toEqual({
         _total: '1', paymentDate: 'Total', associateId: '', name: '',
-        direct: '₹1,000', matching: '₹700', royalty: '₹300', rewards: '₹200', totalIncome: '₹2,200', tds: '₹44', processing: '₹110',
-        payable: '₹2,046', paidStatus: ''
+        direct: '₹1,000', matching: '₹700', royalty: '₹300', totalIncome: '₹2,000', tds: '₹40', processing: '₹100',
+        payable: '₹1,860', paidStatus: ''
       });
     });
 
-    it('renders Royalty-only and Rewards-only associates with zero for absent income types', () => {
+    it('renders a Royalty-only associate with zero for absent income types and no Rewards column', () => {
       routeData$.next({ incomeType: 'DOWNLINE' });
       httpMock.expectOne(DOWNLINE_URL).flush([
         summaryRow({ associateUserId: 'AS004', gross: { ROYALTY: 300 }, totalGross: 300,
-          tds: 6, adminCharges: 15, totalNet: 279, entryCount: 1, paidCount: 1 }),
-        summaryRow({ associateUserId: 'AS005', gross: { REWARD: 200 }, totalGross: 200,
-          tds: 4, adminCharges: 10, totalNet: 186, entryCount: 1, paidCount: 0, paidAt: null })
+          tds: 6, adminCharges: 15, totalNet: 279, entryCount: 1, paidCount: 1 })
       ]);
       fixture.detectChanges();
       const rows = fixture.componentInstance.statementRows;
       expect(rows[0]).toEqual(jasmine.objectContaining({
-        direct: '₹0', matching: '₹0', royalty: '₹300', rewards: '₹0', totalIncome: '₹300', paidStatus: 'Paid'
+        direct: '₹0', matching: '₹0', royalty: '₹300', totalIncome: '₹300', paidStatus: 'Paid'
       }));
+      expect(rows[0]['rewards']).toBeUndefined();
       expect(rows[1]).toEqual(jasmine.objectContaining({
-        direct: '₹0', matching: '₹0', royalty: '₹0', rewards: '₹200', totalIncome: '₹200',
-        paymentDate: '—', paidStatus: 'Unpaid'
-      }));
-      expect(rows[2]).toEqual(jasmine.objectContaining({
-        royalty: '₹300', rewards: '₹200', totalIncome: '₹500', tds: '₹10', processing: '₹25', payable: '₹465'
+        royalty: '₹300', totalIncome: '₹300', tds: '₹6', processing: '₹15', payable: '₹279'
       }));
       const headers = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('thead th'))
         .map(th => th.textContent ?? '');
       expect(headers[6]).toContain('Royalty Income');
-      expect(headers[7]).toContain('Rewards');
+      expect(headers[7]).toContain('Total Income');
+      expect(headers.some(h => h.includes('Rewards'))).toBeFalse();
       expect(fixture.nativeElement.querySelector('tbody').textContent).toContain('₹300');
     });
 
@@ -293,12 +289,11 @@ describe('IncomeStatementComponent', () => {
       expect(c.statementRows[0]['associateId']).toBe('AS003');
       expect(c.statementRows[1]).toEqual({
         _total: '1', paymentDate: 'Total', associateId: '', name: '', direct: '₹0', matching: '₹200',
-        royalty: '₹0', rewards: '₹0', totalIncome: '₹200', tds: '₹4', processing: '₹10', payable: '₹186', paidStatus: ''
+        royalty: '₹0', totalIncome: '₹200', tds: '₹4', processing: '₹10', payable: '₹186', paidStatus: ''
       });
       c.onDownlineCycleChange('c1');
       expect(c.statementRows[1]['royalty']).toBe('₹300');
-      expect(c.statementRows[1]['rewards']).toBe('₹200');
-      expect(c.statementRows[1]['totalIncome']).toBe('₹2,000');
+      expect(c.statementRows[1]['totalIncome']).toBe('₹1,800');
       c.onDownlineCycleChange('missing');
       expect(c.statementRows).toEqual([]);
       httpMock.expectNone(DOWNLINE_URL);
