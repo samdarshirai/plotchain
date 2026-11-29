@@ -1907,7 +1907,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.625rem;
-  min-width: 240px;
+  min-width: 0;
 }
 
 .payout-approval__action-group {
@@ -1922,7 +1922,10 @@
   }
 
   input[type='text'] {
+    flex: 1 1 6rem;
     width: 158px;
+    max-width: 158px;
+    min-width: 0;
     padding: 0.5rem 0.625rem;
     font-size: 0.8125rem;
   }
@@ -5459,7 +5462,7 @@ button.tree-explorer__vacant-card {
 
 .master-projects__actions {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap; // the fixed 20% Actions column is narrower than three buttons side by side at 1200px
   gap: 0.375rem;
 
   .brand-button {
