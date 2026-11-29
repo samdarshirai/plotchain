@@ -34,9 +34,9 @@ const TAB_ROUTES = [
 
 const IDENTITY_KEYS = ['associateId', 'name', 'memberId'];
 // No Rewards column: rewards are paid separately and show only on the Reward tab (CLAUDE.md).
-const DOWNLINE_KEYS = ['paymentDate', 'associateId', 'name', 'direct', 'matching', 'royalty', 'totalIncome',
+const DOWNLINE_KEYS = ['paymentDate', 'associateId', 'name', 'direct', 'matching', 'royalty', 'sponsor', 'totalIncome',
   'tds', 'processing', 'payable', 'paidStatus'];
-const DOWNLINE_MONEY = ['direct', 'matching', 'royalty', 'totalIncome', 'tds', 'processing', 'payable'] as const;
+const DOWNLINE_MONEY = ['direct', 'matching', 'royalty', 'sponsor', 'totalIncome', 'tds', 'processing', 'payable'] as const;
 
 const MATCHING_KEYS = ['bflb', 'bfrb', 'nlb', 'nrb', 'tlb', 'trb', 'clb', 'crb'];
 
@@ -144,7 +144,7 @@ const DATE_FORMAT = 'dd MMM yyyy';
         {{ 'incomeStatement.loadError' | translate }}
       </app-inline-banner>
 
-      <div class="income-statement__table" *ngIf="activeIncomeType !== 'REWARD'">
+      <div class="income-statement__table" [class.income-statement__table--downline]="activeIncomeType === 'DOWNLINE'" *ngIf="activeIncomeType !== 'REWARD'">
         <app-table-tools filename="income-statement"></app-table-tools>
         <app-editable-table
           [readOnly]="true"
@@ -383,9 +383,9 @@ export class IncomeStatementComponent implements OnInit, OnDestroy {
   }
 
   // My Downline Income Report: one row per downline associate x cycle covering
-  // Direct, Matching and Royalty (Rewards excluded, paid separately), then a Total row.
+  // Direct, Matching, Royalty and Sponsor (Rewards excluded, paid separately), then a Total row.
   private buildDownlineColumns(): void {
-    const keys = ['PaymentDate', 'AssociateId', 'AssociateName', 'DirectIncome', 'MatchingIncome', 'RoyaltyIncome', 'TotalIncome',
+    const keys = ['PaymentDate', 'AssociateId', 'AssociateName', 'DirectIncome', 'MatchingIncome', 'RoyaltyIncome', 'SponsorIncome', 'TotalIncome',
       'Tds', 'ProcessingFee', 'PayableAmount', 'PaidStatus'];
     this.translate
       .get(keys.map(k => 'incomeStatement.column' + k))
@@ -414,6 +414,7 @@ export class IncomeStatementComponent implements OnInit, OnDestroy {
         direct: r.gross.DIRECT ?? 0,
         matching: r.gross.MATCHING ?? 0,
         royalty: r.gross.ROYALTY ?? 0,
+        sponsor: r.gross.SPONSOR_MATCHING ?? 0,
         totalIncome: r.totalGross,
         tds: r.tds,
         processing: r.adminCharges,

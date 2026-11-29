@@ -93,6 +93,35 @@ for (const width of [1280, 1366, 1440]) {
   });
 }
 
+// My Downline Income Report gained a Sponsor Income column; with a long name and lakh-size amounts it must still
+// fit at desktop widths (phones get the 1200px scaled desktop layout). Crore-size amounts in every column don't fit.
+for (const width of [1200, 1280, 1366]) {
+  test.describe(`downline income fits at ${width}px`, () => {
+    test.use({ viewport: { width, height: 900 } });
+    test.beforeEach(({ page }) => page.addInitScript(() => {
+      localStorage.setItem('plotchain.auth.token', 'e30.' + btoa(JSON.stringify({ exp: 4102444800 })) + '.x'); // fake JWT, exp year 2100
+      localStorage.setItem('plotchain.auth.mustChangePassword', 'false');
+      localStorage.setItem('plotchain.auth.role', 'ASSOCIATE');
+    }));
+
+    test('table fits', async ({ page }) => {
+      await page.route('**/api/**', r => r.fulfill({ json: { name: 'Associate' } }));
+      await page.route('**/api/company/setup-state', r => r.fulfill({ json: { launchedAt: '2026-01-01T00:00:00Z' } }));
+      await page.route('**/api/associates/me/downline-income*', r => r.fulfill({ json: [{
+        associateId: 'a1', associateUserId: 'VP00001', associateName: 'Associate With A Longer Display Name',
+        cycleId: 'c1', cyclePeriodStart: '2026-10-01', cyclePeriodEnd: '2026-10-15',
+        gross: { DIRECT: 125000, MATCHING: 95000, SPONSOR_MATCHING: 35000, ROYALTY: 18500 },
+        totalGross: 273500, tds: 13675, adminCharges: 13675, totalNet: 246150,
+        entryCount: 4, paidCount: 2, paidAt: '2026-10-20T10:00:00Z' }] }));
+      await page.goto('/income-statement/downline', { waitUntil: 'networkidle' });
+      await expect(page.locator('table tbody tr')).toHaveCount(2); // row + Total
+      await expect(page.locator('table thead')).toContainText('Sponsor Income');
+      await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+      expect(await page.evaluate(audit)).toEqual([]);
+    });
+  });
+}
+
 // Advance Loans used to stack into cards below 1512px; with a realistic, fully populated row it must stay a table on laptops.
 for (const width of [1280, 1366, 1440]) {
   test.describe(`advance-loans stays a table at ${width}px`, () => {

@@ -2240,6 +2240,16 @@
   }
 }
 
+// My Downline Income Report: 13 columns (9 money) must fit from 1200px, so cells drop to 13px with
+// 4px side padding and the Paid Status badge may wrap ("Partially / Paid").
+@media (min-width: 1200px) {
+  .income-statement__table--downline {
+    .editable-table tbody td { font-size: 0.8125rem; }
+    .editable-table :is(th, td) { padding-inline: 4px !important; }
+    td .editable-table__badge { white-space: normal !important; }
+  }
+}
+
 .ledger-register__tabs {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
