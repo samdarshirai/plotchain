@@ -3253,11 +3253,13 @@
 // Plot buyer: tinted green card with a large faint plot icon behind the content, so buyers stand
 // out at a glance. Icon is decorative (the small badge + legend carry the label).
 .tree-explorer__node-card--buyer {
-  border-color: color-mix(in srgb, var(--brand-primary) 70%, var(--border-subtle));
+  border-color: color-mix(in srgb, #1e6b4a 60%, var(--border-subtle));
 
+  // Plot buyers: emerald header with vivid gold text -- clearly apart from the maroon of regular
+  // associates, and green already means "plot buyer" here (P badge, land watermark).
   .tree-card__band {
-    background: var(--brand-primary);
-    color: var(--brand-primary-contrast);
+    background: #1e6b4a;
+    color: #ffd54f;
   }
 }
 
@@ -3421,7 +3423,7 @@ button.tree-explorer__vacant-card {
 
 // Aadhaar-style card body (TreeNodeCardComponent), inside .tree-explorer__node-card. Fixed
 // 290x182 footprint -- the layout math (LAYOUT in tree-explorer-layout.ts) assumes every card
-// is the same size. Header band: maroon for regular associates, gold for plot buyers (see --buyer).
+// is the same size. Header band: maroon for regular associates, emerald for plot buyers (see --buyer).
 app-tree-node-card {
   display: flex;
   flex-direction: column;
@@ -3491,14 +3493,16 @@ app-tree-node-card {
 }
 
 .tree-card__id {
-  font-size: 1.1rem;
+  font-size: 1.35rem;
+  line-height: 1.2;
   font-weight: 800;
   color: var(--brand-secondary);
   letter-spacing: 0.01em;
 }
 
 .tree-card__name {
-  font-size: 1rem;
+  font-size: 1.2rem;
+  line-height: 1.2;
   font-weight: 700;
   color: var(--text-primary);
 }
@@ -3709,7 +3713,7 @@ app-tree-node-card {
 }
 
 .tree-explorer__legend-card--buyer {
-  border-top-color: var(--brand-primary);
+  border-top-color: #1e6b4a;
 }
 
 .tree-explorer__legend-dot--verified {
