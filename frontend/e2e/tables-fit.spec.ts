@@ -1,31 +1,20 @@
-import { expect, test, Page } from '@playwright/test';
-import { ROLES } from './routes';
+import { expect, test } from '@playwright/test';
+import { loginAs } from './login';
+import { ROLES, isDashboard } from './routes';
 import { audit } from './table-audit';
 
 // Project rule (CLAUDE.md): tables scroll sideways inside themselves on phones (<=1199px) and never on desktop.
 // At every width the page must not scroll sideways and no table's container may overflow; from 1200px the table itself must fit.
 // Needs the full stack up: npm run test:mobile
 
-async function login(page: Page, request: any, role: (typeof ROLES)[number]) {
-  const res = await request.post('/api/auth/login', {
-    data: { userId: process.env[role.user] ?? role.defaults[0], password: process.env[role.pass] ?? role.defaults[1] }
-  });
-  const l = await res.json();
-  const p = role.name === 'admin' ? 'plotchain.auth.admin.' : 'plotchain.auth.';
-  const mustChange = role.name === 'admin' ? 'mustChange' : 'mustChangePassword';
-  await page.addInitScript(a => {
-    localStorage.setItem(a.p + 'token', a.token);
-    localStorage.setItem(a.p + a.mustChange, 'false');
-    localStorage.setItem(a.p + 'role', a.role);
-  }, { ...l, p, mustChange });
-}
-
-for (const role of ROLES) for (const width of [390, 800, 1280]) {
+// Phones render every screen except the dashboards as the desktop layout at a 1200px viewport, so only the
+// dashboards are checked narrower than 1200px.
+for (const role of ROLES) for (const width of [390, 800, 1200, 1280]) {
   test.describe(`${role.name} tables at ${width}px`, () => {
     test.use({ viewport: { width, height: 900 } });
-    test.beforeEach(({ page, request }) => login(page, request, role));
+    test.beforeEach(({ page, request }) => loginAs(page, request, role));
 
-    for (const route of role.routes) {
+    for (const route of role.routes.filter(r => width >= 1200 || isDashboard(r))) {
       test(`${route} tables fit`, async ({ page }) => {
         await page.goto(route, { waitUntil: 'networkidle' });
         await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -42,7 +31,7 @@ for (const role of ROLES) for (const width of [390, 800, 1280]) {
 for (const width of [1280, 1366, 1440]) {
   test.describe(`admin directory + register stay tables at ${width}px`, () => {
     test.use({ viewport: { width, height: 900 } });
-    test.beforeEach(({ page, request }) => login(page, request, ROLES[0]));
+    test.beforeEach(({ page, request }) => loginAs(page, request, ROLES[0]));
 
     for (const screen of ['sales-register', 'associate-directory', 'kyc-queue']) {
       test(`${screen} stays a real table`, async ({ page }) => {

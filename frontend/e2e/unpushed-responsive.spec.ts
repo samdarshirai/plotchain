@@ -55,7 +55,8 @@ async function fitsInside(locator: Locator) {
   expect(await locator.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
 }
 
-for (const width of [320, 390, 768, 1024, 1440]) {
+// Phones render these (non-dashboard) screens as the desktop layout at a 1200px viewport, never at 320/390.
+for (const width of [768, 1024, 1200, 1440]) {
   test.describe(`changed screens at ${width}px`, () => {
     test.use({ viewport: { width, height: 800 }, isMobile: width < 768 });
     test.beforeEach(async ({ page }) => mockSession(page));

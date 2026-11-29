@@ -40,7 +40,8 @@ async function open(page: Page, screen: string) {
   await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
 }
 
-for (const width of [390, 800, 1280]) {
+// Phones render these (non-dashboard) screens as the desktop layout at a 1200px viewport, never narrower.
+for (const width of [1200, 1280]) {
   test.describe(`plot transfer / cancel tables at ${width}px`, () => {
     test.use({ viewport: { width, height: 900 } });
 

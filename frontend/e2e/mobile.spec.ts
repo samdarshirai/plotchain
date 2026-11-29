@@ -2,29 +2,14 @@ import { expect, test } from '@playwright/test';
 import { audit, zoomableTable } from './table-audit';
 
 // Every screen each role can reach. Add new admin routes here so they are checked at phone width.
+import { loginAs } from './login';
 import { ROLES, isDashboard } from './routes';
 
 for (const role of ROLES) for (const width of [360, 390]) {
   test.describe(`${role.name} at ${width}px`, () => {
     test.use({ viewport: { width, height: 800 }, isMobile: true, hasTouch: true });
 
-    test.beforeEach(async ({ page, request }) => {
-      const res = await request.post('/api/auth/login', {
-        data: {
-          userId: process.env[role.user] ?? role.defaults[0],
-          password: process.env[role.pass] ?? role.defaults[1]
-        }
-      });
-      const login = await res.json();
-      // Admin and associate sessions use separate localStorage slots (auth.service.ts KEYS).
-      const p = role.name === 'admin' ? 'plotchain.auth.admin.' : 'plotchain.auth.';
-      const mustChange = role.name === 'admin' ? 'mustChange' : 'mustChangePassword';
-      await page.addInitScript(l => {
-        localStorage.setItem(l.p + 'token', l.token);
-        localStorage.setItem(l.p + l.mustChange, 'false');
-        localStorage.setItem(l.p + 'role', l.role);
-      }, { ...login, p, mustChange });
-    });
+    test.beforeEach(({ page, request }) => loginAs(page, request, role));
 
     for (const route of role.routes) {
       test(`${route} has no horizontal page overflow`, async ({ page }) => {
@@ -73,7 +58,8 @@ for (const role of ROLES) for (const width of [360, 390]) {
         await page.getByText('Reward Tiers').first().click();
         const input = page.locator('.compensation-step .editable-table tbody tr input').first();
         await expect(input).toBeVisible();
-        expect((await input.boundingBox())!.width).toBeGreaterThan(150);
+        // Scaled desktop (1200px viewport): the inputs sit in the desktop table, so just require a usable width.
+        expect((await input.boundingBox())!.width).toBeGreaterThan(80);
       });
     }
 

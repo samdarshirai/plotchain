@@ -1,5 +1,5 @@
 import { expect, test, Page } from '@playwright/test';
-import { ROLES } from './routes';
+import { ROLES, isDashboard } from './routes';
 import { zoomableTable } from './table-audit';
 
 async function checkScreen(page: Page, route: string, screenshotPath: string, navigate = true): Promise<void> {
@@ -40,7 +40,9 @@ async function checkScreen(page: Page, route: string, screenshotPath: string, na
   await page.screenshot({ path: screenshotPath, fullPage: true, animations: 'disabled' });
 }
 
-for (const role of ROLES) for (const width of [360, 390, 768, 1440]) {
+// Phones render every screen except the dashboards as the desktop layout at a 1200px viewport, so only the
+// dashboards are checked narrower than 1200px.
+for (const role of ROLES) for (const width of [360, 390, 768, 1200, 1440]) {
   test(`${role.name} design coverage at ${width}px`, async ({ page, request }, testInfo) => {
     test.setTimeout(180_000);
     await page.setViewportSize({ width, height: 900 });
@@ -56,7 +58,7 @@ for (const role of ROLES) for (const width of [360, 390, 768, 1440]) {
       localStorage.setItem(p + (a.admin ? 'mustChange' : 'mustChangePassword'), 'false');
       localStorage.setItem(p + 'role', a.login.role);
     }, { admin, login: await response.json() });
-    const routes = [...role.routes];
+    const routes = role.routes.filter(r => width >= 1200 || isDashboard(r));
     for (const route of routes) {
       await test.step(route, async () => {
         await checkScreen(page, route, testInfo.outputPath(`${route.replace(/[^a-z0-9]/gi, '-')}.png`));
