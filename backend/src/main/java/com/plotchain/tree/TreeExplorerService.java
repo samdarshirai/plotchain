@@ -2,9 +2,11 @@ package com.plotchain.tree;
 
 import com.plotchain.associate.Associate;
 import com.plotchain.associate.AssociateNotFoundException;
+import com.plotchain.associate.AssociatePhotoRepository;
 import com.plotchain.associate.AssociateRepository;
 import com.plotchain.associate.AssociateRole;
 import com.plotchain.associate.AssociateStatus;
+import com.plotchain.associate.PhotoBytes;
 import com.plotchain.cycle.Cycle;
 import com.plotchain.cycle.CycleRepository;
 import com.plotchain.cycle.CycleStatus;
@@ -38,19 +40,22 @@ public class TreeExplorerService {
     private final CycleRepository cycleRepository;
     private final LegVolumeRepository legVolumeRepository;
     private final SaleRepository saleRepository;
+    private final AssociatePhotoRepository associatePhotoRepository;
 
     public TreeExplorerService(
         AssociateRepository associateRepository,
         DesignationService designationService,
         CycleRepository cycleRepository,
         LegVolumeRepository legVolumeRepository,
-        SaleRepository saleRepository
+        SaleRepository saleRepository,
+        AssociatePhotoRepository associatePhotoRepository
     ) {
         this.associateRepository = associateRepository;
         this.designationService = designationService;
         this.cycleRepository = cycleRepository;
         this.legVolumeRepository = legVolumeRepository;
         this.saleRepository = saleRepository;
+        this.associatePhotoRepository = associatePhotoRepository;
     }
 
     public TreeNodeResponse subtree(UUID associateId) {
@@ -102,13 +107,14 @@ public class TreeExplorerService {
         List<UUID> subtreeIds = associateRepository.findSelfAndDownline(root.getId());
         Map<UUID, String> designations = designationService.designationsOf(subtreeIds);
         Set<UUID> plotBuyers = new HashSet<>(associateRepository.findPlotBuyerIds(subtreeIds));
+        Set<UUID> withPhoto = new HashSet<>(associatePhotoRepository.findAssociateIdsWithPhoto(subtreeIds));
         // leg_volume rows are written only at cycle CLOSE (CycleService#rollUpSubtree), keyed to
         // the cycle being closed -- the currently OPEN cycle never has a row of its own, so this
         // lookup was a structural no-op that always fell through to zero (same bug already fixed
         // in DashboardService, see docs/superpowers/plans/2026-08-18-dashboard-leg-volume-fixes.md).
         // Reading the last CLOSED cycle instead is "current standing as of the last close."
         Optional<Cycle> latestClosedCycle = cycleRepository.findFirstByStatusOrderByPeriodStartDesc(CycleStatus.CLOSED);
-        return buildNode(root, designations, plotBuyers, latestClosedCycle, businessTotals(subtreeIds));
+        return buildNode(root, designations, plotBuyers, withPhoto, latestClosedCycle, businessTotals(subtreeIds));
     }
 
     private Map<UUID, LegVolumeRepository.LegBusinessTotals> businessTotals(List<UUID> ids) {
@@ -180,13 +186,27 @@ public class TreeExplorerService {
         return nodeDetails(targetId);
     }
 
-    private TreeNodeResponse buildNode(Associate a, Map<UUID, String> designations, Set<UUID> plotBuyers,
+    // Tree card photo (admin: any associate). Empty when the associate has no photo.
+    public Optional<PhotoBytes> photo(UUID associateId) {
+        return associatePhotoRepository.findByAssociateId(associateId)
+            .map(p -> new PhotoBytes(p.getContent(), p.getContentType()));
+    }
+
+    // /my-tree card photo: same downline-membership guard as subtreeWithinDownline().
+    public Optional<PhotoBytes> photoWithinDownline(UUID associateId, UUID targetId) {
+        if (!associateRepository.findSelfAndDownline(associateId).contains(targetId)) {
+            throw new AssociateNotFoundException(targetId);
+        }
+        return photo(targetId);
+    }
+
+    private TreeNodeResponse buildNode(Associate a, Map<UUID, String> designations, Set<UUID> plotBuyers, Set<UUID> withPhoto,
                                         Optional<Cycle> latestClosedCycle, Map<UUID, LegVolumeRepository.LegBusinessTotals> totals) {
         BigDecimal[] legs = legVolumesFor(a.getId(), latestClosedCycle);
         // ponytail: 2 queries per node (children + leg volume); batch-load the subtree via
         // the recursive CTE if trees reach thousands of nodes.
         List<TreeNodeResponse> children = associateRepository.findByParentId(a.getId()).stream()
-            .map(child -> buildNode(child, designations, plotBuyers, latestClosedCycle, totals))
+            .map(child -> buildNode(child, designations, plotBuyers, withPhoto, latestClosedCycle, totals))
             .toList();
         long directDownlineCount = children.size();
         LegVolumeRepository.LegBusinessTotals business = totals.getOrDefault(a.getId(),
@@ -194,7 +214,8 @@ public class TreeExplorerService {
         return new TreeNodeResponse(
             a.getId(), a.getUserId(), a.getName(), designations.get(a.getId()),
             a.getKycStatus(), a.getPosition(), legs[0], legs[1], business.left(), business.right(),
-            isSkewed(legs[0], legs[1]), isStagnant(a, directDownlineCount), plotBuyers.contains(a.getId()), children);
+            isSkewed(legs[0], legs[1]), isStagnant(a, directDownlineCount), plotBuyers.contains(a.getId()),
+            withPhoto.contains(a.getId()), children);
     }
 
     private boolean isSkewed(BigDecimal left, BigDecimal right) {

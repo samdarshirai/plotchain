@@ -7,7 +7,9 @@ export interface PanZoomState {
   scale: number;
 }
 
-export const MIN_SCALE = 0.5;
+// Low enough that Fit can show the widest default view (8 cards across) in a narrow area --
+// there is no drag-pan, so anything Fit can't show would be unreachable.
+export const MIN_SCALE = 0.25;
 export const MAX_SCALE = 2.5;
 
 export function clampScale(scale: number): number {
@@ -25,10 +27,6 @@ export function zoomAround(state: PanZoomState, cx: number, cy: number, factor: 
     x: cx - contentX * newScale,
     y: cy - contentY * newScale
   };
-}
-
-export function panBy(state: PanZoomState, dx: number, dy: number): PanZoomState {
-  return { x: state.x + dx, y: state.y + dy, scale: state.scale };
 }
 
 // Two-finger pinch: rescale from the gesture's starting scale/distance ratio,

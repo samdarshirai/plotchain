@@ -1,5 +1,5 @@
 import {
-  clampScale, computeCenterTransform, computeFitTransform, MAX_SCALE, MIN_SCALE, panBy, pinchZoom, zoomAround
+  clampScale, computeCenterTransform, computeFitTransform, MAX_SCALE, MIN_SCALE, pinchZoom, zoomAround
 } from './tree-explorer-pan-zoom';
 
 describe('clampScale', () => {
@@ -35,14 +35,6 @@ describe('zoomAround', () => {
     const state = { x: 0, y: 0, scale: 1 };
     const next = zoomAround(state, 0, 0, 0.001);
     expect(next.scale).toBe(MIN_SCALE);
-  });
-});
-
-describe('panBy', () => {
-  it('translates x/y without touching scale', () => {
-    const state = { x: 10, y: 20, scale: 1.4 };
-    const next = panBy(state, 5, -3);
-    expect(next).toEqual({ x: 15, y: 17, scale: 1.4 });
   });
 });
 

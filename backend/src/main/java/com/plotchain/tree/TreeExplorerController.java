@@ -1,5 +1,8 @@
 package com.plotchain.tree;
 
+import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -34,6 +37,17 @@ public class TreeExplorerController {
     @GetMapping("/{associateId}/details")
     public TreeNodeDetailsResponse nodeDetails(@PathVariable UUID associateId) {
         return treeExplorerService.nodeDetails(associateId);
+    }
+
+    // Tree card photo. Two segments past "/tree" -- SecurityConfig has its own ADMIN matcher.
+    @GetMapping("/{associateId}/photo")
+    public ResponseEntity<byte[]> photo(@PathVariable UUID associateId) {
+        return treeExplorerService.photo(associateId)
+            .map(photo -> ResponseEntity.ok()
+            .contentType(MediaType.parseMediaType(photo.contentType()))
+            .cacheControl(CacheControl.noStore())
+            .body(photo.data()))
+            .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @GetMapping("/search")

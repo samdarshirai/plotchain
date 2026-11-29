@@ -40,10 +40,9 @@ describe('MyTreeComponent', () => {
     const card: HTMLElement = fixture.nativeElement.querySelector('.tree-explorer__node-card');
     expect(card.textContent).toContain('12,000');
     expect(card.textContent).toContain('36,000');
-    const fill: HTMLElement = card.querySelector('.tree-explorer__vol-bar-fill')!;
+    const fill: HTMLElement = card.querySelector('.tree-card__bar-fill')!;
     expect(fill.style.width).toBe('25%');
     httpMock.expectNone(req => req.url.endsWith('/details'));
-    expect(fixture.componentInstance.legLeftPercent({ ...node, totalLeftBusiness: 0, totalRightBusiness: 0 })).toBe(50);
   });
 
   beforeEach(async () => {
@@ -82,7 +81,7 @@ describe('MyTreeComponent', () => {
     httpMock.expectOne('/api/associates/me/tree').flush(nestedTree);
     fixture.detectChanges();
 
-    const nodeIdEls: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('.tree-explorer__node-id'));
+    const nodeIdEls: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('.tree-card__id'));
     expect(nodeIdEls.map(el => el.textContent?.trim())).toEqual(['VP00001', 'VP00002', 'VP00003']);
   });
 

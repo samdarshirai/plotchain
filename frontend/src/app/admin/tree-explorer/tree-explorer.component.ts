@@ -1,3 +1,4 @@
+import { TreeNodeCardComponent, TreePhotoLoader } from '../../shared/components/tree-node-card/tree-node-card.component';
 import { TreeHoverPositionDirective } from '../../shared/directives/tree-hover-position.directive';
 import { Component, ElementRef, Injector, NgZone, OnDestroy, OnInit, ViewChild, afterNextRender, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -10,7 +11,7 @@ import { TreeExplorerService } from './tree-explorer.service';
 import { TreeNode } from '../models/tree-node.model';
 import { TreeNodeDetails } from '../models/tree-node-details.model';
 import { FilledEntry, LAYOUT, LayoutEntry, LayoutLink, TreeLayout, VacantEntry, buildTreeLayout, depthForScale, linkPathD, px, py, treeDepth, INITIAL_DEPTH, ZOOM_STEP_PER_LEVEL } from './tree-explorer-layout';
-import { PanZoomState, computeFitTransform, panBy, zoomAround } from './tree-explorer-pan-zoom';
+import { PanZoomState, computeFitTransform, zoomAround } from './tree-explorer-pan-zoom';
 
 const HINT_TIMEOUT_MS = 3500;
 const FIT_ANIMATE_MS = 460;
@@ -22,7 +23,7 @@ const CLICK_MOVE_PX = 5;
 @Component({
   selector: 'app-tree-explorer',
   standalone: true,
-  imports: [TreeHoverPositionDirective, CommonModule, FormsModule, TranslateModule, InlineBannerComponent, BrandButtonComponent, NewAssociatePanelComponent],
+  imports: [TreeNodeCardComponent, TreeHoverPositionDirective, CommonModule, FormsModule, TranslateModule, InlineBannerComponent, BrandButtonComponent, NewAssociatePanelComponent],
   template: `
     <div class="tree-explorer card">
       <div class="tree-explorer__intro">
@@ -73,7 +74,6 @@ const CLICK_MOVE_PX = 5;
         class="tree-explorer__canvas-wrap"
         #canvasWrap
         *ngIf="layout as l"
-        [class.tree-explorer__canvas-wrap--grabbing]="isPanning"
       >
         <div class="tree-explorer__canvas-inner" #canvasInner [style.width.px]="l.contentWidth" [style.height.px]="l.contentHeight">
           <svg
@@ -122,55 +122,7 @@ const CLICK_MOVE_PX = 5;
                   {{ (entry.leg === 'L' ? 'admin.treeExplorer.positionLeftLabel' : 'admin.treeExplorer.positionRightLabel') | translate }}
                 </span>
 
-                <div class="tree-explorer__node-top">
-                  <span class="tree-explorer__node-avatar">
-                    {{ entry.data.name.charAt(0) }}
-                  </span>
-                  <div class="tree-explorer__node-id-wrap">
-                    <span class="tree-explorer__node-id">{{ entry.data.userId }}</span>
-                    <span class="tree-explorer__node-role">{{ entry.data.name }}</span>
-                  </div>
-                  <span
-                    class="tree-explorer__kyc-dot"
-                    [class.tree-explorer__kyc-dot--verified]="entry.data.kycStatus === 'VERIFIED'"
-                    [class.tree-explorer__kyc-dot--pending]="entry.data.kycStatus === 'PENDING'"
-                    [class.tree-explorer__kyc-dot--rejected]="entry.data.kycStatus === 'REJECTED'"
-                    [title]="entry.data.kycStatus"
-                  ></span>
-                  <span
-                    class="material-symbols-outlined tree-explorer__flag-icon tree-explorer__flag-icon--buyer"
-                    *ngIf="entry.data.plotBuyer"
-                    [title]="'admin.treeExplorer.plotBuyerLabel' | translate"
-                  >
-                    landscape
-                  </span>
-                  <span
-                    class="material-symbols-outlined tree-explorer__flag-icon tree-explorer__flag-icon--skewed"
-                    *ngIf="entry.data.skewedLegsFlag"
-                    [title]="'admin.treeExplorer.skewedLegsFlag' | translate"
-                  >
-                    warning
-                  </span>
-                  <span
-                    class="material-symbols-outlined tree-explorer__flag-icon tree-explorer__flag-icon--stagnant"
-                    *ngIf="entry.data.stagnantFlag"
-                    [title]="'admin.treeExplorer.stagnantFlag' | translate"
-                  >
-                    hourglass_disabled
-                  </span>
-                </div>
-
-                <span class="tree-explorer__rank-pill">
-                  {{ entry.data.designation ?? ('dashboard.designationValue' | translate) }}
-                </span>
-
-                <div class="tree-explorer__vol-bar">
-                  <div class="tree-explorer__vol-bar-fill" [style.width.%]="legLeftPercent(entry.data)"></div>
-                </div>
-                <div class="tree-explorer__vol-row">
-                  <span>{{ 'admin.treeExplorer.leftLegLabel' | translate }}: {{ entry.data.totalLeftBusiness | currency:'INR':'symbol':'1.0-0' }}</span>
-                  <span>{{ 'admin.treeExplorer.rightLegLabel' | translate }}: {{ entry.data.totalRightBusiness | currency:'INR':'symbol':'1.0-0' }}</span>
-                </div>
+                <app-tree-node-card [node]="entry.data" [photoLoader]="photoLoader"></app-tree-node-card>
 
                 <button
                   type="button"
@@ -235,7 +187,8 @@ const CLICK_MOVE_PX = 5;
           <span><i class="tree-explorer__legend-dot tree-explorer__legend-dot--verified"></i>{{ 'admin.treeExplorer.legendVerifiedLabel' | translate }}</span>
           <span><i class="tree-explorer__legend-dot tree-explorer__legend-dot--pending"></i>{{ 'admin.treeExplorer.legendPendingLabel' | translate }}</span>
           <span><i class="tree-explorer__legend-dot tree-explorer__legend-dot--rejected"></i>{{ 'admin.treeExplorer.legendRejectedLabel' | translate }}</span>
-          <span><i class="material-symbols-outlined tree-explorer__flag-icon tree-explorer__flag-icon--buyer">landscape</i>{{ 'admin.treeExplorer.plotBuyerLabel' | translate }}</span>
+          <span><i class="tree-explorer__legend-card"></i>{{ 'treeCard.associate' | translate }}</span>
+          <span><i class="tree-explorer__legend-card tree-explorer__legend-card--buyer"></i><i class="tree-card__buyer">P</i>{{ 'admin.treeExplorer.plotBuyerLabel' | translate }}</span>
         </div>
       </div>
     </div>
@@ -250,6 +203,7 @@ const CLICK_MOVE_PX = 5;
 })
 export class TreeExplorerComponent implements OnInit, OnDestroy {
   private treeExplorerService = inject(TreeExplorerService);
+  readonly photoLoader: TreePhotoLoader = id => this.treeExplorerService.photo(id);
   private ngZone = inject(NgZone);
   private injector = inject(Injector);
 
@@ -259,7 +213,6 @@ export class TreeExplorerComponent implements OnInit, OnDestroy {
   loadError = false;
   layout: TreeLayout | null = null;
   highlightedNodeId: string | null = null;
-  isPanning = false;
   hintDismissed = false;
   panelOpen = false;
   presetParent: PresetParent | null = null;
@@ -304,12 +257,10 @@ export class TreeExplorerComponent implements OnInit, OnDestroy {
   private attachedWrap: HTMLDivElement | null = null;
   private wrapCleanupFns: Array<() => void> = [];
   private activePointers = new Map<number, { x: number; y: number }>();
-  private panFrom: { px: number; py: number; sx: number; sy: number } | null = null;
   // Card under the pointer at pointerdown; pointer capture retargets click to the wrap, so a
   // card click is detected as pointerdown+pointerup on the same card without real movement.
   private downCard: { id: string; x: number; y: number } | null = null;
   private hintTimeoutId: ReturnType<typeof setTimeout> | null = null;
-  private resizeListener = () => this.fitToScreen(false);
 
   private _canvasWrapRef?: ElementRef<HTMLDivElement>;
   @ViewChild('canvasWrap')
@@ -325,7 +276,6 @@ export class TreeExplorerComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.ngZone.runOutsideAngular(() => {
-      window.addEventListener('resize', this.resizeListener, { passive: true });
       this.hintTimeoutId = setTimeout(() => this.dismissHint(), HINT_TIMEOUT_MS);
     });
 
@@ -354,7 +304,6 @@ export class TreeExplorerComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    window.removeEventListener('resize', this.resizeListener);
     if (this.hintTimeoutId !== null) clearTimeout(this.hintTimeoutId);
     if (this.hoverTimer !== null) clearTimeout(this.hoverTimer);
     this.keepHoverOpen();
@@ -499,15 +448,6 @@ export class TreeExplorerComponent implements OnInit, OnDestroy {
     this.reload?.();
   }
 
-  legLeftPercent(node: TreeNode): number {
-    const total = node.totalLeftBusiness + node.totalRightBusiness;
-    return total === 0 ? 50 : (node.totalLeftBusiness / total) * 100;
-  }
-
-  legRightPercent(node: TreeNode): number {
-    return 100 - this.legLeftPercent(node);
-  }
-
 
   cardLeft(entry: LayoutEntry): number {
     return px(entry) - LAYOUT.CARD_W / 2;
@@ -619,24 +559,6 @@ export class TreeExplorerComponent implements OnInit, OnDestroy {
         this.downCard = cardEl ? { id: cardEl.getAttribute('data-node-id')!, x: e.clientX, y: e.clientY } : null;
         wrap.setPointerCapture(e.pointerId);
         this.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        if (this.activePointers.size === 1) {
-          this.panFrom = { px: e.clientX, py: e.clientY, sx: this.panZoom.x, sy: this.panZoom.y };
-          this.ngZone.run(() => (this.isPanning = true));
-        }
-      };
-
-      const onPointerMove = (e: PointerEvent) => {
-        if (!this.activePointers.has(e.pointerId)) return;
-        this.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-
-        if (this.activePointers.size === 1 && this.panFrom) {
-          const next = panBy(
-            { x: this.panFrom.sx, y: this.panFrom.sy, scale: this.panZoom.scale },
-            e.clientX - this.panFrom.px,
-            e.clientY - this.panFrom.py
-          );
-          this.applyTransform(next, false);
-        }
       };
 
       const onPointerUp = (e: PointerEvent) => {
@@ -651,28 +573,25 @@ export class TreeExplorerComponent implements OnInit, OnDestroy {
 
       const releasePointer = (e: PointerEvent) => {
         this.activePointers.delete(e.pointerId);
-        if (this.activePointers.size === 1) {
-          const p = Array.from(this.activePointers.values())[0];
-          this.panFrom = { px: p.x, py: p.y, sx: this.panZoom.x, sy: this.panZoom.y };
-        } else if (this.activePointers.size === 0) {
-          this.panFrom = null;
-          this.ngZone.run(() => (this.isPanning = false));
-        }
       };
 
       const onPointerLeave = (e: PointerEvent) => {
         if (this.activePointers.size <= 1) releasePointer(e);
       };
 
+      // Refit whenever the tree area changes size -- window resize, but also the sidebar being
+      // pinned/unpinned, which narrows the area without any window resize event.
+      const resizeObserver = new ResizeObserver(() => this.fitToScreen(false));
+      resizeObserver.observe(wrap);
+
       wrap.addEventListener('pointerdown', onPointerDown, { passive: false });
-      wrap.addEventListener('pointermove', onPointerMove, { passive: true });
       wrap.addEventListener('pointerup', onPointerUp, { passive: true });
       wrap.addEventListener('pointercancel', releasePointer, { passive: true });
       wrap.addEventListener('pointerleave', onPointerLeave, { passive: true });
 
       this.wrapCleanupFns = [
+        () => resizeObserver.disconnect(),
         () => wrap.removeEventListener('pointerdown', onPointerDown),
-        () => wrap.removeEventListener('pointermove', onPointerMove),
         () => wrap.removeEventListener('pointerup', onPointerUp),
         () => wrap.removeEventListener('pointercancel', releasePointer),
         () => wrap.removeEventListener('pointerleave', onPointerLeave)
@@ -685,6 +604,5 @@ export class TreeExplorerComponent implements OnInit, OnDestroy {
     this.wrapCleanupFns = [];
     this.attachedWrap = null;
     this.activePointers.clear();
-    this.panFrom = null;
   }
 }

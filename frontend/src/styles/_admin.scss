@@ -3172,13 +3172,7 @@
   border-radius: var(--radius-sm);
   overflow: hidden;
   border: 1px solid var(--border-subtle);
-  cursor: grab;
-  touch-action: none;
-  background: var(--surface-page);
-}
-
-.tree-explorer__canvas-wrap--grabbing {
-  cursor: grabbing;
+  background: linear-gradient(180deg, #fdfbf7 0%, #f3ece0 100%);
 }
 
 // Full-bleed override (see .settings-shell__content--full in _settings.scss): let the card
@@ -3232,8 +3226,8 @@
 }
 
 .tree-explorer__link {
-  stroke: #5c1a2b;
-  stroke-width: 1.75;
+  stroke: var(--brand-secondary);
+  stroke-width: 2.25;
   fill: none;
 }
 
@@ -3246,22 +3240,25 @@
 .tree-explorer__node-card {
   position: absolute;
   cursor: pointer;
-  width: 220px;
-  height: 158px;
-  padding: 0.875rem 1rem;
-  border-radius: var(--radius-sm);
-  border: 1.5px solid var(--border-subtle);
-  background: var(--surface-card);
-  box-shadow: none;
-  border: 1px solid var(--border-subtle);
+  width: 290px;
+  height: 182px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  border: 1.5px solid color-mix(in srgb, var(--brand-secondary) 35%, var(--border-subtle));
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(25, 19, 11, 0.08), 0 8px 22px rgba(25, 19, 11, 0.14);
 }
 
 // Plot buyer: tinted green card with a large faint plot icon behind the content, so buyers stand
 // out at a glance. Icon is decorative (the small badge + legend carry the label).
 .tree-explorer__node-card--buyer {
-  border-color: var(--status-success);
-  background: color-mix(in srgb, var(--status-success) 10%, var(--surface-card));
-  overflow: hidden;
+  border-color: color-mix(in srgb, var(--brand-primary) 70%, var(--border-subtle));
+
+  .tree-card__band {
+    background: var(--brand-primary);
+    color: var(--brand-primary-contrast);
+  }
 }
 
 .tree-explorer__node-card--buyer::after {
@@ -3271,13 +3268,13 @@
   font-feature-settings: 'liga';
   letter-spacing: normal;
   white-space: nowrap;
-  font-size: 96px;
+  font-size: 64px;
   line-height: 1;
   position: absolute;
-  right: -6px;
-  bottom: -10px;
+  right: 6px;
+  bottom: 18px;
   color: var(--status-success);
-  opacity: 0.16;
+  opacity: 0.12;
   pointer-events: none;
 }
 
@@ -3300,28 +3297,28 @@
 
 .tree-explorer__leg-badge {
   position: absolute;
-  top: -10px;
-  width: 20px;
-  height: 20px;
+  z-index: 1;
+  top: -13px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.625rem;
+  font-size: 0.8rem;
   font-weight: 800;
   color: #fff;
-  box-shadow: none;
-  border: 1px solid var(--border-subtle);
+  border: 2px solid var(--surface-card);
 }
 
 .tree-explorer__leg-badge--l {
   background: var(--brand-primary);
-  left: -10px;
+  left: -13px;
 }
 
 .tree-explorer__leg-badge--r {
   background: var(--brand-secondary);
-  right: -10px;
+  right: -13px;
 }
 
 // position: fixed (not absolute -- see the template comment where this is emitted): escapes
@@ -3361,119 +3358,6 @@
   margin-bottom: 0.25rem;
 }
 
-.tree-explorer__node-top {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.tree-explorer__node-avatar {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--surface-raised);
-  color: var(--text-primary);
-  font-weight: 800;
-  font-size: 1rem;
-}
-
-.tree-explorer__node-id-wrap {
-  flex: 1;
-  min-width: 0;
-}
-
-.tree-explorer__node-id {
-  display: block;
-  font-weight: 700;
-  font-size: 1.05rem;
-  color: var(--text-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.tree-explorer__node-role {
-  display: block;
-  font-size: 0.9rem;
-  color: var(--text-muted);
-  margin-top: 1px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.tree-explorer__kyc-dot {
-  flex-shrink: 0;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--border-subtle);
-}
-
-.tree-explorer__kyc-dot--verified {
-  background: var(--status-success);
-}
-
-.tree-explorer__kyc-dot--pending {
-  background: var(--status-warning);
-}
-
-.tree-explorer__kyc-dot--rejected {
-  background: var(--status-danger);
-}
-
-// Skewed/stagnant surface as small tooltip-bearing icon badges rather than chips -- the
-// mockup's fixed 158px card has no spare row, and the layout algorithm assumes every card
-// shares the same footprint, so card height must stay constant regardless of flags present.
-.tree-explorer__flag-icon {
-  flex-shrink: 0;
-  font-size: 15px !important;
-}
-
-.tree-explorer__flag-icon--skewed {
-  color: var(--status-warning-text);
-}
-
-.tree-explorer__flag-icon--buyer {
-  color: var(--status-success);
-}
-
-.tree-explorer__flag-icon--stagnant {
-  color: var(--status-danger);
-}
-
-// Same fixed-style oxblood-bg/gold-text pill as .editable-table__rank-badge (_tables.scss) --
-// every rank value gets the same treatment here too, no color-by-rank-name (was previously a
-// plain gray pill, with a --gold amber variant for the "Gold" rank tier specifically -- both
-// predate this mockup-parity pass and neither matches Viraj_Acres_Settings.dc.html's uniform
-// oxblood rank pill).
-.tree-explorer__rank-pill {
-  display: inline-block;
-  margin: 0.55rem 0 0.5rem;
-  padding: 0.15rem 0.55rem;
-  border-radius: 999px;
-  background: var(--brand-secondary);
-  color: var(--action-foreground);
-  font-size: 0.65rem;
-  font-weight: 700;
-}
-
-.tree-explorer__vol-bar {
-  height: 6px;
-  border-radius: 999px;
-  overflow: hidden;
-  background: var(--surface-raised);
-}
-
-.tree-explorer__vol-bar-fill {
-  height: 100%;
-  background: var(--brand-gradient);
-}
-
 .tree-explorer__more-badge {
   position: absolute;
   left: 50%;
@@ -3496,31 +3380,32 @@
   }
 }
 
-.tree-explorer__vol-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.5rem;
-  margin-top: 0.4rem;
-  font-size: 0.625rem;
-  color: var(--text-muted);
-}
-
 .tree-explorer__vacant-card {
   position: absolute;
-  width: 220px;
-  height: 92px;
-  border-radius: var(--radius-sm);
-  border: 1.6px dashed var(--border-subtle);
+  width: 290px;
+  height: 182px;
+  border-radius: 12px;
+  border: 2px dashed color-mix(in srgb, var(--text-muted) 70%, transparent);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  color: var(--text-muted);
-  background: color-mix(in srgb, var(--surface-card) 45%, transparent);
+  gap: 0.6rem;
+  color: var(--text-primary);
+  font-size: 1.15rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.75);
 
   .material-symbols-outlined {
-    font-size: 19px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface-raised);
+    color: var(--text-muted);
+    font-size: 26px;
   }
 }
 
@@ -3532,6 +3417,193 @@ button.tree-explorer__vacant-card {
   font: inherit;
   cursor: pointer;
   padding: 0;
+}
+
+// Aadhaar-style card body (TreeNodeCardComponent), inside .tree-explorer__node-card. Fixed
+// 290x182 footprint -- the layout math (LAYOUT in tree-explorer-layout.ts) assumes every card
+// is the same size. Header band: maroon for regular associates, gold for plot buyers (see --buyer).
+app-tree-node-card {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+.tree-card__band {
+  height: 22px;
+  flex-shrink: 0;
+  padding: 0 2.25rem;
+  background: var(--brand-secondary);
+  color: var(--brand-secondary-contrast);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  line-height: 22px;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tree-card__body {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.5rem 0.75rem 0;
+}
+
+.tree-card__photo {
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 2.5px solid var(--brand-primary);
+  background: color-mix(in srgb, var(--brand-primary) 12%, #ffffff);
+  color: var(--brand-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  font-weight: 800;
+  overflow: hidden;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.tree-card__who {
+  flex: 1;
+  min-width: 0;
+}
+
+.tree-card__id,
+.tree-card__name {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tree-card__id {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--brand-secondary);
+  letter-spacing: 0.01em;
+}
+
+.tree-card__name {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.tree-card__marks {
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.4rem;
+  padding-top: 0.15rem;
+}
+
+.tree-card__buyer {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 18px;
+  padding: 0 0.3rem;
+  border-radius: 6px;
+  background: var(--status-success);
+  color: #fff;
+  font-size: 0.72rem;
+  font-style: normal;
+  font-weight: 800;
+}
+
+.tree-card__kyc {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--border-subtle);
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 3px rgba(25, 19, 11, 0.12);
+}
+
+.tree-card__kyc--verified { background: var(--status-success); }
+.tree-card__kyc--pending { background: var(--status-warning); }
+.tree-card__kyc--rejected { background: var(--status-danger); }
+
+.tree-card__bar {
+  height: 7px;
+  margin: 0.5rem 0.75rem 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--brand-primary) 18%, #ffffff);
+}
+
+.tree-card__bar-fill {
+  height: 100%;
+  background: var(--brand-gradient);
+}
+
+.tree-card__legs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  margin: 0.35rem 0.75rem 0;
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 0 0.5rem;
+  }
+
+  > div + div {
+    border-left: 1.5px solid color-mix(in srgb, var(--text-primary) 35%, transparent);
+  }
+
+  span {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  b {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: var(--brand-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+// Aadhaar-style footer under a thin red rule: the designation (the ID is already at the top).
+.tree-card__designation {
+  margin: auto 0.75rem 0;
+  padding: 0.15rem 0 0.25rem;
+  border-top: 1.5px solid #d32f2f;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--brand-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// My Tree's own "You" card: full gold border and glow so the viewer finds themselves at a glance.
+.tree-explorer__node-card--self {
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px var(--brand-primary-soft), 0 10px 26px rgba(25, 19, 11, 0.3);
 }
 
 .tree-explorer__hint {
@@ -3623,6 +3695,21 @@ button.tree-explorer__vacant-card {
   width: 8px;
   height: 8px;
   border-radius: 50%;
+}
+
+.tree-explorer__legend-card {
+  flex-shrink: 0;
+  display: inline-block;
+  width: 18px;
+  height: 12px;
+  border-radius: 3px;
+  border-top: 4px solid var(--brand-secondary);
+  background: #ffffff;
+  outline: 1px solid var(--border-subtle);
+}
+
+.tree-explorer__legend-card--buyer {
+  border-top-color: var(--brand-primary);
 }
 
 .tree-explorer__legend-dot--verified {

@@ -1,6 +1,9 @@
 package com.plotchain.tree;
 
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -54,5 +57,16 @@ public class AssociateTreeController {
     @GetMapping("/{targetId}/details")
     public TreeNodeDetailsResponse myNodeDetails(@AuthenticationPrincipal UUID associateId, @PathVariable UUID targetId) {
         return treeExplorerService.nodeDetailsWithinDownline(associateId, targetId);
+    }
+
+    // Tree card photo for /my-tree, downline-guarded like the details route above.
+    @GetMapping("/{targetId}/photo")
+    public ResponseEntity<byte[]> myNodePhoto(@AuthenticationPrincipal UUID associateId, @PathVariable UUID targetId) {
+        return treeExplorerService.photoWithinDownline(associateId, targetId)
+            .map(photo -> ResponseEntity.ok()
+            .contentType(MediaType.parseMediaType(photo.contentType()))
+            .cacheControl(CacheControl.noStore())
+            .body(photo.data()))
+            .orElseGet(() -> ResponseEntity.notFound().build());
     }
 }

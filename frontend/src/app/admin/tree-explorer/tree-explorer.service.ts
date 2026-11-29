@@ -24,4 +24,8 @@ export class TreeExplorerService {
   nodeDetails(associateId: string): Observable<TreeNodeDetails> {
     return this.http.get<TreeNodeDetails>(`/api/admin/tree/${associateId}/details`);
   }
+
+  photo(associateId: string): Observable<Blob> {
+    return this.http.get(`/api/admin/tree/${associateId}/photo`, { responseType: 'blob' });
+  }
 }

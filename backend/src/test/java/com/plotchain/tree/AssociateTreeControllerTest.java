@@ -226,4 +226,15 @@ class AssociateTreeControllerTest {
 
         verify(associateRepository, never()).findByIdAndRole(outsiderId, AssociateRole.ASSOCIATE);
     }
+
+    @Test
+    void myNodePhotoReturns404ForAnAssociateOutsideTheCallersDownline() throws Exception {
+        UUID selfId = UUID.randomUUID();
+        Associate self = newSelf(selfId, "VP00001");
+        when(associateRepository.findSelfAndDownline(selfId)).thenReturn(List.of(selfId));
+
+        mockMvc.perform(get("/api/associates/me/tree/" + UUID.randomUUID() + "/photo")
+                .header("Authorization", "Bearer " + tokenForAssociate(self)))
+            .andExpect(status().isNotFound());
+    }
 }

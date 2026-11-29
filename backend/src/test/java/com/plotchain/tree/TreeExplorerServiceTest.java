@@ -3,6 +3,8 @@ package com.plotchain.tree;
 import com.plotchain.income.DesignationService;
 import com.plotchain.associate.Associate;
 import com.plotchain.associate.AssociateNotFoundException;
+import com.plotchain.associate.AssociatePhoto;
+import com.plotchain.associate.AssociatePhotoRepository;
 import com.plotchain.associate.AssociateRepository;
 import com.plotchain.associate.AssociateRole;
 import com.plotchain.associate.AssociateStatus;
@@ -40,13 +42,14 @@ class TreeExplorerServiceTest {
     @Mock CycleRepository cycleRepository;
     @Mock LegVolumeRepository legVolumeRepository;
     @Mock SaleRepository saleRepository;
+    @Mock AssociatePhotoRepository associatePhotoRepository;
 
     TreeExplorerService service;
     private final RankTier rank = new RankTier(UUID.randomUUID(), "Sales Associate", 1, BigDecimal.valueOf(5000));
 
     @BeforeEach
     void setUp() {
-        service = new TreeExplorerService(associateRepository, designationService, cycleRepository, legVolumeRepository, saleRepository);
+        service = new TreeExplorerService(associateRepository, designationService, cycleRepository, legVolumeRepository, saleRepository, associatePhotoRepository);
     }
 
     private Associate newAssociate(UUID id, String userId, Instant joinedAt) {
@@ -331,5 +334,44 @@ class TreeExplorerServiceTest {
         when(associateRepository.findByIdAndRole(adminId, AssociateRole.ASSOCIATE)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.nodeDetails(adminId)).isInstanceOf(AssociateNotFoundException.class);
+    }
+
+    @Test
+    void hasPhotoIsSetOnlyForAssociatesWithAPhoto() {
+        UUID childId = UUID.randomUUID();
+        Associate rootUser = newAssociate(ROOT_ID, "VP00000", Instant.now());
+        Associate child = newAssociate(childId, "VP00001", Instant.now());
+        when(associateRepository.findFirstByParentIdIsNullAndRole(AssociateRole.ASSOCIATE)).thenReturn(Optional.of(rootUser));
+        when(associateRepository.findSelfAndDownline(ROOT_ID)).thenReturn(List.of(ROOT_ID, childId));
+        when(associateRepository.findByParentId(ROOT_ID)).thenReturn(List.of(child));
+        when(associatePhotoRepository.findAssociateIdsWithPhoto(List.of(ROOT_ID, childId))).thenReturn(List.of(childId));
+
+        TreeNodeResponse response = service.companyTree();
+
+        assertThat(response.hasPhoto()).isFalse();
+        assertThat(response.children().get(0).hasPhoto()).isTrue();
+    }
+
+    @Test
+    void photoWithinDownlineRejectsAnOutsiderWithoutReadingThePhoto() {
+        UUID selfId = UUID.randomUUID();
+        UUID outsiderId = UUID.randomUUID();
+        when(associateRepository.findSelfAndDownline(selfId)).thenReturn(List.of(selfId));
+
+        assertThatThrownBy(() -> service.photoWithinDownline(selfId, outsiderId)).isInstanceOf(AssociateNotFoundException.class);
+        org.mockito.Mockito.verify(associatePhotoRepository, org.mockito.Mockito.never()).findByAssociateId(outsiderId);
+    }
+
+    @Test
+    void photoWithinDownlineReturnsTheDownlineAssociatesPhoto() {
+        UUID selfId = UUID.randomUUID();
+        UUID childId = UUID.randomUUID();
+        AssociatePhoto photo = new AssociatePhoto();
+        photo.setContent(new byte[]{1, 2});
+        photo.setContentType("image/png");
+        when(associateRepository.findSelfAndDownline(selfId)).thenReturn(List.of(selfId, childId));
+        when(associatePhotoRepository.findByAssociateId(childId)).thenReturn(Optional.of(photo));
+
+        assertThat(service.photoWithinDownline(selfId, childId)).hasValueSatisfying(p -> assertThat(p.contentType()).isEqualTo("image/png"));
     }
 }

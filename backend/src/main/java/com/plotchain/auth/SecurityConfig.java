@@ -358,7 +358,7 @@ public class SecurityConfig {
                 // "/api/admin/tree/*" above does NOT match (AntPathMatcher's "/*" is exactly one
                 // segment) -- without this, the route would fall through to
                 // anyRequest().authenticated() and be reachable by any associate, not just admins.
-                .requestMatchers(HttpMethod.GET, "/api/admin/tree/*/details")
+                .requestMatchers(HttpMethod.GET, "/api/admin/tree/*/details", "/api/admin/tree/*/photo")
                     .hasAuthority("ADMIN")
                 // "/api/admin/kyc" is an exact match in AntPathMatcher and does NOT cover
                 // "/api/admin/kyc/counts" as a prefix -- without the "/*" pattern that GET

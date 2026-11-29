@@ -4,12 +4,13 @@ import { TreeNode } from '../models/tree-node.model';
 // children, so with 0-or-2-children-only nodes, links never cross or overlap.
 // Ported from the tree-explorer.html design mockup's layout()/px()/py().
 export const LAYOUT = {
-  CARD_W: 220,
-  CARD_H: 158,
-  VACANT_H: 92,
-  LEAF_GAP: 260,
-  LEVEL_GAP: 78,
-  ROW_H: 158 + 78,
+  // Aadhaar-card proportions (85.6 x 54 mm); vacant slots are the same size as filled cards.
+  CARD_W: 290,
+  CARD_H: 182,
+  VACANT_H: 182,
+  LEAF_GAP: 330,
+  LEVEL_GAP: 70,
+  ROW_H: 182 + 70,
   TOP_MARGIN: 50,
   LEFT_MARGIN: 60
 } as const;

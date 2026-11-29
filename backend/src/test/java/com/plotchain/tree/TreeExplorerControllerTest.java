@@ -194,4 +194,18 @@ class TreeExplorerControllerTest {
                 .header("Authorization", "Bearer " + tokenFor(AssociateRole.ASSOCIATE)))
             .andExpect(status().isForbidden());
     }
+
+    @Test
+    void photoIsForbiddenForAnAssociateToken() throws Exception {
+        mockMvc.perform(get("/api/admin/tree/" + ROOT_ID + "/photo")
+                .header("Authorization", "Bearer " + tokenFor(AssociateRole.ASSOCIATE)))
+            .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void photoReturns404WhenTheAssociateHasNoPhoto() throws Exception {
+        mockMvc.perform(get("/api/admin/tree/" + UUID.randomUUID() + "/photo")
+                .header("Authorization", "Bearer " + tokenFor(AssociateRole.ADMIN)))
+            .andExpect(status().isNotFound());
+    }
 }

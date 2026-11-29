@@ -12,5 +12,6 @@ export interface TreeNode {
   skewedLegsFlag: boolean;
   stagnantFlag: boolean;
   plotBuyer: boolean;
+  hasPhoto?: boolean;
   children: TreeNode[];
 }
