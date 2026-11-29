@@ -232,7 +232,7 @@ class BookingServiceTest {
     }
 
     @Test
-    void associateBookingViewsHideSponsorButAdminKeepsIt() {
+    void ownBookingsHideSponsorTeamShowsSponsorIdAndNameAdminKeepsAll() {
         PlotBooking booking = bookingWithSponsor();
         stubOwnPage(booking, List.of());
         when(plotBookingRepository.findByDownline(any(), eq(null), any(), any(), any()))
@@ -245,11 +245,13 @@ class BookingServiceTest {
         BookingResponse team = bookingService.getTeamBookings(ASSOCIATE_ID, null, null, null, 0, 20).bookings().get(0);
         BookingResponse admin = bookingService.getBooking(booking.getId());
 
-        for (BookingResponse r : List.of(mine, team)) {
-            assertThat(r.sponsorCode()).isNull();
-            assertThat(r.sponsorName()).isNull();
-            assertThat(r.sponsorPhone()).isNull();
-        }
+        assertThat(mine.sponsorCode()).isNull();
+        assertThat(mine.sponsorName()).isNull();
+        assertThat(mine.sponsorPhone()).isNull();
+        // Team / My Sales show who sponsored each sale, but not the sponsor's phone.
+        assertThat(team.sponsorCode()).isEqualTo("VP00001");
+        assertThat(team.sponsorName()).isEqualTo("Sponsor Person");
+        assertThat(team.sponsorPhone()).isNull();
         assertThat(admin.sponsorCode()).isEqualTo("VP00001");
         assertThat(admin.sponsorName()).isEqualTo("Sponsor Person");
     }

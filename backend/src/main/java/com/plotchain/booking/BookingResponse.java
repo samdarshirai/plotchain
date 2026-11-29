@@ -161,13 +161,13 @@ public record BookingResponse(
     }
 
     // Team (upline) view must not carry the buyer's phone; associate phone only for the caller's own sponsorees; rate and prices are shown.
-    // Sponsor is never shown to associates (admin screens use the unredacted response).
+    // Sponsor ID and name are shown (My Sales / team); the sponsor phone is not.
     public BookingResponse withoutBuyerPhone(boolean keepAssociatePhone) {
         return new BookingResponse(id, plotId, associateId, status, buyerName, totalAmount, installmentCount, bookedAt,
             paidAmount, dueAmount, installments, plotNo, projectName, associateName,
             null, listPrice, discount, areaSqft, rate, cancelledAt, associateCode, plotType, extraPrice, keepAssociatePhone ? associatePhone : null, cancelReason, roadSizeFt,
             cancellationChargePct, cancellationCharge, refundAmount, buyerAssociateId,
-            null, null, null);
+            sponsorCode, sponsorName, null);
     }
 
     // Associate's own bookings keep every field except the sponsor.
