@@ -1,4 +1,4 @@
-import { Component, HostBinding, HostListener, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, HostBinding, HostListener, NgZone, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
@@ -40,6 +40,25 @@ export class AppComponent implements OnInit, OnDestroy {
   private mobileQuery = typeof matchMedia === 'function' ? matchMedia('(max-width: 767px)') : null;
   private onMobileChange = (e: MediaQueryListEvent) => { this.isMobile = e.matches; };
 
+  // A phone (touch, under 768px wide). `screen` reports the device size even under the 1200px viewport.
+  private readonly isPhone = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
+    && Math.min(screen.width, screen.height) < 768;
+  private zone = inject(NgZone);
+  private vvFrame = 0;
+  // Scaled-desktop screens on a phone: publish the pinch-zoomed (visual) viewport as CSS vars so the
+  // floating Log Out (.scaled-phone in _app-shell.scss) stays at the bottom-left of what is on screen.
+  private onVisualViewport = () => {
+    cancelAnimationFrame(this.vvFrame);
+    this.vvFrame = requestAnimationFrame(() => {
+      const vv = window.visualViewport!;
+      const root = document.documentElement.style;
+      root.setProperty('--vv-left', `${vv.offsetLeft}px`);
+      root.setProperty('--vv-top', `${vv.offsetTop}px`);
+      root.setProperty('--vv-height', `${vv.height}px`);
+      root.setProperty('--vv-scale', `${vv.scale}`);
+    });
+  };
+
   // Sidebar pin state (admin and associate), owned here (not the sidebar) because .app-content's
   // margin-left needs it too -- see app.component.html's [(pinned)] bindings. Saved in
   // localStorage so it survives reloads; pinned unless the user unpinned it.
@@ -68,6 +87,12 @@ export class AppComponent implements OnInit, OnDestroy {
     this.isMobile = this.mobileQuery?.matches ?? false;
     this.mobileQuery?.addEventListener('change', this.onMobileChange);
     this.updateSetupRouteState(this.router.url);
+    if (this.isPhone && window.visualViewport) {
+      this.zone.runOutsideAngular(() => {
+        window.visualViewport!.addEventListener('resize', this.onVisualViewport);
+        window.visualViewport!.addEventListener('scroll', this.onVisualViewport);
+      });
+    }
     this.updateViewport(this.router.url);
     this.navigationSubscription = this.router.events
       .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
@@ -80,6 +105,8 @@ export class AppComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.mobileQuery?.removeEventListener('change', this.onMobileChange);
+    window.visualViewport?.removeEventListener('resize', this.onVisualViewport);
+    window.visualViewport?.removeEventListener('scroll', this.onVisualViewport);
     this.navigationSubscription?.unsubscribe();
   }
 
@@ -114,6 +141,8 @@ export class AppComponent implements OnInit, OnDestroy {
     const responsive = ['/dashboard', '/admin/dashboard', '/login', '/admin/login'].includes(path);
     document.querySelector('meta[name=viewport]')?.setAttribute(
       'content', responsive ? 'width=device-width, initial-scale=1' : 'width=1200');
+    document.documentElement.classList.toggle('scaled-phone', this.isPhone && !responsive);
+    if (this.isPhone && window.visualViewport) this.onVisualViewport();
   }
 
   private updateSetupRouteState(url: string): void {

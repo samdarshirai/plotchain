@@ -63,6 +63,35 @@ for (const role of ROLES) for (const width of [360, 390]) {
       });
     }
 
+    test('Log Out floats at the bottom-left of the zoomed view on scaled screens', async ({ page }) => {
+      await page.goto(role.name === 'admin' ? '/admin/settings/company-profile' : '/income-statement', { waitUntil: 'networkidle' });
+      const logout = page.locator('.associate-sidebar__logout');
+      // Rect in visual-viewport units: visible and in the bottom-left corner of what is on screen.
+      const placement = () => logout.evaluate(el => {
+        const r = el.getBoundingClientRect(), vv = window.visualViewport!;
+        const s = vv.scale, x = (r.left - vv.offsetLeft) * s, y = (r.top - vv.offsetTop) * s;
+        return { x, y, bottom: y + r.height * s, screenH: vv.height * s };
+      });
+      for (const zoom of [null, 3]) {
+        if (zoom) {
+          const cdp = await page.context().newCDPSession(page);
+          await cdp.send('Emulation.setPageScaleFactor', { pageScaleFactor: zoom });
+          await page.mouse.move(200, 300);
+          await page.mouse.wheel(150, 600); // pan the zoomed view away from the top-left
+          await expect.poll(() => page.evaluate(() => window.visualViewport!.offsetTop)).toBeGreaterThan(0);
+        }
+        await expect.poll(async () => {
+          const p = await placement();
+          return p.x >= 0 && p.x < 40 && p.bottom <= p.screenH && p.bottom > p.screenH - 40;
+        }).toBe(true);
+      }
+    });
+
+    test('Log Out stays in the drawer footer on the dashboard', async ({ page }) => {
+      await page.goto(role.home, { waitUntil: 'networkidle' });
+      expect(await page.locator('.associate-sidebar__logout').evaluate(el => getComputedStyle(el).position)).not.toBe('fixed');
+    });
+
     test('sidebar is an off-canvas drawer opened by the menu button', async ({ page }) => {
       await page.goto(role.home, { waitUntil: 'networkidle' });
       const sidebar = page.locator('.mobile-drawer .associate-sidebar');
