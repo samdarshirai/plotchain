@@ -165,9 +165,9 @@
 
 // The Invoice registers (13 / 12 columns) only fit as a fixed-height table on wide desktops. Below each screen's
 // viewport width they use the stacked-card layout; at and above it, the fixed table (see the mixin block after the @each).
-// Sized from measurements: card width = viewport - 410px (248px sidebar + page padding).
-$invoice-loans-stack-max: 1279px;
-$invoice-payments-stack-max: 1279px;
+// Cards below 1200px; the fixed table from 1200px up (phones render non-dashboard screens at 1200px).
+$invoice-loans-stack-max: 1199px;
+$invoice-payments-stack-max: 1199px;
 $table-stack-max: (invoice-loans: $invoice-loans-stack-max, invoice-payments: $invoice-payments-stack-max);
 
 // The four management lists share the same compact card layout. Tablets use it too:
@@ -219,12 +219,15 @@ $table-stack-max: (invoice-loans: $invoice-loans-stack-max, invoice-payments: $i
     }
 
 
-    .#{$screen}__actions .brand-button {
-      flex: 1 1 8rem;
-      min-width: 0;
-      min-height: 44px;
-      white-space: normal;
-      overflow-wrap: anywhere;
+    // admin-users actions sit in a real table cell: one line, buttons keep their size.
+    @if $screen != admin-users and $screen != master-projects {
+      .#{$screen}__actions .brand-button {
+        flex: 1 1 8rem;
+        min-width: 0;
+        min-height: 44px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
     }
 
     .#{$screen}__add { min-height: 44px; }
@@ -233,7 +236,8 @@ $table-stack-max: (invoice-loans: $invoice-loans-stack-max, invoice-payments: $i
   // Stacked cards: <=1023px for most screens; the wide Invoice registers switch at their own $table-stack-max entry.
   $tbl-max: map-get($table-stack-max, $screen);
   @if $tbl-max == null { $tbl-max: 1023px; }
-  @media (max-width: $tbl-max) {
+  // admin-users and master-projects stay real (zoomable) tables on phones, so it skips the card restack.
+  @media (max-width: if($screen == admin-users or $screen == master-projects, 0px, $tbl-max)) {
     .#{$screen} .editable-table {
       display: block;
       width: 100%;
@@ -463,4 +467,16 @@ $table-stack-max: (invoice-loans: $invoice-loans-stack-max, invoice-payments: $i
   .invoice-payments__print,
   .invoice-receipt__print { min-height: 44px; }
   .invoice-receipt__print { width: 100%; }
+}
+
+// The plot toolbar is as wide as the zoomed table, so keep its controls compact and left-aligned
+// instead of stretching/pushing Export to the far right of a 2000px+ page.
+@media (max-width: 1199px) {
+  .projects-plots .projects-plots__toolbar .plot-table-tools {
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+
+    .plot-table-tools__export { margin-inline-start: 0; }
+    .plot-table-tools__label { flex: 0 1 18rem; }
+  }
 }

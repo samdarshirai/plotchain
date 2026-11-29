@@ -194,12 +194,14 @@ th {
 // Tables that restack into stacked cards on phones (see _admin-mobile.scss / _admin.scss). They are
 // already phone-friendly, so they keep their card layout and the old scroll-box behaviour between
 // the card breakpoint and 1199px.
-$card-tables: '.admin-users .editable-table', '.master-projects .editable-table', '.news .editable-table',
+$card-tables: '.news .editable-table',
   '.expense-types .editable-table', '.invoice-expenses .editable-table', '.invoice-loans .editable-table',
   '.invoice-payments .editable-table', '.invoice-loans__repayments', '.cycle-management .editable-table',
   '.ledger-register .editable-table', '.payout-approval .editable-table', '.payout-history .editable-table',
-  '.my-bookings__table', '.ticket-history__table', '.support-tickets__table', '.add-plot-emi__table',
-  '.compensation-step .editable-table';
+  '.my-bookings__table', '.ticket-history__table', '.support-tickets__table', '.add-plot-emi__table:not(.add-plot-emi__table--page)',
+  '.compensation-step .editable-table',
+  // Dashboards: the cards are the point, so the sales table scrolls inside its box instead of widening the page.
+  '.recent-sales-table .editable-table', '.admin-recent-sales-table .editable-table';
 $zoom-table: 'table:not([data-scroll]):not([hidden] *):not(#{$card-tables})';
 
 // Phones and narrow tablets: no scroll box. A table keeps its natural column widths and the PAGE
@@ -244,6 +246,16 @@ $zoom-table: 'table:not([data-scroll]):not([hidden] *):not(#{$card-tables})';
   app-root:has(.app-content #{$zoom-table}) {
     display: block;
     min-width: max-content;
+  }
+
+  // Identity bar (user menu / sign out): stay one screen wide at the left instead of at the far right of a wide page.
+  .app-content:has(#{$zoom-table}) > app-associate-identity-bar {
+    display: block;
+    position: sticky;
+    left: 0;
+    width: 100vw;
+    max-width: 100vw;
+    box-sizing: border-box;
   }
 
   .app-content > :not(router-outlet):has(#{$zoom-table}) {
@@ -322,6 +334,13 @@ table[data-scroll] {
   }
 
   &__error { align-self: center; color: var(--status-danger); font-size: 0.8125rem; }
+}
+
+// Phones / narrow windows: the page can be as wide as its table, so a right-aligned bar would sit off-screen.
+// Keep the buttons together at the left edge of the page, in one row (no stray wrapped button).
+@media (max-width: 1199px) {
+  .table-tools { justify-content: flex-start; flex-wrap: nowrap; }
+  .table-tools__btn { flex: 0 0 auto; white-space: nowrap; }
 }
 
 @media (max-width: 599px) {

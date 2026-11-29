@@ -1,12 +1,12 @@
 # Plotchain project rules
 
-## Phones use the real responsive layout (decided 2026-11-28)
+## Phones: dashboards responsive, everything else scaled desktop (decided 2026-11-29)
 
-- `frontend/src/index.html` sets `<meta name="viewport" content="width=device-width, initial-scale=1">`. Phones get the real mobile layout, not a scaled desktop. This supersedes the 2026-11-27 `width=1200` decision.
-- Every UI change must work at 360-390px: `npm run test:mobile`, `ADMIN_ROUTES` in `frontend/e2e/mobile.spec.ts`. Admin shell = off-canvas drawer <768px; use `minmax(0, 1fr)` in collapsing grids.
-- Page must never scroll sideways at phone width (`scrollWidth <= clientWidth`).
+- Only the two dashboards (`/dashboard`, `/admin/dashboard`) get the real phone layout (`width=device-width, initial-scale=1`). Every other screen, including login, is the desktop layout squeezed onto the phone (`width=1200`). `AppComponent.updateViewport` swaps the viewport meta on each navigation. Supersedes the 2026-11-28 all-device-width rule.
+- Dashboard changes must work at 360-390px (drawer <768px, `minmax(0, 1fr)` in collapsing grids). Other screens are designed and checked at desktop width; the phone breakpoints are dormant there.
+- No page may scroll sideways (`scrollWidth <= clientWidth`; non-dashboard pages see `clientWidth` = 1200). e2e: `npm run test:mobile`, `isDashboard` in `frontend/e2e/routes.ts`.
 
-## Tables: zoomable page on phones, fit on desktop
+## Tables: zoomable page on phones (dashboards only), fit on desktop
 
 - Phones and narrow windows (<=1199px CSS px): a table keeps its natural column widths and is NOT in a scroll box. The page itself scrolls sideways and pinch-zooms, and the rest of the screen (header, tabs, filters, top bar) is sized to the table so every box is as wide as the page. `frontend/src/styles/_tables.scss` does this for every `table`; no wrapper div needed.
 - Exempt (still display:block, scroll inside themselves): tables inside dialogs/popups/drawers, `data-scroll` tables (view-cancelled-plot, 23 columns), and the card-restacking tables listed in `$card-tables` in `_tables.scss`. Add new card-restack tables to that list.

@@ -68,10 +68,12 @@ export class AppComponent implements OnInit, OnDestroy {
     this.isMobile = this.mobileQuery?.matches ?? false;
     this.mobileQuery?.addEventListener('change', this.onMobileChange);
     this.updateSetupRouteState(this.router.url);
+    this.updateViewport(this.router.url);
     this.navigationSubscription = this.router.events
       .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
       .subscribe(event => {
         this.updateSetupRouteState(event.urlAfterRedirects);
+        this.updateViewport(event.urlAfterRedirects);
         this.navOpen = false;
       });
   }
@@ -103,6 +105,15 @@ export class AppComponent implements OnInit, OnDestroy {
     const realm = this.authService.currentRealm();
     this.authService.logout(realm);
     this.router.navigate([realm === 'admin' ? '/admin/login' : '/login']);
+  }
+
+  // Dashboards keep the real phone layout; every other screen is the desktop layout scaled to fit
+  // (a 1200px-wide viewport: the phone breakpoints stay dormant). Meta is swapped on each navigation.
+  private updateViewport(url: string): void {
+    const path = url.split(/[?#]/)[0];
+    const dashboard = path === '/dashboard' || path === '/admin/dashboard';
+    document.querySelector('meta[name=viewport]')?.setAttribute(
+      'content', dashboard ? 'width=device-width, initial-scale=1' : 'width=1200');
   }
 
   private updateSetupRouteState(url: string): void {

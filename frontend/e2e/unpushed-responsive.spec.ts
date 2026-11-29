@@ -63,7 +63,9 @@ for (const width of [320, 390, 768, 1024, 1440]) {
       test(`${screen}: populated list and scrollable form`, async ({ page }, testInfo) => {
         await page.goto(`/admin/settings/${screen}`, { waitUntil: 'networkidle' });
         await expect(page.locator(`.${screen} .editable-table tbody tr`)).toHaveCount(1);
-        await noPageOverflow(page);
+        // admin-users and master-projects are zoomable page tables below 1200px: the page scrolls sideways by design.
+        const zoomPage = (screen === 'admin-users' || screen === 'master-projects') && width < 1200;
+        if (!zoomPage) await noPageOverflow(page);
         await page.screenshot({ path: testInfo.outputPath('list.png'), fullPage: true });
         await page.locator(`.${screen}__add`).click();
         const modal = page.locator(`.${screen}__modal`);
@@ -77,7 +79,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
         await page.setViewportSize({ width, height: 400 });
         await modal.locator(`.${screen}__modal-cancel`).click();
         await expect(modal).toBeHidden();
-        await noPageOverflow(page);
+        if (!zoomPage) await noPageOverflow(page);
       });
     }
     test('KYC: populated review table fits its panel without sideways scroll', async ({ page }) => {

@@ -430,24 +430,28 @@
   }
 
   // 12 columns: S No, ID, Name, Phone, Sponsor ID, Sponsor Name, Position, Status, Registration, Login pw, Txn pw, Actions. Sum 100%.
+  // Sized so every header word (ASSOCIATE, TRANSACTION, REGISTRATION...) fits whole on one line.
   th:nth-child(1) { width: 4%; }
-  th:nth-child(2) { width: 7%; }
-  th:nth-child(3) { width: 10%; }
+  th:nth-child(2) { width: 8.5%; }
+  th:nth-child(3) { width: 9%; }
   th:nth-child(4) { width: 8%; }
-  th:nth-child(5) { width: 7%; }
-  th:nth-child(6) { width: 10%; }
-  th:nth-child(7) { width: 6%; }
+  th:nth-child(5) { width: 7.5%; }
+  th:nth-child(6) { width: 9%; }
+  th:nth-child(7) { width: 7%; }
   th:nth-child(8) { width: 7%; }
-  th:nth-child(9) { width: 14%; }
-  th:nth-child(10) { width: 7%; }
-  th:nth-child(11) { width: 7%; }
-  th:nth-child(12) { width: 13%; }
+  th:nth-child(9) { width: 10.5%; }
+  th:nth-child(10) { width: 8%; }
+  th:nth-child(11) { width: 9.5%; }
+  th:nth-child(12) { width: 12.5%; }
 
   thead th {
-    padding: 8px 6px;
-    font-size: 11.5px;
+    padding: 8px 3px;
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: none;
+    font-size: 10.5px;
     font-weight: 700;
-    letter-spacing: 0.03em;
+    letter-spacing: 0;
     text-transform: uppercase;
     color: var(--text-muted);
     text-align: center;
@@ -4703,17 +4707,14 @@ button.tree-explorer__vacant-card {
   &__code-list { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; padding: 0; list-style: none; }
   &__code { font-family: var(--font-mono, monospace); white-space: nowrap; }
 
-  &__table-wrap { @extend %admin-screen-card; background: var(--surface-card); }
+  // Matches .associate-directory__table-wrap: edge-to-edge rows, centred uppercase headers, hairline
+  // dividers. Natural column widths -- on phones the page zooms/scrolls sideways (see _tables.scss).
+  &__table-wrap { background: var(--surface-card); border: 1px solid var(--border-subtle); border-radius: 6px; }
   &__table {
     width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums;
-    th { @extend %admin-screen-table-head; padding: 0.5rem 0.75rem; text-align: left; text-transform: uppercase; vertical-align: bottom; letter-spacing: 0; font-size: 0.75rem; }
-    td { @extend %admin-screen-table-cell; padding: 0.4375rem 0.75rem; border-bottom: 1px solid var(--border-subtle); }
+    th { padding: 8px 6px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; color: var(--text-muted); text-align: center; vertical-align: bottom; border-bottom: 1px solid var(--border-subtle); }
+    td { padding: 8px 6px; font-size: 14px; text-align: center; border-bottom: 1px solid var(--border-subtle); }
     tbody tr:last-child td { border-bottom: none; }
-    // 9 columns, never stacked or scrolled: shrink + wrap on small screens.
-    @media (max-width: 900px) {
-      th, td { padding-inline: 3px; font-size: 0.625rem; overflow-wrap: anywhere; }
-      th .th-icon { display: none; }
-    }
   }
   &__row { cursor: pointer; &:hover { background: var(--surface-page); } &--selected, &--selected:hover { background: var(--brand-primary-soft); box-shadow: inset 3px 0 0 var(--brand-secondary); } }
   &__expired-date { color: var(--text-muted); }
@@ -5247,7 +5248,9 @@ button.tree-explorer__vacant-card {
 .admin-users__actions {
   display: flex;
   gap: 0.5rem;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+
+  .brand-button { flex: 0 0 auto; white-space: nowrap; }
 }
 
 // Desktop: table fills its card with no sideways scroll; actions stay on one line, and short values
@@ -5276,6 +5279,45 @@ button.tree-explorer__vacant-card {
       white-space: nowrap;
     }
   }
+}
+
+// Table chrome matches .associate-directory__table-wrap: edge-to-edge rows, centred uppercase
+// headers, hairline row dividers, hover tint. Column widths stay natural (zoomable on phones).
+.admin-users > .card,
+.master-projects > .card {
+  padding: 0;
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+
+  .editable-table { width: 100%; border-collapse: collapse; }
+
+  thead th {
+    padding: 8px 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-align: center;
+    border-bottom: none;
+  }
+
+  thead tr, tbody tr { border-bottom: 1px solid var(--border-subtle); }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--surface-page); }
+
+  tbody td {
+    padding: 8px 6px;
+    font-size: 14px;
+    text-align: center;
+    border-bottom: none;
+  }
+
+  .admin-users__actions, .master-projects__actions { justify-content: center; }
+
+  // Card has no padding: keep the copy/print/pdf/excel bar off the border.
+  .table-tools { margin: 0; padding: 0.5rem 0.75rem; }
 }
 
 .admin-users__temp-password-value {
@@ -5417,7 +5459,7 @@ button.tree-explorer__vacant-card {
 
 .master-projects__actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 0.375rem;
 
   .brand-button {
@@ -5430,7 +5472,7 @@ button.tree-explorer__vacant-card {
 }
 
 // Fixed layout: every row shares the same column widths; long project names wrap inside their cell.
-@media (min-width: 1024px) {
+@media (min-width: 1200px) {
   .master-projects .editable-table {
     table-layout: fixed;
     width: 100%;

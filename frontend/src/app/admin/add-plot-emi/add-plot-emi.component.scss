@@ -39,9 +39,9 @@
     &__title { font-size: 22px; }
     &__filters { padding: 16px; gap: 12px; }
     &__field { flex-basis: 100%; }
-    &__exports > .add-plot-emi__btn { flex: 1 1 calc(50% - 8px); }
-    &__scroll { overflow: visible; background: none; border: 0; }
-    &__table { display: block;
+    &__exports { flex-wrap: nowrap; } &__exports > .add-plot-emi__btn { flex: 0 0 auto; min-width: 0; padding-inline: 12px; }
+    &__scroll:not(&__scroll--page) { overflow: visible; background: none; border: 0; }
+    &__table:not(&__table--page) { display: block;
       thead { display: none; }
       tbody, tfoot { display: block; }
       tr { display: block; margin-bottom: 12px; padding: 8px 0; background: var(--surface-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); }
@@ -49,7 +49,7 @@
       td::before { content: attr(data-label); flex-shrink: 0; text-align: left; font: 500 11px var(--font-mono); text-transform: uppercase; color: var(--text-muted); }
       td[colspan] { display: none; } }
     &__num { text-align: right !important; }
-    &__actions { flex-direction: column; padding: 8px 16px !important;
+    &__table:not(&__table--page) &__actions { flex-direction: column; padding: 8px 16px !important;
       &::before { content: none !important; }
       .add-plot-emi__btn { width: 100%; } }  }
 
@@ -76,6 +76,50 @@
     &__modal, &__modal--wide { width: 100%; max-width: 100vw; max-height: 92vh; padding: 20px 16px; border-radius: 12px 12px 0 0; }
     &__grid { grid-template-columns: 1fr; }
     &__footer { flex-direction: column-reverse; .add-plot-emi__btn { width: 100%; } }
+  }
+}
+
+// Main bookings table: a real table on phones (page zooms/scrolls sideways, see _tables.scss), styled like the
+// associate-directory table -- centred uppercase headers, hairline rows, hover tint; actions stay on one line.
+.add-plot-emi__table--page {
+  th { text-align: center; }
+  td { text-align: center; border-top: 0; border-bottom: 1px solid var(--border-subtle); }
+  thead th { border-bottom: 1px solid var(--border-subtle); }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: var(--surface-page); }
+  .add-plot-emi__num { text-align: center !important; }
+  // Never split a header word mid-letter ("SPONSO R NAME"); columns size to their longest word instead.
+  th { overflow-wrap: normal !important; word-break: normal !important; hyphens: none; }
+  @media (min-width: 1200px) {
+    // Desktop must fit without a scrollbar: icons make way for whole words, headers tighten, and the three
+    // buttons stack in a narrow Actions column.
+    th { font-size: 9px; letter-spacing: 0; padding-inline: 2px !important; }
+    td { padding-inline: 1px !important; font-size: 10px; }
+    th .th-icon { display: none; }
+    td.add-plot-emi__actions .add-plot-emi__btn { display: flex; justify-content: center; width: 100%; margin: 2px 0; min-height: 28px; padding: 0 8px; font-size: 11px; white-space: nowrap; }
+  }
+  // The actions cell is a real table cell here (not display:flex) so the row keeps its table layout.
+  td.add-plot-emi__actions { display: table-cell; padding-inline: 4px; .add-plot-emi__btn { width: auto; margin: 2px; white-space: nowrap; } }
+}
+
+// Same chrome as the associate-directory screen: bordered filter panel, compact export buttons like the table-tools bar.
+.add-plot-emi__filters { border: 1px solid var(--border-subtle); border-radius: 6px; padding: 12px 20px; gap: 10px 16px; }
+.add-plot-emi__exports .add-plot-emi__btn { min-height: 36px; padding: 0.4375rem 0.875rem; font-size: 0.8125rem; font-weight: 600; border-radius: var(--radius-sm); }
+.add-plot-emi__field select, .add-plot-emi__field input { min-height: 40px; }
+
+// Phones: the page is as wide as the table, so keep everything that is not the table (heading, filters, exports,
+// banners) one screen wide and pinned to the left while the page scrolls sideways, and pin the Actions column
+// to the right edge so Add Payment / History / Cancel are always reachable.
+@media (max-width: 1199px) {
+  .add-plot-emi > :not(.add-plot-emi__list) {
+    position: sticky; left: 1rem; box-sizing: border-box;
+    width: calc(100vw - 2rem) !important; max-width: calc(100vw - 2rem) !important;
+  }
+  .add-plot-emi__table--page {
+    th:last-child, td:last-child { position: sticky; right: 0; z-index: 1; box-shadow: -6px 0 8px -6px rgba(0, 0, 0, .25); }
+    td:last-child { background: var(--surface-card); }
+    thead th:last-child { background: var(--ink); }
+    tbody tr:hover td:last-child { background: var(--surface-page); }
   }
 }
 

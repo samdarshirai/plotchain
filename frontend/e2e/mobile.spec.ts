@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { audit, zoomableTable } from './table-audit';
 
 // Every screen each role can reach. Add new admin routes here so they are checked at phone width.
-import { ROLES } from './routes';
+import { ROLES, isDashboard } from './routes';
 
 for (const role of ROLES) for (const width of [360, 390]) {
   test.describe(`${role.name} at ${width}px`, () => {
@@ -34,12 +34,27 @@ for (const role of ROLES) for (const width of [360, 390]) {
           scrollWidth: document.documentElement.scrollWidth,
           clientWidth: document.documentElement.clientWidth
         }));
-        // A page with a table may scroll sideways (and pinch-zoom); a page without one may not.
-        if (!(await page.evaluate(zoomableTable))) expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+        if (isDashboard(route)) {
+          // A page with a table may scroll sideways (and pinch-zoom); a page without one may not.
+          if (!(await page.evaluate(zoomableTable))) expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+        } else {
+          // Scaled desktop: 1200px viewport, desktop rules apply, page never scrolls sideways.
+          expect(clientWidth).toBe(1200);
+          expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+        }
       });
     }
 
     if (role.name === 'admin') {
+      for (const s of ['payment-details', 'advance-loans']) {
+        test(`${s} shows a table, not stacked cards`, async ({ page }) => {
+          await page.goto(`/admin/settings/${s}`, { waitUntil: 'networkidle' });
+          const table = page.locator('.editable-table').first();
+          await expect(table).toBeVisible();
+          expect(await table.evaluate(el => getComputedStyle(el).display)).toBe('table');
+        });
+      }
+
       test('book-plot table with plots does not widen the page', async ({ page }) => {
         await page.goto('/admin/settings/book-plot', { waitUntil: 'networkidle' });
         const select = page.locator('.projects-plots__project-select select');

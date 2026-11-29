@@ -157,6 +157,11 @@
   white-space: nowrap;
 }
 
+// Touch screens: 44px tap target for the drawer's sub-links.
+@media (max-width: 1023px) {
+  .associate-sidebar__sublink { display: flex; align-items: center; min-height: 44px; }
+}
+
 .associate-sidebar__sublink:hover {
   background: color-mix(in srgb, var(--brand-primary) 9%, transparent);
   color: var(--brand-on-ink);
@@ -257,6 +262,9 @@
     display: flex;
     align-items: center;
     gap: 0.75rem;
+    left: 0; // stays at the left edge while a wide table scrolls the page sideways
+    width: 100vw;
+    box-sizing: border-box;
     height: 56px;
     padding: 0 0.5rem;
     background: var(--ink);

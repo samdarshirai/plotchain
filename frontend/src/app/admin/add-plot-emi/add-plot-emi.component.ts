@@ -1,5 +1,5 @@
 import { formatIst } from '../../shared/utils/ist-date';
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild, ViewEncapsulation, inject } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, ViewEncapsulation, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -74,8 +74,8 @@ const round2 = (n: number): number => Math.round(n); // whole rupees
 
 
       <div class="add-plot-emi__list" [attr.aria-busy]="loading">
-        <div class="add-plot-emi__scroll">
-          <table #tbl class="add-plot-emi__table" [attr.aria-label]="'admin.addPlotEmi.title' | translate">
+        <div class="add-plot-emi__scroll add-plot-emi__scroll--page">
+          <table #tbl class="add-plot-emi__table add-plot-emi__table--page" [attr.aria-label]="'admin.addPlotEmi.title' | translate">
             <thead>
               <tr>
                 <th scope="col" class="table__sno">{{ 'common.serialNo' | translate }}</th>
@@ -119,7 +119,7 @@ const round2 = (n: number): number => Math.round(n); // whole rupees
                 <td class="add-plot-emi__num" [attr.data-label]="'admin.addPlotEmi.col.remaining' | translate">{{ money(b.dueAmount) }}</td>
                 <td class="add-plot-emi__actions add-plot-emi__noprint">
                   <button type="button" class="brand-button add-plot-emi__btn" (click)="openPay(b)">{{ 'admin.addPlotEmi.addPayment' | translate }}</button>
-                  <button type="button" class="brand-button brand-button--secondary add-plot-emi__btn" (click)="historyOf = b">{{ 'admin.addPlotEmi.history' | translate }}</button>
+                  <button type="button" class="brand-button brand-button--secondary add-plot-emi__btn" (click)="openHistory(b)">{{ 'admin.addPlotEmi.history' | translate }}</button>
                   <button type="button" class="brand-button brand-button--danger add-plot-emi__btn" *ngIf="b.status === 'ACTIVE'" (click)="openCancel(b)">{{ 'admin.addPlotEmi.cancelBooking.button' | translate }}</button>
                 </td>
               </tr>
@@ -131,6 +131,8 @@ const round2 = (n: number): number => Math.round(n); // whole rupees
             <tr class="editable-table__total">
               <td class="table__sno"></td>
               <td>{{ 'common.total' | translate }}</td>
+              <td></td>
+              <td></td>
               <td></td>
               <td></td>
               <td></td>
@@ -152,7 +154,7 @@ const round2 = (n: number): number => Math.round(n); // whole rupees
       </div>
     </div>
 
-    <div class="add-plot-emi__overlay" *ngIf="payFor as b" (keydown.escape)="closePay()">
+    <div class="add-plot-emi__overlay" [style.left.px]="vv?.x" [style.top.px]="vv?.y" [style.width.px]="vv?.w" [style.height.px]="vv?.h" *ngIf="payFor as b" (keydown.escape)="closePay()">
       <form class="add-plot-emi__modal" role="dialog" aria-modal="true" aria-labelledby="ape-pay-title" [class.was-submitted]="tried" (ngSubmit)="submit()" novalidate>
         <app-error-summary [issues]="issues"></app-error-summary>
         <h2 class="add-plot-emi__modal-title" id="ape-pay-title">{{ 'admin.addPlotEmi.payTitle' | translate }}</h2>
@@ -210,7 +212,7 @@ const round2 = (n: number): number => Math.round(n); // whole rupees
       </form>
     </div>
 
-    <div class="add-plot-emi__overlay" *ngIf="cancelFor as b" (keydown.escape)="closeCancel()">
+    <div class="add-plot-emi__overlay" [style.left.px]="vv?.x" [style.top.px]="vv?.y" [style.width.px]="vv?.w" [style.height.px]="vv?.h" *ngIf="cancelFor as b" (keydown.escape)="closeCancel()">
       <div class="add-plot-emi__modal" role="dialog" aria-modal="true" aria-labelledby="ape-cx-title">
         <h2 class="add-plot-emi__modal-title" id="ape-cx-title">{{ 'admin.addPlotEmi.cancelBooking.title' | translate }}</h2>
         <app-inline-banner *ngIf="cancelError" tone="danger">{{ cancelError }}</app-inline-banner>
@@ -256,7 +258,7 @@ const round2 = (n: number): number => Math.round(n); // whole rupees
       </div>
     </div>
 
-    <div class="add-plot-emi__overlay" *ngIf="historyOf as b" (keydown.escape)="historyOf = null">
+    <div class="add-plot-emi__overlay" [style.left.px]="vv?.x" [style.top.px]="vv?.y" [style.width.px]="vv?.w" [style.height.px]="vv?.h" *ngIf="historyOf as b" (keydown.escape)="historyOf = null">
       <div class="add-plot-emi__modal add-plot-emi__modal--wide" role="dialog" aria-modal="true" aria-labelledby="ape-hist-title">
         <h2 class="add-plot-emi__modal-title" id="ape-hist-title">{{ 'admin.addPlotEmi.historyTitle' | translate }} · {{ plot(b) }}</h2>
         <p class="add-plot-emi__hint" *ngIf="!history(b).length">{{ 'admin.addPlotEmi.hist.empty' | translate }}</p>
@@ -474,6 +476,7 @@ export class AddPlotEmiComponent implements OnInit, OnDestroy {
   // ---- cancel booking ---------------------------------------------------
 
   openCancel(b: Booking): void {
+    this.captureViewport();
     this.cancelFor = b;
     this.cancelStep = 'detail';
     this.cancelReason = '';
@@ -508,6 +511,7 @@ export class AddPlotEmiComponent implements OnInit, OnDestroy {
   // ---- add payment ------------------------------------------------------
 
   openPay(b: Booking): void {
+    this.captureViewport();
     this.payFor = b;
     this.amount = null;
     this.mode = '';
@@ -518,6 +522,29 @@ export class AddPlotEmiComponent implements OnInit, OnDestroy {
     this.tried = false;
     this.issues = [];
     this.formError = '';
+  }
+
+  // Where the user is actually looking. On a phone the page is as wide as its table and the layout viewport can be
+  // wider than the visible area, so a plain `position: fixed; inset: 0` overlay can open off-screen.
+  vv: { x: number; y: number; w: number; h: number } | null = null;
+
+  private captureViewport(): void {
+    const v = typeof window !== 'undefined' ? window.visualViewport : null;
+    this.vv = v && (v.width < window.innerWidth - 1 || v.offsetLeft > 0)
+      ? { x: v.offsetLeft, y: v.offsetTop, w: v.width, h: v.height } : null;
+  }
+
+  openHistory(b: Booking): void {
+    this.captureViewport();
+    this.historyOf = b;
+  }
+
+  // Escape closes the open dialog even when focus is still on the page behind it.
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.payFor) this.closePay();
+    else if (this.cancelFor) this.closeCancel();
+    else if (this.historyOf) this.historyOf = null;
   }
 
   closePay(): void { if (!this.saving) { this.payFor = null; } }

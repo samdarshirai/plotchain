@@ -3,7 +3,7 @@ export const ADMIN_ROUTES = [
   ...[
     'company-profile', 'branding', 'compensation', 'payments-kyc', 'associate-directory', 'tree-explorer',
     'kyc-queue', 'sales-register', 'cycle-management', 'ledger-register', 'e-pin-register', 'payout-approval',
-    'admin-users', 'master-projects', 'plots', 'book-plot', 'audit-log', 'admin-stats', 'support-tickets', 'news', 'expense-types', 'invoice-expenses', 'add-plot-emi', 'view-plot-emi', 'emi-report', 'plot-transfer', 'plot-cancel', 'view-cancelled-plot'
+    'admin-users', 'master-projects', 'plots', 'book-plot', 'audit-log', 'admin-stats', 'support-tickets', 'news', 'expense-types', 'invoice-expenses', 'add-plot-emi', 'payment-details', 'advance-loans', 'view-plot-emi', 'emi-report', 'plot-transfer', 'plot-cancel', 'view-cancelled-plot'
   ].map(s => `/admin/settings/${s}`)
 ];
 
@@ -15,6 +15,9 @@ export const ASSOCIATE_ROUTES = [
   '/income-statement/reward', '/reports/my-business', '/reports/emi', '/reports/emi-report', '/payout-history',
   '/messages', '/messages/new', '/change-password'
 ];
+
+// Dashboards keep the real phone layout; all other screens are the desktop layout scaled to a 1200px viewport.
+export const isDashboard = (route: string) => route === '/dashboard' || route === '/admin/dashboard';
 
 export const ROLES = [
   { name: 'admin', user: 'ADMIN_USER', pass: 'ADMIN_PASSWORD', defaults: ['admin', 'ChangeMe123!'], routes: ADMIN_ROUTES, home: '/admin/dashboard' },
