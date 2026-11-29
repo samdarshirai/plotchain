@@ -106,27 +106,9 @@ Minimal. One deliberate moment, not ambient effects:
 
 Keep Material Symbols Outlined (already in use, `_tokens.scss` imports it) — outlined weight suits the hairline-and-restraint direction. Gold on Ink chrome, Warm Charcoal on Parchment content. Don't switch to filled icons; filled reads heavier than the mark's linework.
 
-## 8. Migration from current tokens
+## 8. Tokens
 
-`frontend/src/styles/_tokens.scss` currently ships the generic SaaS default this brief explicitly isn't. Concrete replacement:
-
-| Current | Replace with |
-|---|---|
-| `--brand-primary: #7C3AED` | `--brand-primary: #C6A227` (Antique Gold) |
-| `--brand-secondary: #22D3EE` | `--brand-secondary: #5C1A2A` (Oxblood) |
-| `--brand-gradient` (violet→cyan) | Antique Gold → Bright Gold (`#C6A227` → `#EAD07D`) |
-| `--surface-page: #f8f9ff` | `--surface-page: #F7F2E7` (Parchment) |
-| `--surface-card: #ffffff` | `--surface-card: #FCFAF5` (slightly warmed white, not stark) |
-| `--surface-raised: #eff4ff` | `--surface-raised: #F0E9D6` |
-| `--border-subtle: #c2c6d9` | `--border-subtle: #D9CFBC` |
-| `--text-primary: #0b1c30` | `--text-primary: #201A15` (Warm Charcoal) |
-| `--text-muted: #424656` | `--text-muted: #6B6153` |
-| `--status-success/warning/danger` | `#4B7A52` / `#B4790E` / `#B23B32` |
-| `--font-sans` (system stack) | Inter, falling back to the current system stack |
-| *(new)* | `--font-display: 'Fraunces', Georgia, serif;` |
-| *(new)* | `--ink: #19130B;` for shell/chrome surfaces |
-
-This is a token swap, not a rebuild — every component (`_buttons.scss`, `_cards.scss`, `_tables.scss`, `_app-shell.scss`, `_admin.scss`, `_setup.scss`) already consumes these custom properties, so the brand can land by editing `_tokens.scss` plus adding the Ink-shell/Seal-card treatment to `_app-shell.scss` and `_cards.scss`, without restructuring existing screens.
+All values above live in `frontend/src/styles/_tokens.scss`; components consume them as custom properties.
 
 ## 9. Do / Don't
 

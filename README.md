@@ -1,5 +1,26 @@
 # Plotchain
 
+Binary MLM land-sales platform: Spring Boot backend (`backend/`), Angular frontend (`frontend/`), Postgres.
+
+## Running locally
+
+| Piece | Command | Port |
+|---|---|---|
+| DB | `docker compose up -d db` | 5434 |
+| Backend | `cd backend && mvn spring-boot:run` | 8081 |
+| Frontend | `cd frontend && npm start` | 4200 (proxies `/api` to 8081) |
+
+Tests: `cd backend && mvn test`, `cd frontend && npm test`, phone-layout e2e `cd frontend && npm run test:mobile`.
+
+## Docs
+
+- `CLAUDE.md` — project rules (phone layout, tables, rewards).
+- `DESIGN.md` — Viraj Acres design system.
+- `docs/product/` — PRD, technical spec, compensation-plan ground-truth reference and calculator.
+- `docs/superpowers/specs/` — feature design specs; `docs/superpowers/plans/spec-cycle-status.md` indexes the domain specs.
+- `docs/design/` — screen mockups and reference material.
+- `docs/ops/` — one-off production repair SQL.
+
 ## Deployment configuration
 
 The backend (`backend/`, Spring Boot) reads all deployment-specific configuration from
@@ -72,14 +93,14 @@ accounts created from Company Settings.
 
 ```
 plotchain:
-  associate-id-prefix: ${PLOTCHAIN_ASSOCIATE_ID_PREFIX:VP}
+  associate-id-prefix: ${PLOTCHAIN_ASSOCIATE_ID_PREFIX:VSA5}
 ```
 
-[`AssociateProvisioningService`](backend/src/main/java/com/plotchain/associate/AssociateProvisioningService.java)
-generates each new associate's login ID as this prefix plus a zero-padded, incrementing number
-(`VP00001`, `VP00002`, ...). The default `VP` can be overridden per deployment; a running
-instance should not change its prefix after associates already exist, since existing IDs are
-not renumbered.
+[`AssociateIdGenerator`](backend/src/main/java/com/plotchain/associate/AssociateIdGenerator.java)
+generates each new associate's login ID as this prefix plus a random 5-digit suffix
+(e.g. `VSA583041`), retrying on collision. The default `VSA5` can be overridden per deployment;
+a running instance should not change its prefix after associates already exist, since existing
+IDs are not renumbered.
 
 ### Founding admin account (seeded by migration)
 
@@ -115,74 +136,24 @@ spring:
     password: ${DB_PASSWORD:plotchain}
 ```
 
-### Running locally with seeded test accounts
-
-Activating the `dev` Spring profile (`application-dev.yml`) adds an extra Flyway migration
-location, `classpath:db/migration-dev`, which seeds one extra test account via
-[`V900__seed_dev_accounts.sql`](backend/src/main/resources/db/migration-dev/V900__seed_dev_accounts.sql):
-
-| User ID | Password | Role |
-|---|---|---|
-| `associate01` | `Password123!` | `ASSOCIATE` |
-
-The `ADMIN` account isn't seeded here — it already exists in every environment, `dev` included,
-via `V18__seed_founding_admin.sql` (see above): log in as `admin` / `ChangeMe123!` and expect to
-be forced through a password change on first login.
-
-**`associate01`'s credentials are public.** They are committed in plaintext-adjacent form (a
-fixed bcrypt hash) in this repository, so anyone with read access to the repo — or its git
-history — can log in as that account. It must never be applied to, or left reachable from, a
-real deployment. The `dev` profile is intended for local development against a disposable
-database only.
-
 ### Account creation
 
-There is no self-service signup and no password-reset flow. The only way to create an associate
-account is `POST /api/associates`
-([`AssociateController`](backend/src/main/java/com/plotchain/associate/AssociateController.java)),
-which requires a valid JWT for an `ADMIN` associate — every `POST /api/**` route is denied by
-default to non-admins in
-[`SecurityConfig`](backend/src/main/java/com/plotchain/auth/SecurityConfig.java) unless
-explicitly exempted. The only such exemptions are `POST /api/auth/login` (unauthenticated,
-obviously) and `POST /api/associates/me/password` (any authenticated associate, scoped to their
-own account via the JWT subject — see
-[`PasswordController`](backend/src/main/java/com/plotchain/auth/PasswordController.java)).
+There is no public signup and no self-service forgotten-password flow. Accounts are created in
+two ways:
 
-So, in practice: an `ADMIN` account provisions every other account (associate or admin) through
-`POST /api/associates`, and each associate changes their own password afterwards through
-`POST /api/associates/me/password`. There is no path for an associate to create their own
-account or reset a forgotten password without administrator help.
+- An admin calls `POST /api/associates`
+  ([`AssociateController`](backend/src/main/java/com/plotchain/associate/AssociateController.java)).
+- An associate enrols a new member with an e-pin: `POST /api/associates/me/epins/{id}/join`
+  (needs the e-pin unlock and the associate's transaction password).
 
-The response includes the generated `userId` (e.g. `VP00001`) alongside the one-time temporary
+In [`SecurityConfig`](backend/src/main/java/com/plotchain/auth/SecurityConfig.java), every write
+route is admin-only by default. The exceptions are `POST /api/auth/login` (no login needed) and
+the self-service routes under `/api/associates/me/**`: password, profile, photo, KYC, support
+tickets, e-pins and transaction password. Each of these only acts on the caller's own account,
+which is read from the JWT subject. Associates change their own password with
+`POST /api/associates/me/password`. A forgotten password is reset by an admin.
+
+The response includes the generated `userId` (e.g. `VSA583041`) alongside the one-time temporary
 password — the admin needs both to hand the new associate their login credentials, since the ID
 is not guessable or recoverable afterwards through the API.
 
-### Note: pulling this branch invalidates existing local dev databases
-
-Task 2 of this feature edited migration
-[`V2__add_associate_auth.sql`](backend/src/main/resources/db/migration/V2__add_associate_auth.sql)
-*after* it had already been applied to local development databases, to remove the credentials
-that were originally seeded there. Editing an already-applied migration file changes its Flyway
-checksum.
-
-If you already have a local dev database from before this change, Flyway will refuse to run
-on your next boot with a checksum mismatch error for `V2`. This project does not wire up the
-`flyway-maven-plugin` (only `flyway-core` is on the classpath, applied by Spring Boot at
-startup), so fix it with one of:
-
-```bash
-# Option A: drop and recreate the local dev database, then let Flyway re-run every
-# migration (including the dev-only seed data) from scratch. Simplest option.
-dropdb -h localhost -p 5434 -U plotchain plotchain
-createdb -h localhost -p 5434 -U plotchain plotchain
-
-# Option B: use the standalone Flyway CLI (https://flywaydb.org/documentation/usage/cli/)
-# against the same DB_HOST/DB_PORT/DB_NAME/DB_USER/DB_PASSWORD to repair in place instead
-# of losing local data:
-flyway -url=jdbc:postgresql://localhost:5434/plotchain -user=plotchain -password=plotchain \
-  -locations=filesystem:backend/src/main/resources/db/migration,filesystem:backend/src/main/resources/db/migration-dev \
-  repair
-```
-
-This only affects pre-existing local databases created before this change; fresh databases are
-unaffected.

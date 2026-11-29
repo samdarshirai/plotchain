@@ -2,6 +2,8 @@
 
 Index over `docs/superpowers/specs/role-capability/*.md`. This is the file a new session (or `spec-cycle-orchestrator`) reads first to know what's done, in progress, or not started at the spec level. Each spec's own unit-level detail lives in its `-units.md` file once sliced (see `spec-cycle-orchestrator`'s "Resuming in a new session" section).
 
+**Note (2026-11-29):** per-unit plan files for merged work were deleted to declutter. Links to them in the `-units.md` files and specs still work through git history: `git log --all -- <path>`, then `git show <commit>^:<path>`.
+
 **Status legend:**
 - **not started** — no `-units.md` file exists yet; spec hasn't been through spec-slicer.
 - **sliced** — units file exists, 0 units merged.

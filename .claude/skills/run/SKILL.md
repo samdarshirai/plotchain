@@ -14,7 +14,7 @@ Plotchain = Spring Boot backend (`backend/`) + Angular frontend (`frontend/`) + 
 | Piece | Command | Port |
 |---|---|---|
 | DB | `docker compose up -d db` (from repo root) | 5434 (host) → 5432 (container) |
-| Backend | `cd backend && ./mvnw spring-boot:run` | 8081 |
+| Backend | `cd backend && mvn spring-boot:run` | 8081 |
 | Frontend | `cd frontend && npm start` (= `ng serve`) | 4200 |
 
 Frontend proxies `/api/*` to `localhost:8081` automatically (`frontend/proxy.conf.json`, wired into `ng serve` via `angular.json`). No manual proxy flag needed.
@@ -29,7 +29,6 @@ Frontend proxies `/api/*` to `localhost:8081` automatically (`frontend/proxy.con
 
 - Running frontend without the DB/backend up first — API calls will 502/connection-refused through the proxy.
 - Assuming Postgres is on the default 5432 — this repo maps it to host port **5434** (`docker-compose.yml`), matched by `DB_PORT:5434` in `application.yml`.
-- Forgetting `./mvnw` (not `mvn`) if the system Maven version differs from what the project expects.
 
 ## Verifying a change
 
