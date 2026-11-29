@@ -18,11 +18,6 @@ export const range = (p: HttpParams, from?: string, to?: string): HttpParams => 
 export class PlotBookingsService {
   private http = inject(HttpClient);
 
-  getMyBookings(page: number, size: number, from?: string, to?: string): Observable<AssociateBookingPage> {
-    const params = range(new HttpParams().set('page', page).set('size', size), from, to);
-    return this.http.get<AssociateBookingPage>('/api/associates/me/bookings', { params });
-  }
-
   // leg: ALL = whole team, L / R = that leg of my binary tree. Scoped to my downline server-side.
   getTeamBookings(leg: 'ALL' | 'L' | 'R', page: number, size: number, from?: string, to?: string): Observable<AssociateBookingPage> {
     const params = range(new HttpParams().set('leg', leg).set('page', page).set('size', size), from, to);

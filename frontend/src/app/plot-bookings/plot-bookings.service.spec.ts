@@ -18,12 +18,12 @@ describe('PlotBookingsService', () => {
 
   afterEach(() => httpMock.verify());
 
-  it('fetches the caller\'s own bookings (with EMI schedules embedded) with page/size as query params', () => {
+  it('fetches team bookings with leg/page/size and optional range as query params', () => {
     const mockResponse: AssociateBookingPage = { bookings: [], page: 0, size: 20, totalElements: 0 };
 
-    service.getMyBookings(0, 20).subscribe(res => expect(res).toEqual(mockResponse));
+    service.getTeamBookings('ALL', 0, 20, '2026-01-01').subscribe(res => expect(res).toEqual(mockResponse));
 
-    const req = httpMock.expectOne('/api/associates/me/bookings?page=0&size=20');
+    const req = httpMock.expectOne('/api/associates/me/team-bookings?leg=ALL&page=0&size=20&from=2026-01-01');
     expect(req.request.method).toBe('GET');
     req.flush(mockResponse);
   });

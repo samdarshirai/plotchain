@@ -17,6 +17,8 @@ export interface BookingRow {
   associateCode?: string | null;
   associateName?: string | null;
   associatePhone?: string | null;
+  sponsorCode?: string | null;
+  sponsorName?: string | null;
   projectName?: string | null;
   plotType?: string | null;
   plotNo?: string | null;
@@ -36,6 +38,7 @@ export interface BookingRow {
 
 export const bookingRow = (b: Booking): BookingRow => ({
   key: b.id, bookedAt: b.bookedAt, associateCode: b.associateCode, associateName: b.associateName, associatePhone: b.associatePhone,
+  sponsorCode: b.sponsorCode, sponsorName: b.sponsorName,
   projectName: b.projectName, plotType: b.plotType, plotNo: b.plotNo, roadSizeFt: b.roadSizeFt, rate: b.rate, areaSqft: b.areaSqft,
   price: b.listPrice, extraPrice: b.extraPrice, total: b.totalAmount, paid: b.paidAmount, rest: b.dueAmount,
   installments: b.installments, status: b.status, refundAmount: b.refundAmount, cancellationCharge: b.cancellationCharge
@@ -77,6 +80,10 @@ export const saleRow = (s: Sale): BookingRow => ({
             <th scope="col"><span class="material-symbols-outlined th-icon" aria-hidden="true">badge</span>{{ 'plotBookings.table.associateId' | translate }}</th>
             <th scope="col"><span class="material-symbols-outlined th-icon" aria-hidden="true">person</span>{{ 'plotBookings.table.name' | translate }}</th>
             <th scope="col"><span class="material-symbols-outlined th-icon" aria-hidden="true">call</span>{{ 'plotBookings.table.mobile' | translate }}</th>
+            <ng-container *ngIf="sponsor">
+              <th scope="col"><span class="material-symbols-outlined th-icon" aria-hidden="true">badge</span>{{ 'plotBookings.table.sponsorId' | translate }}</th>
+              <th scope="col"><span class="material-symbols-outlined th-icon" aria-hidden="true">person</span>{{ 'plotBookings.table.sponsorName' | translate }}</th>
+            </ng-container>
             <th scope="col"><span class="material-symbols-outlined th-icon" aria-hidden="true">apartment</span>{{ 'plotBookings.table.project' | translate }}</th>
             <th scope="col"><span class="material-symbols-outlined th-icon" aria-hidden="true">category</span>{{ 'plotBookings.table.plotType' | translate }}</th>
             <th scope="col"><span class="material-symbols-outlined th-icon" aria-hidden="true">tag</span>{{ 'plotBookings.table.plotNo' | translate }}</th>
@@ -106,6 +113,10 @@ export const saleRow = (s: Sale): BookingRow => ({
               <td class="booking-table__mono editable-table__cell--bold" [attr.data-label]="'plotBookings.table.associateId' | translate">{{ r.associateCode || '—' }}</td>
               <td class="editable-table__cell--bold" [attr.data-label]="'plotBookings.table.name' | translate">{{ r.associateName || '—' }}</td>
               <td class="booking-table__mono" [attr.data-label]="'plotBookings.table.mobile' | translate">{{ r.associatePhone || '—' }}</td>
+              <ng-container *ngIf="sponsor">
+                <td class="booking-table__mono editable-table__cell--bold" [attr.data-label]="'plotBookings.table.sponsorId' | translate">{{ r.sponsorCode || '—' }}</td>
+                <td [attr.data-label]="'plotBookings.table.sponsorName' | translate">{{ r.sponsorName || '—' }}</td>
+              </ng-container>
               <td class="booking-table__wrap" [attr.data-label]="'plotBookings.table.project' | translate">{{ r.projectName || '—' }}</td>
               <td [attr.data-label]="'plotBookings.table.plotType' | translate">{{ r.plotType ? ('plotTile.type.' + r.plotType | translate) : '—' }}</td>
               <td class="booking-table__mono" [attr.data-label]="'plotBookings.table.plotNo' | translate">{{ r.plotNo || '—' }}</td>
@@ -132,6 +143,7 @@ export const saleRow = (s: Sale): BookingRow => ({
             <td *ngIf="compare"></td>
             <td>{{ 'common.total' | translate }}</td>
             <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+            <ng-container *ngIf="sponsor"><td></td><td></td></ng-container>
             <td class="booking-table__num" [attr.data-label]="'plotBookings.table.area' | translate">{{ area(sum('areaSqft')) }}</td>
             <td class="booking-table__num" [attr.data-label]="'plotBookings.table.price' | translate">{{ money(sum('price')) }}</td>
             <td class="booking-table__num" [attr.data-label]="'plotBookings.table.extraPrice' | translate">{{ money(sum('extraPrice')) }}</td>
@@ -191,6 +203,8 @@ export class BookingTableComponent implements OnChanges, OnDestroy {
   @Input() inline = false;
   // Associate Id filter only where rows belong to different associates (team, sales).
   @Input() filterAssociate = false;
+  // Sponsor Id / Name columns (My Sales).
+  @Input() sponsor = false;
   plotFilter = '';
   associateFilter = '';
   @Input() selectedKey: string | null = null;
@@ -229,7 +243,7 @@ export class BookingTableComponent implements OnChanges, OnDestroy {
   viewComparison(): void { this.panelEl?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   ngOnDestroy(): void { this.observer?.disconnect(); }
 
-  get colCount(): number { return 17 + (this.compare ? 1 : 0); }
+  get colCount(): number { return 17 + (this.compare ? 1 : 0) + (this.sponsor ? 2 : 0); }
   get atMax(): boolean { return this.compared.size >= MAX_COMPARE; }
   get availableRows(): BookingRow[] { return this.atMax ? [] : this.rows.filter(r => r.installments && !this.compared.has(r.key)); }
   get comparedRows(): BookingRow[] { return Array.from(this.compared.values()); }

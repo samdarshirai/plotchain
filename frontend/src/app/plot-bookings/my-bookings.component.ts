@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 import { InlineBannerComponent } from '../shared/components/inline-banner/inline-banner.component';
 import { DateRangeComponent, last30Days } from '../shared/components/date-range/date-range.component';
-import { AssociateBookingPage, Booking } from './models/associate-booking-page.model';
+import { AssociateBookingPage } from './models/associate-booking-page.model';
 import { BookingTableComponent, bookingRow } from './booking-table.component';
 import { PlotBookingsService } from './plot-bookings.service';
 import { fetchAllPages } from '../shared/utils/fetch-all-pages';
@@ -31,7 +31,7 @@ import { fetchAllPages } from '../shared/utils/fetch-all-pages';
 
       <ng-container *ngIf="page">
         <p class="my-bookings__note">{{ 'plotBookings.bookingsNote' | translate }}</p>
-        <app-booking-table [rows]="rows" [inline]="true" [label]="'plotBookings.myBookings.title' | translate"></app-booking-table>
+        <app-booking-table [rows]="rows" [compare]="true" [filterAssociate]="true" [sponsor]="true" [inline]="true" [label]="'plotBookings.myBookings.title' | translate"></app-booking-table>
       </ng-container>
     </div>
   `
@@ -57,7 +57,7 @@ export class MyBookingsComponent implements OnInit {
     this.requestedPage = p;
     this.loading = true;
     this.error = false;
-    fetchAllPages((pg, size) => this.service.getMyBookings(pg, size, this.from, this.to)).subscribe({
+    fetchAllPages((pg, size) => this.service.getTeamBookings('ALL', pg, size, this.from, this.to)).subscribe({
       next: res => {
         if (p !== this.requestedPage) { return; }
         this.loading = false;
@@ -68,10 +68,5 @@ export class MyBookingsComponent implements OnInit {
         this.loading = false; this.error = true;
       }
     });
-  }
-
-  dueKey(b: Booking): string {
-    if (b.status === 'CANCELLED') { return 'plotBookings.noFurtherDues'; }
-    return b.dueAmount === 0 ? 'plotBookings.fullyPaid' : 'plotBookings.dueAmount';
   }
 }

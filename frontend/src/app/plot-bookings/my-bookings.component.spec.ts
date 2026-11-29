@@ -19,7 +19,7 @@ describe('MyBookingsComponent', () => {
   const pageOf = (bookings: unknown[], page = 0, total = bookings.length) => ({ bookings, page, size: 100, totalElements: total });
 
   function boot(bookings: unknown[] = [booking('b1'), booking('b2', { status: 'CANCELLED', paidAmount: 100000, dueAmount: 0, installments: [inst(1, { status: 'PAID' }), inst(2, { status: 'VOID' })] })]) {
-    http.expectOne(r => r.url === '/api/associates/me/bookings').flush(pageOf(bookings));
+    http.expectOne(r => r.url === '/api/associates/me/team-bookings').flush(pageOf(bookings));
     fixture.detectChanges();
   }
 
@@ -45,7 +45,7 @@ describe('MyBookingsComponent', () => {
     boot();
     const rows = el().querySelectorAll('.booking-table tbody tr');
     expect(rows.length).toBe(2);
-    expect(el().querySelector('thead')!.querySelectorAll('th').length).toBe(17);
+    expect(el().querySelector('thead')!.querySelectorAll('th').length).toBe(20);
   });
 
   it('shows rate, area, price, extra price, total, paid and rest in the row', () => {
@@ -58,6 +58,15 @@ describe('MyBookingsComponent', () => {
     expect(cell('rest')).toContain('3,00,000');
   });
 
+  it('shows Sponsor ID and Sponsor Name, plus the team-table compare and Buyer ID filter', () => {
+    boot([booking('b1', { sponsorCode: 'SP9', sponsorName: 'Meena' })]);
+    const cell = (label: string) => el().querySelector(`td[data-label="plotBookings.table.${label}"]`)!.textContent!.trim();
+    expect(cell('sponsorId')).toBe('SP9');
+    expect(cell('sponsorName')).toBe('Meena');
+    expect(el().querySelector('.booking-table tbody input[type="checkbox"]')).toBeTruthy();
+    expect(el().querySelectorAll('.booking-table__filter').length).toBe(2);
+  });
+
   it('uses plotNo and shows the project line when the response carries them', () => {
     boot([booking('b1', { plotNo: 'A-12', projectName: 'Green Valley' })]);
     expect(el().querySelector('.booking-table tbody')!.textContent).toContain('A-12');
@@ -66,27 +75,28 @@ describe('MyBookingsComponent', () => {
 
   it('shows an empty table (headers, no rows) when there are no bookings', () => {
     boot([]);
-    expect(el().querySelectorAll('.booking-table thead th').length).toBe(17);
+    expect(el().querySelectorAll('.booking-table thead th').length).toBe(20);
     expect(el().querySelector('.booking-table__empty')).toBeTruthy();
     expect(el().querySelectorAll('.booking-table tbody tr[data-booking-id]').length).toBe(0);
   });
 
   it('shows an error banner with Retry when the first load fails', () => {
-    http.expectOne(r => r.url === '/api/associates/me/bookings').flush('x', { status: 500, statusText: 'err' });
+    http.expectOne(r => r.url === '/api/associates/me/team-bookings').flush('x', { status: 500, statusText: 'err' });
     fixture.detectChanges();
     expect(el().textContent).toContain('plotBookings.bookingsLoadError');
     el().querySelector<HTMLButtonElement>('.my-bookings__retry')!.click();
-    http.expectOne(r => r.url === '/api/associates/me/bookings').flush(pageOf([]));
+    http.expectOne(r => r.url === '/api/associates/me/team-bookings').flush(pageOf([]));
   });
 
   it('sends the last-30-days from/to and refetches page 0 when the range changes', () => {
-    const first = http.expectOne(r => r.url === '/api/associates/me/bookings');
+    const first = http.expectOne(r => r.url === '/api/associates/me/team-bookings');
+    expect(first.request.params.get('leg')).toBe('ALL');
     expect(first.request.params.get('from')).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(first.request.params.get('to')).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     first.flush(pageOf([booking('b1')], 0, 1));
     fixture.detectChanges();
     fixture.componentInstance.onRange({ from: '2026-01-01', to: '2026-01-31' });
-    const next = http.expectOne(r => r.url === '/api/associates/me/bookings');
+    const next = http.expectOne(r => r.url === '/api/associates/me/team-bookings');
     expect(next.request.params.get('from')).toBe('2026-01-01');
     expect(next.request.params.get('page')).toBe('0');
     next.flush(pageOf([], 0, 0));
@@ -104,6 +114,6 @@ describe('MyBookingsComponent', () => {
 
   it('exposes no write controls', () => {
     boot();
-    expect(el().querySelectorAll('form, textarea, select:not([name="cycle"]), input:not([type="date"]):not([type="search"])').length).toBe(0);
+    expect(el().querySelectorAll('form, textarea, select:not([name="cycle"]), input:not([type="date"]):not([type="search"]):not([type="checkbox"])').length).toBe(0);
   });
 });
