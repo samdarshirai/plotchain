@@ -105,3 +105,15 @@ app-booking-table { display: contents; }
   &__view { color: var(--text-primary); background: var(--brand-secondary-soft, #f2d98d); border-color: transparent; }
   &__clear { color: var(--text-primary); background: var(--surface-raised); }
 }
+
+// Desktop: 19-20 columns must fit beside the sidebar (~966px at 1280) without a scrollbar (CLAUDE.md).
+// Smaller type, tight padding and a compact View button; money/IDs stay on one line.
+@media (min-width: 1200px) {
+  .booking-table {
+    font-size: 0.6875rem;
+    th, td { padding-inline: 3px !important; }
+    th { font-size: 0.625rem; }
+    .booking-table__num, .booking-table__mono { font-family: var(--font-sans); }
+    .booking-table__details { padding: 0.25rem 0.5rem; }
+  }
+}

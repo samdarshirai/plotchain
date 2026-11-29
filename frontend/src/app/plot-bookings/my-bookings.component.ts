@@ -31,7 +31,7 @@ import { fetchAllPages } from '../shared/utils/fetch-all-pages';
 
       <ng-container *ngIf="page">
         <p class="my-bookings__note">{{ 'plotBookings.bookingsNote' | translate }}</p>
-        <app-booking-table [rows]="rows" [compare]="true" [filterAssociate]="true" [sponsor]="true" [inline]="true" [label]="'plotBookings.myBookings.title' | translate"></app-booking-table>
+        <app-booking-table [rows]="rows" [filterAssociate]="true" [sponsor]="true" [inline]="true" [label]="'plotBookings.myBookings.title' | translate"></app-booking-table>
       </ng-container>
     </div>
   `

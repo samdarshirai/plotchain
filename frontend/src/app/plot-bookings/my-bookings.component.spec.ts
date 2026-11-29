@@ -45,7 +45,7 @@ describe('MyBookingsComponent', () => {
     boot();
     const rows = el().querySelectorAll('.booking-table tbody tr');
     expect(rows.length).toBe(2);
-    expect(el().querySelector('thead')!.querySelectorAll('th').length).toBe(20);
+    expect(el().querySelector('thead')!.querySelectorAll('th').length).toBe(19);
   });
 
   it('shows rate, area, price, extra price, total, paid and rest in the row', () => {
@@ -58,12 +58,12 @@ describe('MyBookingsComponent', () => {
     expect(cell('rest')).toContain('3,00,000');
   });
 
-  it('shows Sponsor ID and Sponsor Name, plus the team-table compare and Buyer ID filter', () => {
+  it('shows Sponsor ID and Sponsor Name and the Buyer ID filter, with no compare column', () => {
     boot([booking('b1', { sponsorCode: 'SP9', sponsorName: 'Meena' })]);
     const cell = (label: string) => el().querySelector(`td[data-label="plotBookings.table.${label}"]`)!.textContent!.trim();
     expect(cell('sponsorId')).toBe('SP9');
     expect(cell('sponsorName')).toBe('Meena');
-    expect(el().querySelector('.booking-table tbody input[type="checkbox"]')).toBeTruthy();
+    expect(el().querySelector('.booking-table tbody input[type="checkbox"]')).toBeNull();
     expect(el().querySelectorAll('.booking-table__filter').length).toBe(2);
   });
 
@@ -75,7 +75,7 @@ describe('MyBookingsComponent', () => {
 
   it('shows an empty table (headers, no rows) when there are no bookings', () => {
     boot([]);
-    expect(el().querySelectorAll('.booking-table thead th').length).toBe(20);
+    expect(el().querySelectorAll('.booking-table thead th').length).toBe(19);
     expect(el().querySelector('.booking-table__empty')).toBeTruthy();
     expect(el().querySelectorAll('.booking-table tbody tr[data-booking-id]').length).toBe(0);
   });
@@ -114,6 +114,6 @@ describe('MyBookingsComponent', () => {
 
   it('exposes no write controls', () => {
     boot();
-    expect(el().querySelectorAll('form, textarea, select:not([name="cycle"]), input:not([type="date"]):not([type="search"]):not([type="checkbox"])').length).toBe(0);
+    expect(el().querySelectorAll('form, textarea, select:not([name="cycle"]), input:not([type="date"]):not([type="search"])').length).toBe(0);
   });
 });
