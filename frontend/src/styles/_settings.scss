@@ -12,8 +12,19 @@
   flex-direction: column;
 }
 
-.settings-shell--full {
+// The viewport-tall column is .app-content (identity bar included), so the page never scrolls by the
+// bar's height; app-settings-shell and the shell take what is left.
+.app-content:has(.settings-shell--full) {
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
+}
+
+app-settings-shell:has(> .settings-shell--full),
+.settings-shell--full {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
 }
 
 .settings-shell__content {
