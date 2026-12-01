@@ -33,6 +33,8 @@ describe('appConfig', () => {
     // which fires a real http.get('/api/company/branding/public') against this spec's testing
     // backend. Without flushing it here, httpMock.verify() below throws on the unflushed request.
     httpMock.expectOne('/api/company/branding/public').flush(null, { status: 404, statusText: 'Not Found' });
+    // ...and the translations initializer loads en.json.
+    httpMock.expectOne('/assets/i18n/en.json').flush({});
 
     httpMock.verify();
   });

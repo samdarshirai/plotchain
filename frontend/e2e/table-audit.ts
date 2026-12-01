@@ -7,12 +7,8 @@ export function zoomableTable(): boolean {
   return Array.from(document.querySelectorAll('table')).some(t => (t as HTMLElement).offsetParent && !t.hasAttribute('data-scroll') && getComputedStyle(t).display === 'table' && !t.closest('[hidden]'));
 }
 
-// Both measuring helpers first wait for the web fonts (Google Fonts, display=swap): until they arrive text is in
-// the fallback font, and CI's Linux fallback (DejaVu Sans) is ~18% wider, which made desktop tables overflow on a first try.
-
 // Sideways page overflow in px; 0 when the page is allowed to scroll sideways (see zoomableTable).
-export async function pageOverflow(): Promise<number> {
-  await document.fonts.ready;
+export function pageOverflow(): number {
   const d = document.documentElement;
   const zoomable = matchMedia('(max-width: 1199px)').matches
     && Array.from(document.querySelectorAll('table')).some(t => (t as HTMLElement).offsetParent && !t.hasAttribute('data-scroll') && getComputedStyle(t).display === 'table');
@@ -20,8 +16,7 @@ export async function pageOverflow(): Promise<number> {
 }
 
 // Returns one message per broken rule.
-export async function audit(): Promise<string[]> {
-  await document.fonts.ready;
+export function audit(): string[] {
   const bad: string[] = [];
   const phone = matchMedia('(max-width: 1199px)').matches; // not innerWidth: that is the window width under mobile emulation
   const container = (t: Element) => {

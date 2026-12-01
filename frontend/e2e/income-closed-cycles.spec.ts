@@ -50,6 +50,14 @@ for (const width of [390, 800, 1280]) {
       expect(seen.every(u => u.includes('/api/associates/me/'))).toBe(true); // self-scoped, never an admin route
     });
 
+    test('rows are translated even when the translations arrive after the data', async ({ page }) => {
+      // Raw keys (incomeStatement.payStatusUnpaid) once got baked into rows whose data beat en.json, widening the table.
+      await page.route('**/assets/i18n/en.json', async r => { await new Promise(x => setTimeout(x, 1000)); await r.continue(); });
+      await openAssociate(page, '/income-statement', []);
+      await expect(page.locator('.income-statement__table tbody')).toContainText('Unpaid');
+      await expect(page.locator('.income-statement__table tbody')).not.toContainText('incomeStatement.');
+    });
+
     test('table and page do not scroll sideways', async ({ page }) => {
       await openAssociate(page, '/income-statement', []);
       expect(await page.evaluate(audit)).toEqual([]);

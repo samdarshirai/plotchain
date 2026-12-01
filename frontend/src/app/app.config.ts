@@ -11,7 +11,8 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpClient } from '@angular/common/http';
 import { registerLocaleData } from '@angular/common';
 import localeEnIn from '@angular/common/locales/en-IN';
-import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
+import { TranslateModule, TranslateLoader, TranslateService } from '@ngx-translate/core';
+import { firstValueFrom } from 'rxjs';
 import { TranslateHttpLoader } from '@ngx-translate/http-loader';
 
 import { routes } from './app.routes';
@@ -43,6 +44,14 @@ export const appConfig: ApplicationConfig = {
       provide: APP_INITIALIZER,
       useFactory: (b: BrandingBootstrapService) => () => b.initialize(),
       deps: [BrandingBootstrapService],
+      multi: true
+    },
+    // Load the translations before the first render: screens call translate.instant() when their data
+    // arrives, and an API that beats en.json would bake raw keys (incomeStatement.payStatusUnpaid) into rows.
+    {
+      provide: APP_INITIALIZER,
+      useFactory: (t: TranslateService) => () => firstValueFrom(t.use('en')).catch(() => undefined), // boot anyway
+      deps: [TranslateService],
       multi: true
     }
   ]
