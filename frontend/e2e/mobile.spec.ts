@@ -26,6 +26,17 @@ for (const role of ROLES) for (const width of [360, 390]) {
           // Scaled desktop: viewport = 1200px content column + sidebar, desktop rules apply, page never scrolls sideways.
           expect(await page.evaluate(() => document.querySelector('.app-content')!.clientWidth)).toBe(1200);
           expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+          // The page ends at its content: no wrapper (e.g. min-height: 100vh, ~3100px here) scrolls past the last row.
+          const h = await page.evaluate(() => {
+            let bottom = 0;
+            document.querySelectorAll('.app-content *').forEach(e => {
+              if (e.childElementCount) return; // leaves only; wrappers are what stretch
+              const r = e.getBoundingClientRect();
+              if (r.height) bottom = Math.max(bottom, r.bottom + scrollY);
+            });
+            return { scrollHeight: document.documentElement.scrollHeight, clientHeight: document.documentElement.clientHeight, bottom };
+          });
+          expect(h.scrollHeight).toBeLessThanOrEqual(Math.max(h.clientHeight + 1, h.bottom + 120)); // +1: subpixel viewport height; 120 = 80px page bottom padding + slack
         }
       });
     }

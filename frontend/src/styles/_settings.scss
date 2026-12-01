@@ -12,6 +12,11 @@
   min-height: 100vh;
 }
 
+// Scaled-desktop phones (html.scaled-phone): 100vh is ~3100px there, so it pushed the page past the data.
+.scaled-phone .settings-shell {
+  min-height: 0;
+}
+
 .settings-shell__content {
   flex: 1;
   min-width: 0;
