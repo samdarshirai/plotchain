@@ -45,6 +45,7 @@ export class AppComponent implements OnInit, OnDestroy {
     && Math.min(screen.width, screen.height) < 768;
   private zone = inject(NgZone);
   private vvFrame = 0;
+  private sidebarWidth = 0; // CSS px, set by updateViewport (the sidebar's own width is mid-transition then)
   // Scaled-desktop screens on a phone: publish the pinch-zoomed (visual) viewport as CSS vars so the
   // floating Log Out (.scaled-phone in _app-shell.scss) stays at the bottom-left of what is on screen.
   private onVisualViewport = () => {
@@ -56,6 +57,13 @@ export class AppComponent implements OnInit, OnDestroy {
       root.setProperty('--vv-top', `${vv.offsetTop}px`);
       root.setProperty('--vv-height', `${vv.height}px`);
       root.setProperty('--vv-scale', `${vv.scale}`);
+      // Finger-sized (1 / zoom) but never wider than the sidebar: fully zoomed out the sidebar is only
+      // ~67 device px wide, so the icon-only button shrinks to fit inside it rather than cover the data.
+      const inset = Math.min(12 / vv.scale, this.sidebarWidth * 0.1);
+      const button = document.querySelector<HTMLElement>('.associate-sidebar__logout');
+      const fit = button?.offsetWidth ? (this.sidebarWidth - 2 * inset) / button.offsetWidth : Infinity;
+      root.setProperty('--logout-inset', `${inset}px`);
+      root.setProperty('--logout-scale', `${Math.min(1 / vv.scale, fit)}`);
     });
   };
 
@@ -143,6 +151,7 @@ export class AppComponent implements OnInit, OnDestroy {
     const responsive = ['/dashboard', '/admin/dashboard', '/login', '/admin/login'].includes(path);
     const sidebar = this.showSidebar ? parseInt(getComputedStyle(document.documentElement)
       .getPropertyValue(this.sidebarPinned ? '--sidebar-expanded-width' : '--sidebar-rail-width'), 10) || 0 : 0;
+    this.sidebarWidth = sidebar;
     document.querySelector('meta[name=viewport]')?.setAttribute(
       'content', responsive ? 'width=device-width, initial-scale=1' : `width=${1200 + sidebar}`);
     document.documentElement.classList.toggle('scaled-phone', this.isPhone && !responsive);

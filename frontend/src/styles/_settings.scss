@@ -4,17 +4,16 @@
 @use 'admin';
 
 // Settings area layout: no chrome of its own -- the admin sidebar's category accordions (see
-// AdminSidebarComponent) are the whole navigation. All that is left here is the content column,
-// which fills the viewport height.
+// AdminSidebarComponent) are the whole navigation. All that is left here is the content column.
+// It ends at its content; only the full-bleed Tree Explorer canvas fills the viewport height
+// (100vh is ~3100px on a scaled-desktop phone, so a viewport-tall shell scrolls past the data).
 .settings-shell {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
 }
 
-// Scaled-desktop phones (html.scaled-phone): 100vh is ~3100px there, so it pushed the page past the data.
-.scaled-phone .settings-shell {
-  min-height: 0;
+.settings-shell--full {
+  min-height: 100vh;
 }
 
 .settings-shell__content {

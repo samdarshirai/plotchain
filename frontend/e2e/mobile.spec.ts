@@ -83,6 +83,9 @@ for (const role of ROLES) for (const width of [360, 390]) {
         const s = vv.scale, x = (r.left - vv.offsetLeft) * s, y = (r.top - vv.offsetTop) * s;
         return { x, y, bottom: y + r.height * s, screenH: vv.height * s };
       });
+      // Fully zoomed out, it stays inside the sidebar instead of spilling over the data.
+      await expect.poll(() => logout.evaluate(el =>
+        el.getBoundingClientRect().right <= document.querySelector('.associate-sidebar')!.getBoundingClientRect().right)).toBe(true);
       for (const zoom of [null, 3]) {
         if (zoom) {
           const cdp = await page.context().newCDPSession(page);

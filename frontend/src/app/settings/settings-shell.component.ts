@@ -14,7 +14,7 @@ import { filter, Subscription } from 'rxjs';
   standalone: true,
   imports: [CommonModule, RouterOutlet],
   template: `
-    <div class="settings-shell">
+    <div class="settings-shell" [class.settings-shell--full]="activeSectionKey === 'treeExplorer'">
       <main
         class="settings-shell__content"
         [class.settings-shell__content--full]="activeSectionKey === 'treeExplorer'"
