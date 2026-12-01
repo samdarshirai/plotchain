@@ -1,9 +1,23 @@
-import { expect, test } from '@playwright/test';
+import { Page, TestInfo, expect, test } from '@playwright/test';
 import { pageOverflow } from './table-audit';
 
-for (const width of [390, 1024, 1200, 1440, 1920]) { // 1200 = every phone (non-dashboard screens render at width=1200)
+for (const width of [390, 1024, 1200, 1440, 1920]) {
   test(`cycle gross income and column layout at ${width}px`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 1100 }); // tall enough that the Credit Wallets row is not near the fold at 1200px
+    await checkLayout(page, testInfo, width);
+  });
+}
+
+// A real phone: the viewport is 1200px + the pinned sidebar, so the content column gets the full desktop 1200px.
+test.describe('on a phone with the sidebar pinned', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  test('cycle table gets a 1200px content column', async ({ page }, testInfo) => {
+    await checkLayout(page, testInfo, 1200);
+    expect(await page.evaluate(() => document.querySelector('.app-content')!.clientWidth)).toBe(1200);
+  });
+});
+
+async function checkLayout(page: Page, testInfo: TestInfo, width: number): Promise<void> {
     await page.addInitScript(() => {
       localStorage.setItem('plotchain.auth.admin.token', `e30.${btoa(JSON.stringify({ exp: 4102444800 }))}.test`);
       localStorage.setItem('plotchain.auth.admin.role', 'ADMIN');
@@ -64,5 +78,4 @@ for (const width of [390, 1024, 1200, 1440, 1920]) { // 1200 = every phone (non-
     }
     expect(await page.evaluate(pageOverflow)).toBeLessThanOrEqual(0);
     await page.screenshot({ path: testInfo.outputPath('cycle-management.png'), fullPage: true });
-  });
 }

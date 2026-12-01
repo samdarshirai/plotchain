@@ -68,6 +68,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   set sidebarPinned(pinned: boolean) {
     localStorage.setItem(SIDEBAR_PINNED_KEY, String(pinned));
+    this.updateViewport(this.router.url); // the phone viewport width includes the sidebar's
   }
 
   get showSidebar(): boolean {
@@ -135,12 +136,15 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   // Dashboards and the login screens keep the real phone layout; every other screen is the desktop layout
-  // scaled to fit (a 1200px-wide viewport: the phone breakpoints stay dormant). Swapped on each navigation.
+  // scaled to fit: the viewport is 1200px plus the sidebar (rail or pinned), so the content column is always
+  // 1200px wide and the phone breakpoints stay dormant. Swapped on each navigation and pin toggle.
   private updateViewport(url: string): void {
     const path = url.split(/[?#]/)[0];
     const responsive = ['/dashboard', '/admin/dashboard', '/login', '/admin/login'].includes(path);
+    const sidebar = this.showSidebar ? parseInt(getComputedStyle(document.documentElement)
+      .getPropertyValue(this.sidebarPinned ? '--sidebar-expanded-width' : '--sidebar-rail-width'), 10) || 0 : 0;
     document.querySelector('meta[name=viewport]')?.setAttribute(
-      'content', responsive ? 'width=device-width, initial-scale=1' : 'width=1200');
+      'content', responsive ? 'width=device-width, initial-scale=1' : `width=${1200 + sidebar}`);
     document.documentElement.classList.toggle('scaled-phone', this.isPhone && !responsive);
     if (this.isPhone && window.visualViewport) this.onVisualViewport();
   }

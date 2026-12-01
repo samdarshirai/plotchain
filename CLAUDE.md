@@ -2,9 +2,9 @@
 
 ## Phones: dashboards responsive, everything else scaled desktop (decided 2026-11-29)
 
-- Only the two dashboards (`/dashboard`, `/admin/dashboard`) and the two login screens (`/login`, `/admin/login`, added 2026-11-29) get the real phone layout (`width=device-width, initial-scale=1`). Every other screen is the desktop layout squeezed onto the phone (`width=1200`). `AppComponent.updateViewport` swaps the viewport meta on each navigation. Supersedes the 2026-11-28 all-device-width rule.
+- Only the two dashboards (`/dashboard`, `/admin/dashboard`) and the two login screens (`/login`, `/admin/login`, added 2026-11-29) get the real phone layout (`width=device-width, initial-scale=1`). Every other screen is the desktop layout squeezed onto the phone (`width=1200 + sidebar width`: 1448 pinned, 1268 rail, so the content column is always 1200px). `AppComponent.updateViewport` swaps the viewport meta on each navigation and pin toggle. Supersedes the 2026-11-28 all-device-width rule.
 - Dashboard and login changes must work at 360-390px (drawer <768px, `minmax(0, 1fr)` in collapsing grids). Other screens are designed and checked at desktop width; the phone breakpoints are dormant there.
-- No page may scroll sideways (`scrollWidth <= clientWidth`; non-dashboard pages see `clientWidth` = 1200). e2e: `npm run test:mobile`, `isDashboard` in `frontend/e2e/routes.ts`.
+- No page may scroll sideways (`scrollWidth <= clientWidth`; non-dashboard pages' `.app-content` is 1200px wide). e2e: `npm run test:mobile`, `isDashboard` in `frontend/e2e/routes.ts`.
 
 ## Tables: zoomable page on phones (dashboards only), fit on desktop
 

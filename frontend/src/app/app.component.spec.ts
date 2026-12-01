@@ -183,6 +183,36 @@ describe('AppComponent', () => {
     expect(TestBed.createComponent(AppComponent).componentInstance.sidebarPinned).toBe(true);
   });
 
+  it('widens the scaled phone viewport by the sidebar so the content column stays 1200px', async () => {
+    let meta = document.querySelector('meta[name=viewport]');
+    const added = !meta;
+    if (!meta) meta = document.head.appendChild(Object.assign(document.createElement('meta'), { name: 'viewport' }));
+    const root = document.documentElement.style;
+    root.setProperty('--sidebar-expanded-width', '248px');
+    root.setProperty('--sidebar-rail-width', '68px');
+    const authService = TestBed.inject(AuthService);
+    spyOn(authService, 'isAuthenticated').and.returnValue(true);
+    spyOn(authService, 'getRole').and.returnValue('ADMIN');
+    const fixture = TestBed.createComponent(AppComponent);
+    try {
+      fixture.componentInstance.sidebarPinned = true;
+      fixture.detectChanges();
+      await TestBed.inject(Router).navigateByUrl('/settings/company-profile');
+      expect(meta.getAttribute('content')).toBe('width=1448');
+
+      fixture.componentInstance.sidebarPinned = false;
+      expect(meta.getAttribute('content')).toBe('width=1268');
+
+      await TestBed.inject(Router).navigateByUrl('/admin/dashboard');
+      expect(meta.getAttribute('content')).toBe('width=device-width, initial-scale=1');
+    } finally {
+      fixture.destroy();
+      root.removeProperty('--sidebar-expanded-width');
+      root.removeProperty('--sidebar-rail-width');
+      if (added) meta.remove();
+    }
+  });
+
   it('hides the Dashboard nav link for every admin-family role', () => {
     const authService = TestBed.inject(AuthService);
     spyOn(authService, 'isAuthenticated').and.returnValue(true);

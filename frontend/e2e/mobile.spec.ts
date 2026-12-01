@@ -23,8 +23,8 @@ for (const role of ROLES) for (const width of [360, 390]) {
           // A page with a table may scroll sideways (and pinch-zoom); a page without one may not.
           if (!(await page.evaluate(zoomableTable))) expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
         } else {
-          // Scaled desktop: 1200px viewport, desktop rules apply, page never scrolls sideways.
-          expect(clientWidth).toBe(1200);
+          // Scaled desktop: viewport = 1200px content column + sidebar, desktop rules apply, page never scrolls sideways.
+          expect(await page.evaluate(() => document.querySelector('.app-content')!.clientWidth)).toBe(1200);
           expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
         }
       });
