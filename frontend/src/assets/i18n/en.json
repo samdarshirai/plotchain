@@ -527,6 +527,7 @@
     "columnMatchingVolume": "Matching Income Volume",
     "columnDesignation": "Designation",
     "columnDate": "Date",
+    "columnMemberId": "Member ID",
     "columnPayStatus": "Pay Status",
     "columnPaymentDate": "Payment Date",
     "columnRemarks": "Remarks",

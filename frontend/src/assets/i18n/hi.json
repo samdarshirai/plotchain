@@ -539,6 +539,7 @@
     "columnMatchingVolume": "मैचिंग इनकम वॉल्यूम",
     "columnDesignation": "पदनाम",
     "columnDate": "तिथि",
+    "columnMemberId": "Member ID",
     "columnPayStatus": "भुगतान स्थिति",
     "columnPaymentDate": "भुगतान तिथि",
     "columnRemarks": "टिप्पणी",
