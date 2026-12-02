@@ -1,9 +1,10 @@
-import { Component, HostBinding, HostListener, NgZone, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, HostBinding, HostListener, NgZone, OnDestroy, OnInit, effect, inject, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { filter, Subscription } from 'rxjs';
 import { AuthService } from './auth/auth.service';
+import { PhoneFormViewportService } from './core/phone-form-viewport.service';
 import { ADMIN_FAMILY_ROLES } from './admin/admin.guard';
 import { AdminSidebarComponent } from './shared/components/admin-sidebar/admin-sidebar.component';
 import { AssociateIdentityBarComponent } from './shared/components/associate-identity-bar/associate-identity-bar.component';
@@ -25,6 +26,9 @@ export class AppComponent implements OnInit, OnDestroy {
   authService = inject(AuthService);
   private router = inject(Router);
   private navigationSubscription?: Subscription;
+  private phoneForm = inject(PhoneFormViewportService);
+  // Re-apply the viewport when the provision panel opens/closes (no navigation happens then).
+  private phoneFormEffect = effect(() => { this.phoneForm.open(); untracked(() => this.updateViewport(this.router.url)); });
 
   // Offsets the fixed sidebar/topbar below the sticky banner (see _app-shell.scss).
   @HostBinding('class.impersonation-active') get impersonating(): boolean {
@@ -143,18 +147,23 @@ export class AppComponent implements OnInit, OnDestroy {
     this.router.navigate([realm === 'admin' ? '/admin/login' : '/login']);
   }
 
-  // Dashboards and the login screens keep the real phone layout; every other screen is the desktop layout
+  // Dashboards, the login screens, the e-Pin Join form and an open "provision new associate" panel keep the
+  // real phone layout (the two forms open full-screen there); every other screen is the desktop layout
   // scaled to fit: the viewport is 1200px plus the sidebar (rail or pinned), so the content column is always
   // 1200px wide and the phone breakpoints stay dormant. Swapped on each navigation and pin toggle.
   private updateViewport(url: string): void {
     const path = url.split(/[?#]/)[0];
-    const responsive = ['/dashboard', '/admin/dashboard', '/login', '/admin/login'].includes(path);
+    const responsive = ['/dashboard', '/admin/dashboard', '/login', '/admin/login'].includes(path)
+      || path.startsWith('/e-pins/join/') || this.phoneForm.open();
     const sidebar = this.showSidebar ? parseInt(getComputedStyle(document.documentElement)
       .getPropertyValue(this.sidebarPinned ? '--sidebar-expanded-width' : '--sidebar-rail-width'), 10) || 0 : 0;
     this.sidebarWidth = sidebar;
     document.querySelector('meta[name=viewport]')?.setAttribute(
       'content', responsive ? 'width=device-width, initial-scale=1' : `width=${1200 + sidebar}`);
     document.documentElement.classList.toggle('scaled-phone', this.isPhone && !responsive);
+    // The provision panel sits over a scaled-desktop page (often a wide table): clip that page so it
+    // doesn't stretch the phone's layout viewport past the screen (_app-shell.scss .phone-form-open).
+    document.documentElement.classList.toggle('phone-form-open', this.isPhone && this.phoneForm.open());
     if (this.isPhone && window.visualViewport) this.onVisualViewport();
   }
 

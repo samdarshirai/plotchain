@@ -4,6 +4,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { NewAssociatePanelComponent } from './new-associate-panel.component';
 import { AssociateProfileFormComponent } from '../../shared/components/associate-profile-form/associate-profile-form.component';
 import { By } from '@angular/platform-browser';
+import { PhoneFormViewportService } from '../../core/phone-form-viewport.service';
 import { AuthService } from '../../auth/auth.service';
 
 describe('NewAssociatePanelComponent', () => {
@@ -46,6 +47,26 @@ describe('NewAssociatePanelComponent', () => {
     expect(el.querySelector('[formControlName="aadhaarNumber"]')).not.toBeNull();
     expect(el.querySelector('[formControlName="address"]')).not.toBeNull();
     expect(el.querySelector('[formControlName="transactionPassword"]')).toBeNull();
+  });
+
+  it('asks for the phone viewport while provisioning and releases it on close and destroy', () => {
+    const phoneForm = TestBed.inject(PhoneFormViewportService);
+    open();
+    expect(phoneForm.open()).toBeTrue();
+    fixture.componentInstance.open = false;
+    fixture.componentInstance.ngOnChanges({ open: {} as any });
+    expect(phoneForm.open()).toBeFalse();
+    open();
+    fixture.destroy();
+    expect(phoneForm.open()).toBeFalse();
+  });
+
+  it('keeps the scaled viewport in edit mode', () => {
+    fixture.componentInstance.editAssociateId = 'a-1';
+    fixture.componentInstance.open = true;
+    fixture.componentInstance.ngOnChanges({ open: {} as any });
+    expect(TestBed.inject(PhoneFormViewportService).open()).toBeFalse();
+    httpMock.match(() => true);
   });
 
   it('does not submit when required fields are blank', () => {

@@ -228,6 +228,10 @@
   flex-shrink: 0;
 }
 
+// Phone with the full-screen provision panel open (html.phone-form-open, set by AppComponent): the
+// page under it may be wider than the phone; clip it so the layout viewport stays device-width.
+html.phone-form-open, html.phone-form-open body { overflow: hidden; }
+
 // Phones on scaled-desktop screens (html.scaled-phone, set by AppComponent): the sidebar is ~2000px
 // tall there, so Log Out floats at the bottom-left of the pinch-zoomed view instead. --vv-* track
 // window.visualViewport; --logout-scale keeps it one finger size, capped to the sidebar width.
