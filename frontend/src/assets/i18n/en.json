@@ -856,6 +856,7 @@
       "rightLegVolumeLabel": "Right Leg Volume",
       "suspendAction": "Suspend",
       "reactivateAction": "Reactivate",
+      "moveToGreenAction": "Move to Green",
       "resetPasswordAction": "Reset Password",
       "resetTransactionPasswordAction": "Reset transaction password",
       "resetTransactionPasswordConfirm": "Set a new transaction password for this associate? The current one stops working.",

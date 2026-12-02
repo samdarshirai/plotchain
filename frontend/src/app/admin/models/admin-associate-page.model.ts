@@ -11,6 +11,8 @@ export interface AdminAssociateFilters {
   search?: string;
   kycStatus?: string;
   excludeKycStatus?: string;
+  // Red/Green column: 'true' = Green, 'false' = Red.
+  green?: string;
   status?: string;
   joinedFrom?: string;
   joinedTo?: string;

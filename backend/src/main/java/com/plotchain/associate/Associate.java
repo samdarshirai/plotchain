@@ -29,6 +29,9 @@ public class Associate {
     private AssociateStatus status = AssociateStatus.ACTIVE;
     @Column(name = "joined_at", nullable = false)
     private Instant joinedAt;
+    // Red/Green column in the directory: true once joined with a >= 1100 e-PIN or moved by an admin.
+    @Column(nullable = false)
+    private boolean green;
     @Column(name = "cumulative_matched_volume", nullable = false)
     private BigDecimal cumulativeMatchedVolume = BigDecimal.ZERO;
     @Column(name = "last_active_at")
@@ -81,6 +84,8 @@ public class Associate {
     public void setAddress(String address) { this.address = address; }
     public UUID getRankId() { return rankId; }
     public void setRankId(UUID rankId) { this.rankId = rankId; }
+    public boolean isGreen() { return green; }
+    public void setGreen(boolean green) { this.green = green; }
     public KycStatus getKycStatus() { return kycStatus; }
     public void setKycStatus(KycStatus kycStatus) { this.kycStatus = kycStatus; }
     public AssociateStatus getStatus() { return status; }

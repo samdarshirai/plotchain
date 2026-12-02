@@ -59,11 +59,13 @@ describe('MyTeamComponent', () => {
     expect(list).toHaveBeenCalledWith({ newestFirst: 'true' }, 0, 100);
   });
 
-  it('green view filters kycStatus VERIFIED', () => {
+  it('green and red views filter by the green flag, not KYC', () => {
     const c = TestBed.createComponent(MyTeamComponent);
     c.detectChanges();
     c.componentInstance.onViewChange('green');
-    expect(list).toHaveBeenCalledWith({ kycStatus: 'VERIFIED' }, 0, 100);
+    expect(list).toHaveBeenCalledWith({ green: 'true' }, 0, 100);
+    c.componentInstance.onViewChange('red');
+    expect(list).toHaveBeenCalledWith({ green: 'false' }, 0, 100);
   });
 
   it('left/right views filter by leg', () => {

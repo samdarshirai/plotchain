@@ -79,13 +79,20 @@ public class AdminAssociateService {
     public AdminAssociatePageResponse list(String search, UUID rankId, KycStatus kycStatus, KycStatus excludeKycStatus,
                                             AssociateStatus status, LocalDate joinedFrom, LocalDate joinedTo,
                                             boolean newestFirst, String leg, int page, int size) {
+        return list(search, rankId, kycStatus, excludeKycStatus, null, status, joinedFrom, joinedTo, newestFirst, leg, page, size);
+    }
+
+    // green: null = both columns, true = Green (>= 1100 joining e-PIN or moved by admin), false = Red.
+    public AdminAssociatePageResponse list(String search, UUID rankId, KycStatus kycStatus, KycStatus excludeKycStatus,
+                                            Boolean green, AssociateStatus status, LocalDate joinedFrom, LocalDate joinedTo,
+                                            boolean newestFirst, String leg, int page, int size) {
         Instant joinedFromInstant = joinedFrom == null ? null : joinedFrom.atStartOfDay(ZoneOffset.UTC).toInstant();
         Instant joinedToExclusive = joinedTo == null
             ? null : joinedTo.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant();
         String normalizedSearch = (search == null || search.isBlank()) ? null : search;
 
         Page<Associate> result = associateRepository.searchDirectory(
-            normalizedSearch, rankId, kycStatus, excludeKycStatus, status, joinedFromInstant, joinedToExclusive,
+            normalizedSearch, rankId, kycStatus, excludeKycStatus, green, status, joinedFromInstant, joinedToExclusive,
             leg, pageRequest(page, size, newestFirst));
 
         List<AdminAssociateSummaryResponse> summaries = toSummaries(result.getContent());
@@ -112,7 +119,7 @@ public class AdminAssociateService {
             }
             rootId = root.getId();
         }
-        AdminAssociatePageResponse rows = listDownlineUnmasked(rootId, null, null, null, null, null, null, false, leg, false, false, page, size);
+        AdminAssociatePageResponse rows = listDownlineUnmasked(rootId, null, null, null, null, null, null, null, false, leg, false, false, page, size);
         return callerId == null ? rows : maskPhoneUnlessSponsored(callerId, rows);
     }
 
@@ -124,7 +131,7 @@ public class AdminAssociateService {
             .map(r -> sponsored.contains(r.id()) ? r : new AdminAssociateSummaryResponse(
                 r.id(), r.userId(), r.name(), r.designation(), r.kycStatus(), r.status(), r.joinedAt(),
                 r.lastActiveAt(), r.sponsorUserId(), r.sponsorName(), r.position(), r.role(), r.loginPassword(),
-                r.transactionPassword(), null, r.email(), r.activatedAt(), r.plotBuyer(), r.parentUserId()))
+                r.transactionPassword(), null, r.email(), r.activatedAt(), r.plotBuyer(), r.parentUserId(), r.green()))
             .toList();
         return new AdminAssociatePageResponse(rows, page.page(), page.size(), page.totalElements());
     }
@@ -135,20 +142,29 @@ public class AdminAssociateService {
                                                     LocalDate joinedFrom, LocalDate joinedTo,
                                                     boolean newestFirst, String leg, boolean sponsoredOnly,
                                                     boolean includeSelf, int page, int size) {
+        return listDownline(callerId, search, kycStatus, excludeKycStatus, null, status, joinedFrom, joinedTo,
+            newestFirst, leg, sponsoredOnly, includeSelf, page, size);
+    }
+
+    public AdminAssociatePageResponse listDownline(UUID callerId, String search, KycStatus kycStatus,
+                                                    KycStatus excludeKycStatus, Boolean green, AssociateStatus status,
+                                                    LocalDate joinedFrom, LocalDate joinedTo,
+                                                    boolean newestFirst, String leg, boolean sponsoredOnly,
+                                                    boolean includeSelf, int page, int size) {
         return maskPhoneUnlessSponsored(callerId, listDownlineUnmasked(callerId, search, kycStatus, excludeKycStatus,
-            status, joinedFrom, joinedTo, newestFirst, leg, sponsoredOnly, includeSelf, page, size));
+            green, status, joinedFrom, joinedTo, newestFirst, leg, sponsoredOnly, includeSelf, page, size));
     }
 
     private AdminAssociatePageResponse listDownlineUnmasked(UUID callerId, String search, KycStatus kycStatus,
-                                                    KycStatus excludeKycStatus, AssociateStatus status,
+                                                    KycStatus excludeKycStatus, Boolean green, AssociateStatus status,
                                                     LocalDate joinedFrom, LocalDate joinedTo,
                                                     boolean newestFirst, String leg, boolean sponsoredOnly,
                                                     boolean includeSelf, int page, int size) {
         AdminAssociatePageResponse downline = listDownlineExcludingSelf(callerId, search, kycStatus, excludeKycStatus,
-            status, joinedFrom, joinedTo, newestFirst, leg, sponsoredOnly, page, size);
+            green, status, joinedFrom, joinedTo, newestFirst, leg, sponsoredOnly, page, size);
         // All Associates tab: the caller is row #1. ponytail: only on an unfiltered first page, so
         // a search/status/date filter hides self; add self to the filtered query if that matters.
-        boolean unfiltered = (search == null || search.isBlank()) && kycStatus == null && excludeKycStatus == null
+        boolean unfiltered = (search == null || search.isBlank()) && kycStatus == null && excludeKycStatus == null && green == null
             && status == null && joinedFrom == null && joinedTo == null;
         if (!includeSelf || !unfiltered || leg != null || sponsoredOnly || page != 0) {
             return downline;
@@ -159,7 +175,7 @@ public class AdminAssociateService {
     }
 
     private AdminAssociatePageResponse listDownlineExcludingSelf(UUID callerId, String search, KycStatus kycStatus,
-                                                    KycStatus excludeKycStatus, AssociateStatus status,
+                                                    KycStatus excludeKycStatus, Boolean green, AssociateStatus status,
                                                     LocalDate joinedFrom, LocalDate joinedTo,
                                                     boolean newestFirst, String leg, boolean sponsoredOnly,
                                                     int page, int size) {
@@ -181,7 +197,7 @@ public class AdminAssociateService {
         String normalizedSearch = (search == null || search.isBlank()) ? null : search;
 
         Page<Associate> result = associateRepository.searchWithinIds(
-            ids, normalizedSearch, kycStatus, excludeKycStatus, status, joinedFromInstant, joinedToExclusive,
+            ids, normalizedSearch, kycStatus, excludeKycStatus, green, status, joinedFromInstant, joinedToExclusive,
             pageRequest(page, size, newestFirst));
 
         List<AdminAssociateSummaryResponse> summaries = toSummaries(result.getContent());
@@ -281,6 +297,19 @@ public class AdminAssociateService {
         return toDetail(associate);
     }
 
+    // Associate Directory "Move to Green": one-way Red -> Green; already green is a no-op.
+    @Transactional
+    public AdminAssociateDetailResponse markGreen(UUID id, UUID actorId) {
+        Associate associate = findOrThrow(id);
+        if (!associate.isGreen()) {
+            associate.setGreen(true);
+            associateRepository.save(associate);
+            settingsAuditService.record("ASSOCIATE", "Moved " + associate.getUserId() + " to Green",
+                Map.of("associateId", id.toString()), actorId);
+        }
+        return toDetail(associate);
+    }
+
     @Transactional
     public AdminAssociateDetailResponse reactivate(UUID id, UUID actorId) {
         Associate associate = findOrThrow(id);
@@ -374,7 +403,7 @@ public class AdminAssociateService {
             a.getKycStatus(), a.getStatus(), a.getJoinedAt(), a.getLastActiveAt(), sponsorUserId, sponsorName,
             a.getPosition(), a.getRole(), a.getLoginPasswordPlain(), a.getTransactionPasswordPlain(),
             a.getPhone(), a.getEmail(), activatedAt, plotBuyer,
-            parentUserId);
+            parentUserId, a.isGreen());
     }
 
     private AdminAssociateDetailResponse toDetail(Associate a) {

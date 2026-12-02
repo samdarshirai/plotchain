@@ -37,7 +37,7 @@ describe('AssociateDirectoryComponent', () => {
       .flush([{ id: 'sponsor-1', userId: 'VP00002', name: 'Sunil Sponsor', role: 'ASSOCIATE', hasFreeSlot: true }]);
     httpMock.expectOne('/api/admin/associates?page=0&size=100')
       .flush({ associates: [{ id: 'a1', userId: 'VP00001', name: 'Jane', designation: 'Sales Associate', kycStatus: 'PENDING', status: 'ACTIVE', joinedAt: '2026-01-01T00:00:00Z', sponsorUserId: 'VP00000', position: 'L', lastActiveAt: null, role: 'ASSOCIATE' }], page: 0, size: 20, totalElements: 1 });
-    flushCounts(httpMock, { '': 168, 'status=ACTIVE': 142, 'status=SUSPENDED': 26, 'kycStatus=PENDING': 11, 'kycStatus=VERIFIED': 100, 'excludeKycStatus=VERIFIED': 68, 'leg=L': 90, 'leg=R': 78 });
+    flushCounts(httpMock, { '': 168, 'status=ACTIVE': 142, 'status=SUSPENDED': 26, 'kycStatus=PENDING': 11, 'green=true': 100, 'green=false': 68, 'leg=L': 90, 'leg=R': 78 });
   });
 
   it('shows network counts on the seal card and tabs', () => {
@@ -109,10 +109,10 @@ describe('AssociateDirectoryComponent', () => {
     expect(errorEl?.textContent?.trim()).toBeTruthy();
   });
 
-  it('Green tab loads only VERIFIED associates', () => {
+  it('Green tab loads only green associates (not KYC-based)', () => {
     fixture.componentInstance.onViewChange('green');
 
-    const req = httpMock.expectOne(r => r.url === '/api/admin/associates' && r.params.get('kycStatus') === 'VERIFIED' && r.params.get('page') === '0');
+    const req = httpMock.expectOne(r => r.url === '/api/admin/associates' && r.params.get('green') === 'true' && !r.params.has('kycStatus') && r.params.get('page') === '0');
     req.flush({ associates: [], page: 0, size: 20, totalElements: 0 });
   });
 
@@ -123,11 +123,42 @@ describe('AssociateDirectoryComponent', () => {
     httpMock.expectOne(r => r.url === '/api/admin/associates' && r.params.get('leg') === 'R').flush({ associates: [], page: 0, size: 20, totalElements: 0 });
   });
 
-  it('Red tab excludes VERIFIED associates', () => {
+  it('Red tab loads only red associates (not KYC-based)', () => {
     fixture.componentInstance.onViewChange('red');
 
-    const req = httpMock.expectOne(r => r.url === '/api/admin/associates' && r.params.get('excludeKycStatus') === 'VERIFIED' && !r.params.has('kycStatus'));
+    const req = httpMock.expectOne(r => r.url === '/api/admin/associates' && r.params.get('green') === 'false' && !r.params.has('excludeKycStatus'));
     req.flush({ associates: [], page: 0, size: 20, totalElements: 0 });
+  });
+
+  describe('Move to Green button', () => {
+    const row = (id: string, green: boolean) =>
+      ({ id, userId: 'VP' + id, name: 'N' + id, designation: null, kycStatus: 'PENDING', status: 'ACTIVE', joinedAt: '2026-01-01T00:00:00Z', sponsorUserId: null, position: null, lastActiveAt: null, role: 'ASSOCIATE', green });
+
+    function loadRows(): void {
+      fixture.componentInstance.loadPage();
+      httpMock.expectOne('/api/admin/associates?page=0&size=100').flush({
+        associates: [row('r1', false), row('g1', true)], page: 0, size: 20, totalElements: 2
+      });
+      fixture.detectChanges();
+    }
+
+    it('shows only on red rows', () => {
+      loadRows();
+      const bodyRows = fixture.nativeElement.querySelectorAll('tbody tr');
+      expect(bodyRows[0].querySelector('.associate-directory__move-green')).not.toBeNull();
+      expect(bodyRows[1].querySelector('.associate-directory__move-green')).toBeNull();
+    });
+
+    it('posts mark-green and reloads the list and counts', () => {
+      loadRows();
+      fixture.nativeElement.querySelector('.associate-directory__move-green').click();
+
+      const req = httpMock.expectOne('/api/admin/associates/r1/mark-green');
+      expect(req.request.method).toBe('POST');
+      req.flush({});
+      httpMock.expectOne('/api/admin/associates?page=0&size=100').flush({ associates: [], page: 0, size: 20, totalElements: 0 });
+      expect(httpMock.match(r => r.url === '/api/admin/associates' && r.params.get('size') === '1').length).toBe(8);
+    });
   });
 
   it('By Date tab asks for newest first, and All clears the view filters', () => {

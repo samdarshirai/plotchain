@@ -39,6 +39,7 @@ public class AssociateDownlineController {
         @RequestParam(required = false) String search,
         @RequestParam(required = false) KycStatus kycStatus,
         @RequestParam(required = false) KycStatus excludeKycStatus,
+        @RequestParam(required = false) Boolean green,
         @RequestParam(required = false) AssociateStatus status,
         @RequestParam(required = false) LocalDate joinedFrom,
         @RequestParam(required = false) LocalDate joinedTo,
@@ -51,7 +52,7 @@ public class AssociateDownlineController {
     ) {
         page = Math.max(page, 0);
         size = Math.min(size, 100);
-        return adminAssociateService.listDownline(associateId, search, kycStatus, excludeKycStatus, status,
+        return adminAssociateService.listDownline(associateId, search, kycStatus, excludeKycStatus, green, status,
             joinedFrom, joinedTo, newestFirst, leg, sponsoredOnly, includeSelf, page, size);
     }
 }

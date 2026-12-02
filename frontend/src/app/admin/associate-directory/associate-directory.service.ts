@@ -36,6 +36,11 @@ export class AssociateDirectoryService {
     return this.http.post<AdminAssociateDetail>(`/api/admin/associates/${id}/suspend`, {});
   }
 
+  // Move a Red associate to the Green column (one-way).
+  markGreen(id: string): Observable<AdminAssociateDetail> {
+    return this.http.post<AdminAssociateDetail>(`/api/admin/associates/${id}/mark-green`, {});
+  }
+
   recalculate(id: string): Observable<AdminAssociateDetail> {
     return this.http.post<AdminAssociateDetail>(`/api/admin/associates/${id}/recalculate`, {});
   }

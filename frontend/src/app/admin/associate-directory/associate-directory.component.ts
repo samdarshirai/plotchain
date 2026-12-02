@@ -16,7 +16,8 @@ import { TabBarComponent, TabDefinition } from '../../shared/components/tab-bar/
 import { BadgeTone, EditableTableColumn, EditableTableComponent } from '../../shared/components/editable-table/editable-table.component';
 import { TableToolsComponent } from '../../shared/components/table-tools/table-tools.component';
 
-// Quick views over the directory. Green/Red are KYC-based: Green = VERIFIED, Red = anything else.
+// Quick views over the directory. Green = joined with a >= 1100 e-PIN (or moved to Green by an admin),
+// Red = joined with a 0-value/cheaper e-PIN or none. Not KYC-based.
 // By Date lists newest joiners first.
 type DirectoryView = 'all' | 'green' | 'red' | 'left' | 'right' | 'byDate';
 interface DirectoryCounts { total: number; active: number; inactive: number; kycPending: number; green: number; red: number }
@@ -130,6 +131,9 @@ const VIEWS: DirectoryView[] = ['all', 'green', 'red', 'left', 'right', 'byDate'
               </button>
               <button type="button" class="associate-directory__recalculate" *ngIf="a.status === 'SUSPENDED'" (click)="reactivate(a.id)">
                 {{ 'admin.associateDirectory.reactivateAction' | translate }}
+              </button>
+              <button type="button" class="associate-directory__recalculate associate-directory__move-green" *ngIf="!a.green" (click)="markGreen(a.id)">
+                {{ 'admin.associateDirectory.moveToGreenAction' | translate }}
               </button>
             </ng-container>
           </div>
@@ -298,6 +302,14 @@ export class AssociateDirectoryComponent implements OnInit {
     });
   }
 
+  markGreen(id: string): void {
+    this.actionError = false;
+    this.associateDirectoryService.markGreen(id).subscribe({
+      next: () => { this.loadPage(); this.loadCounts(); },
+      error: () => (this.actionError = true)
+    });
+  }
+
   reactivate(id: string): void {
     this.actionError = false;
     this.associateDirectoryService.reactivate(id).subscribe({
@@ -334,8 +346,8 @@ export class AssociateDirectoryComponent implements OnInit {
     this.loadError = false;
     const filters: AdminAssociateFilters = {};
     if (this.search) filters.search = this.search;
-    if (this.view === 'green') filters.kycStatus = 'VERIFIED';
-    if (this.view === 'red') filters.excludeKycStatus = 'VERIFIED';
+    if (this.view === 'green') filters.green = 'true';
+    if (this.view === 'red') filters.green = 'false';
     if (this.view === 'left') filters.leg = 'L';
     if (this.view === 'right') filters.leg = 'R';
     if (this.view === 'byDate') filters.newestFirst = 'true';
@@ -368,7 +380,7 @@ export class AssociateDirectoryComponent implements OnInit {
     const n = (f: AdminAssociateFilters) => this.associateDirectoryService.list(f, 0, 1);
     forkJoin([
       n({}), n({ status: 'ACTIVE' }), n({ status: 'SUSPENDED' }), n({ kycStatus: 'PENDING' }),
-      n({ kycStatus: 'VERIFIED' }), n({ excludeKycStatus: 'VERIFIED' }), n({ leg: 'L' }), n({ leg: 'R' })
+      n({ green: 'true' }), n({ green: 'false' }), n({ leg: 'L' }), n({ leg: 'R' })
     ]).subscribe(([t, a, i, k, g, r, l, rt]) => {
       this.counts = { total: t.totalElements, active: a.totalElements, inactive: i.totalElements, kycPending: k.totalElements, green: g.totalElements, red: r.totalElements };
       this.viewTabs = VIEWS.map(id => ({

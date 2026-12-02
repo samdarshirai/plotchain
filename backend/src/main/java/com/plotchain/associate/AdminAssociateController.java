@@ -42,6 +42,7 @@ public class AdminAssociateController {
         @RequestParam(required = false) UUID rank,
         @RequestParam(required = false) KycStatus kycStatus,
         @RequestParam(required = false) KycStatus excludeKycStatus,
+        @RequestParam(required = false) Boolean green,
         @RequestParam(required = false) AssociateStatus status,
         @RequestParam(required = false) LocalDate joinedFrom,
         @RequestParam(required = false) LocalDate joinedTo,
@@ -52,7 +53,7 @@ public class AdminAssociateController {
     ) {
         page = Math.max(page, 0);
         size = Math.min(size, 100);
-        return adminAssociateService.list(search, rank, kycStatus, excludeKycStatus, status, joinedFrom, joinedTo, newestFirst, leg, page, size);
+        return adminAssociateService.list(search, rank, kycStatus, excludeKycStatus, green, status, joinedFrom, joinedTo, newestFirst, leg, page, size);
     }
 
     // View Associate Downline (admin): any associate's downline; blank rootUserId = whole company.
@@ -113,6 +114,13 @@ public class AdminAssociateController {
     @PreAuthorize("hasAuthority('ADMIN')")
     public AdminAssociateDetailResponse suspend(@PathVariable UUID id, @AuthenticationPrincipal UUID actorId) {
         return adminAssociateService.suspend(id, actorId);
+    }
+
+    // Associate Directory: move a Red associate to the Green column (one-way).
+    @PostMapping("/{id}/mark-green")
+    @PreAuthorize("hasAuthority('ADMIN')")
+    public AdminAssociateDetailResponse markGreen(@PathVariable UUID id, @AuthenticationPrincipal UUID actorId) {
+        return adminAssociateService.markGreen(id, actorId);
     }
 
     @PostMapping("/{id}/impersonate")

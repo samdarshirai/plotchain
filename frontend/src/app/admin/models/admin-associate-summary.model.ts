@@ -17,5 +17,7 @@ export interface AdminAssociateSummary {
   email: string | null;
   activatedAt: string | null;
   plotBuyer: boolean;
+  // Green = joined with a >= 1100 e-PIN or moved by an admin; otherwise Red.
+  green?: boolean;
   parentUserId: string | null;
 }
