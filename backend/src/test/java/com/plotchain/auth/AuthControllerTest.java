@@ -68,7 +68,7 @@ class AuthControllerTest {
             // withdrawalConfigService/projectService.
             null, null, null, null, null, null);
         AuthService authService = new AuthService(associateRepository, passwordEncoder, jwtService, setupStateService, settingsAuditService);
-        mockMvc = MockMvcBuilders.standaloneSetup(new AuthController(authService))
+        mockMvc = MockMvcBuilders.standaloneSetup(new AuthController(authService, jwtService))
             .setControllerAdvice(new AuthExceptionHandler(), new ApiExceptionHandler())
             .build();
     }

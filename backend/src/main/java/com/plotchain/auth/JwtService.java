@@ -31,8 +31,6 @@ public class JwtService {
      */
     static final String DEV_DEFAULT_SECRET = "dev-only-change-me-this-needs-to-be-at-least-32-bytes-long";
 
-    static final long IMPERSONATION_MINUTES = 1440;
-
     private final SecretKey key;
     private final long expirationMinutes;
 
@@ -80,7 +78,10 @@ public class JwtService {
             .compact();
     }
 
-    /** Admin "view as associate" token: fixed 24h expiry, independent of jwt.expiration-minutes. */
+    /**
+     * Admin "view as associate" token. Same idle lifetime as a normal login (jwt.expiration-minutes,
+     * 15 by default): the session slides forward through {@link #refresh} while the tab is in use.
+     */
     public String generateImpersonationToken(Associate target, UUID adminId) {
         Instant now = Instant.now();
         return Jwts.builder()
@@ -88,9 +89,35 @@ public class JwtService {
             .claim("role", target.getRole().name())
             .claim("impersonatedBy", adminId.toString())
             .issuedAt(Date.from(now))
-            .expiration(Date.from(now.plusSeconds(IMPERSONATION_MINUTES * 60)))
+            .expiration(Date.from(now.plusSeconds(expirationMinutes * 60)))
             .signWith(key)
             .compact();
+    }
+
+    /**
+     * Sliding-session renewal (15-minute inactivity logout, 2026-12-03): re-issues a still-valid
+     * token with the same subject, role and impersonatedBy claim and a fresh expiry. An expired or
+     * invalid token returns empty, so a session that has already idled out can never be revived.
+     */
+    public Optional<String> refresh(String token) {
+        try {
+            Claims claims = parseClaims(token);
+            UUID.fromString(claims.getSubject());
+            AssociateRole.valueOf(claims.get("role", String.class));
+            Instant now = Instant.now();
+            var builder = Jwts.builder()
+                .subject(claims.getSubject())
+                .claim("role", claims.get("role", String.class))
+                .issuedAt(Date.from(now))
+                .expiration(Date.from(now.plusSeconds(expirationMinutes * 60)));
+            String impersonatedBy = claims.get("impersonatedBy", String.class);
+            if (impersonatedBy != null) {
+                builder.claim("impersonatedBy", impersonatedBy);
+            }
+            return Optional.of(builder.signWith(key).compact());
+        } catch (JwtException | IllegalArgumentException | NullPointerException e) {
+            return Optional.empty();
+        }
     }
 
     public UUID extractAssociateId(String token) {

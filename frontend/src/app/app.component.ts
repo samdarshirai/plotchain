@@ -5,6 +5,8 @@ import { TranslateModule } from '@ngx-translate/core';
 import { filter, Subscription } from 'rxjs';
 import { AuthService } from './auth/auth.service';
 import { PhoneFormViewportService } from './core/phone-form-viewport.service';
+import { IdleTimeoutService } from './auth/idle-timeout.service';
+import { IdleWarningComponent } from './shared/components/idle-warning/idle-warning.component';
 import { ADMIN_FAMILY_ROLES } from './admin/admin.guard';
 import { AdminSidebarComponent } from './shared/components/admin-sidebar/admin-sidebar.component';
 import { AssociateIdentityBarComponent } from './shared/components/associate-identity-bar/associate-identity-bar.component';
@@ -18,13 +20,14 @@ export const SIDEBAR_PINNED_KEY = 'sidebarPinned';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, TranslateModule, AdminSidebarComponent, AssociateSidebarComponent, AssociateIdentityBarComponent],
+  imports: [CommonModule, RouterOutlet, TranslateModule, AdminSidebarComponent, AssociateSidebarComponent, AssociateIdentityBarComponent, IdleWarningComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
 export class AppComponent implements OnInit, OnDestroy {
   authService = inject(AuthService);
   private router = inject(Router);
+  private idleTimeout = inject(IdleTimeoutService);
   private navigationSubscription?: Subscription;
   private phoneForm = inject(PhoneFormViewportService);
   // Re-apply the viewport when the provision panel opens/closes (no navigation happens then).
@@ -60,6 +63,7 @@ export class AppComponent implements OnInit, OnDestroy {
       root.setProperty('--vv-left', `${vv.offsetLeft}px`);
       root.setProperty('--vv-top', `${vv.offsetTop}px`);
       root.setProperty('--vv-height', `${vv.height}px`);
+      root.setProperty('--vv-width', `${vv.width}px`);
       root.setProperty('--vv-scale', `${vv.scale}`);
       // Finger-sized (1 / zoom) but never wider than the sidebar: fully zoomed out the sidebar is only
       // ~67 device px wide, so the icon-only button shrinks to fit inside it rather than cover the data.
@@ -97,6 +101,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.idleTimeout.start();
     this.isMobile = this.mobileQuery?.matches ?? false;
     this.mobileQuery?.addEventListener('change', this.onMobileChange);
     this.updateSetupRouteState(this.router.url);

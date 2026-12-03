@@ -55,7 +55,7 @@ Also configurable, with defaults:
 
 ```
 jwt:
-  expiration-minutes: ${JWT_EXPIRATION_MINUTES:43200}
+  expiration-minutes: ${JWT_EXPIRATION_MINUTES:15}
 ```
 
 ### `PLOTCHAIN_SECRETS_KEY` — required outside `dev`/`test`

@@ -109,6 +109,23 @@ class SecurityConfigTest {
             .andExpect(jsonPath("$.token").isNotEmpty());
     }
 
+    // Sliding-session renewal must be open to every signed-in role (it is a POST under /api/**,
+    // so without its own matcher the blanket ADMIN write rule would 403 associates).
+    @ParameterizedTest
+    @EnumSource(AssociateRole.class)
+    void refreshIsReachableForEveryRole(AssociateRole role) throws Exception {
+        mockMvc.perform(post("/api/auth/refresh")
+                .header("Authorization", "Bearer " + tokenFor(role)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.token").isNotEmpty());
+    }
+
+    @Test
+    void refreshIsRejectedWithoutAToken() throws Exception {
+        mockMvc.perform(post("/api/auth/refresh"))
+            .andExpect(result -> org.assertj.core.api.Assertions.assertThat(result.getResponse().getStatus()).isIn(401, 403));
+    }
+
     @Test
     void writeRequestsAreRejectedForAnAssociateToken() throws Exception {
         // 403, not 404: the request is blocked at the security layer before handler mapping,

@@ -565,3 +565,61 @@ input[type='file'].logo-uploader__input {
   &.plot-tile--corner:focus-visible { outline-offset: -7px; }
   &:disabled { cursor: default; }
 }
+
+// Inactivity-logout warning (app-idle-warning, 2026-12-03). Above every other overlay (drawer 40s,
+// modals 50) so it is never hidden behind an open dialog.
+.idle-warning__overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(12, 10, 11, 0.55);
+}
+
+.idle-warning {
+  position: fixed;
+  z-index: 91;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  width: min(420px, calc(100vw - 32px));
+  padding: 24px;
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 5px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+  color: var(--text-primary);
+  text-align: center;
+}
+
+.idle-warning__icon {
+  font-size: 36px;
+  color: var(--brand-primary);
+}
+
+.idle-warning__title {
+  margin: 8px 0 4px;
+  font-size: 1.15rem;
+}
+
+.idle-warning__text {
+  margin: 0 0 20px;
+  color: var(--text-muted);
+}
+
+.idle-warning__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+// Scaled-desktop screens on a phone (html.scaled-phone): the layout viewport is ~1448px wide and
+// pinch-zoomed, so centre the card in what is on screen (--vv-*, set by AppComponent) and undo the
+// zoom so it is finger-sized. Width is in screen px after the 1 / scale transform.
+.scaled-phone .idle-warning {
+  left: calc(var(--vv-left, 0px) + var(--vv-width, 100vw) / 2);
+  top: calc(var(--vv-top, 0px) + var(--vv-height, 100vh) / 2);
+  width: min(420px, calc(var(--vv-width, 100vw) * var(--vv-scale, 1) - 32px));
+  transform: translate(-50%, -50%) scale(calc(1 / var(--vv-scale, 1)));
+}
