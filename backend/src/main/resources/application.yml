@@ -18,7 +18,7 @@ server:
 
 jwt:
   secret: ${JWT_SECRET:dev-only-change-me-this-needs-to-be-at-least-32-bytes-long}
-  expiration-minutes: ${JWT_EXPIRATION_MINUTES:43200}
+  expiration-minutes: ${JWT_EXPIRATION_MINUTES:15}
 
 plotchain:
   associate-id-prefix: ${PLOTCHAIN_ASSOCIATE_ID_PREFIX:VSA5}

@@ -73,6 +73,9 @@ public class SecurityConfig {
                 // below, or POST /api/auth/login would be swallowed by the ADMIN-only POST
                 // rule and login itself would break.
                 .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                // Sliding-session renewal: any signed-in user (associate or admin), so it must sit
+                // above the blanket POST /api/** -> ADMIN rule.
+                .requestMatchers(HttpMethod.POST, "/api/auth/refresh").authenticated()
                 // Compensation plan: ADMIN only. A MANAGER token also carries ADMIN, so exclude it
                 // here, before the blanket write rules (a controller @PreAuthorize would run after
                 // body validation and answer 400 instead of 403).

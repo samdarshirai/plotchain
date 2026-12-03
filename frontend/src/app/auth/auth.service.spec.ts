@@ -50,6 +50,72 @@ describe('AuthService', () => {
     expect(service.getRole()).toBe('ASSOCIATE');
   });
 
+  function tokenWithLifetime(lifetimeSeconds: number, extra: object = {}): string {
+    const iat = Math.floor(Date.now() / 1000);
+    const payload = { sub: 'assoc-1', role: 'ASSOCIATE', iat, exp: iat + lifetimeSeconds, ...extra };
+    const b64 = (o: object) => btoa(JSON.stringify(o)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    return `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64(payload)}.sig`;
+  }
+
+  it('stores a browser-clock session deadline of receipt time + token lifetime on login', () => {
+    const before = Date.now();
+    service.login('jane', 'pw', 'associate').subscribe();
+    httpMock.expectOne('/api/auth/login').flush({ token: tokenWithLifetime(900), associateId: 'a', role: 'ASSOCIATE', mustChangePassword: false });
+
+    const deadline = service.sessionDeadline('associate')!;
+    expect(deadline).toBeGreaterThanOrEqual(before + 900_000);
+    expect(deadline).toBeLessThanOrEqual(Date.now() + 900_000);
+    expect(service.sessionLifetimeMs('associate')).toBe(900_000);
+  });
+
+  it('treats a token as signed in by the browser-clock deadline even when the PC clock is far ahead', () => {
+    // Token issued by a server whose clock is 30 minutes behind this browser: exp is already in
+    // the browser's past, but the session has a full 15 minutes left.
+    const iat = Math.floor(Date.now() / 1000) - 1800;
+    const b64 = (o: object) => btoa(JSON.stringify(o)).replace(/=+$/, '');
+    const token = `${b64({ alg: 'HS256' })}.${b64({ sub: 'a', role: 'ASSOCIATE', iat, exp: iat + 900 })}.sig`;
+    service.login('jane', 'pw', 'associate').subscribe();
+    httpMock.expectOne('/api/auth/login').flush({ token, associateId: 'a', role: 'ASSOCIATE', mustChangePassword: false });
+
+    expect(service.isAuthenticated('associate')).toBeTrue();
+  });
+
+  it('refresh() replaces the token and pushes the deadline out, in the same storage slot', () => {
+    localStorage.setItem('plotchain.auth.admin.token', tokenWithLifetime(900));
+    localStorage.setItem('plotchain.auth.admin.expiresAt', String(Date.now() + 1000));
+    const renewed = tokenWithLifetime(900, { role: 'ADMIN' });
+
+    service.refresh('admin').subscribe();
+    const req = httpMock.expectOne('/api/auth/refresh');
+    expect(req.request.method).toBe('POST');
+    req.flush({ token: renewed });
+
+    expect(localStorage.getItem('plotchain.auth.admin.token')).toBe(renewed);
+    expect(service.sessionDeadline('admin')!).toBeGreaterThan(Date.now() + 890_000);
+  });
+
+  it('refresh() in an impersonation tab writes to sessionStorage, leaving the real login alone', () => {
+    const real = tokenWithLifetime(900);
+    localStorage.setItem('plotchain.auth.token', real);
+    sessionStorage.setItem('plotchain.auth.token', tokenWithLifetime(900));
+    sessionStorage.setItem('plotchain.auth.impersonating', 'Jane');
+    const renewed = tokenWithLifetime(900, { impersonatedBy: 'admin-1' });
+
+    service.refresh('associate').subscribe();
+    httpMock.expectOne('/api/auth/refresh').flush({ token: renewed });
+
+    expect(sessionStorage.getItem('plotchain.auth.token')).toBe(renewed);
+    expect(localStorage.getItem('plotchain.auth.token')).toBe(real);
+  });
+
+  it('logout() clears the session deadline', () => {
+    localStorage.setItem('plotchain.auth.token', tokenWithLifetime(900));
+    localStorage.setItem('plotchain.auth.expiresAt', String(Date.now() + 900_000));
+    service.logout('associate');
+    expect(localStorage.getItem('plotchain.auth.expiresAt')).toBeNull();
+    expect(service.sessionDeadline('associate')).toBeNull();
+  });
+
   it('reports not authenticated when no token is stored', () => {
     expect(service.isAuthenticated()).toBeFalse();
   });

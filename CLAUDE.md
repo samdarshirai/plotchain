@@ -20,3 +20,9 @@
 ## Rewards are paid separately (decided 2026-11-29)
 
 - Reward amounts never appear in, or get added to, income tables and totals: Income Statement All tab and My Downline Income Report (`LedgerEntryRepository#summarise` / `#summariseDownline` exclude REWARD), admin Ledger Register Summary tab. They show only on the dedicated Reward screens: `/income-statement/reward`, admin Ledger Register Reward tab, My Account rank tiers. Cycle Management keeps its own separate Reward column (its Total Income excludes Reward).
+
+## Inactivity logout: 15 minutes (decided 2026-12-03)
+
+- Admin, associate and impersonation sessions end after 15 idle minutes (no mouse/keyboard/scroll/touch in any tab of that login). A warning with a "Stay logged in" button shows 60s before.
+- Server-enforced: `jwt.expiration-minutes` defaults to 15, and `IdleTimeoutService` renews the token via `POST /api/auth/refresh` while the user is active (at most once a minute). The deadline is stored per realm as `expiresAt` on the browser clock (`AuthService.sessionDeadline`). Don't add long-lived tokens.
+- e2e: a cached login is reused for at most 10 minutes (`frontend/e2e/login.ts`).

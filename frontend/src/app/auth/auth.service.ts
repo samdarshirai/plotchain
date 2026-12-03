@@ -10,9 +10,18 @@ export type AuthRealm = 'admin' | 'associate';
 
 // Admin and associate sessions live in separate localStorage slots so both can be signed in at
 // once in different tabs. Which slot a call uses follows the URL: /admin/** is the admin realm.
+// expiresAt is the session deadline on THIS browser's clock (receipt time + token lifetime), so a
+// PC clock that is off by minutes can't end the session early or late. Shared by every tab of the
+// realm: activity in any tab refreshes the token and pushes the deadline out for all of them.
 const KEYS = {
-  associate: { token: 'plotchain.auth.token', mustChange: 'plotchain.auth.mustChangePassword', role: 'plotchain.auth.role' },
-  admin: { token: 'plotchain.auth.admin.token', mustChange: 'plotchain.auth.admin.mustChange', role: 'plotchain.auth.admin.role' }
+  associate: {
+    token: 'plotchain.auth.token', mustChange: 'plotchain.auth.mustChangePassword', role: 'plotchain.auth.role',
+    expiresAt: 'plotchain.auth.expiresAt'
+  },
+  admin: {
+    token: 'plotchain.auth.admin.token', mustChange: 'plotchain.auth.admin.mustChange', role: 'plotchain.auth.admin.role',
+    expiresAt: 'plotchain.auth.admin.expiresAt'
+  }
 } as const;
 const IMPERSONATING_KEY = 'plotchain.auth.impersonating';
 const HANDOFF_KEY = 'plotchain.auth.impersonationHandoff';
@@ -67,6 +76,7 @@ export class AuthService {
     storage.removeItem(keys.token);
     storage.removeItem(keys.mustChange);
     storage.removeItem(keys.role);
+    storage.removeItem(keys.expiresAt);
     if (realm === 'associate') {
       storage.removeItem(IMPERSONATING_KEY);
     }
@@ -74,9 +84,54 @@ export class AuthService {
 
   private store(realm: AuthRealm, response: LoginResponse, storage: Storage = localStorage): void {
     const keys = KEYS[realm];
-    storage.setItem(keys.token, response.token);
     storage.setItem(keys.mustChange, String(response.mustChangePassword));
     storage.setItem(keys.role, response.role);
+    this.storeToken(keys, response.token, storage);
+  }
+
+  private storeToken(keys: (typeof KEYS)[AuthRealm], token: string, storage: Storage): void {
+    storage.setItem(keys.token, token);
+    const lifetime = this.tokenLifetimeMs(token);
+    // '' (no lifetime in the token) makes sessionDeadline fall back to the token's exp.
+    storage.setItem(keys.expiresAt, lifetime === null ? '' : String(Date.now() + lifetime));
+  }
+
+  private tokenLifetimeMs(token: string | null): number | null {
+    const payload = this.decodePayload(token);
+    const exp = payload?.['exp'];
+    const iat = payload?.['iat'];
+    return typeof exp === 'number' && typeof iat === 'number' ? (exp - iat) * 1000 : null;
+  }
+
+  // Inactivity logout (2026-12-03): the token only lives 15 minutes and is renewed while the user
+  // is active (IdleTimeoutService). The new token goes back to the slot the old one came from.
+  refresh(realm: AuthRealm = this.currentRealm()): Observable<{ token: string }> {
+    return this.http.post<{ token: string }>('/api/auth/refresh', {}).pipe(
+      tap(({ token }) => {
+        if (typeof token !== 'string' || token.split('.').length !== 3) {
+          return; // not a token (e.g. a stubbed response): keep the current session as it is
+        }
+        const keys = KEYS[realm];
+        const storage = sessionStorage.getItem(keys.token) !== null ? sessionStorage : localStorage;
+        this.storeToken(keys, token, storage);
+      })
+    );
+  }
+
+  // Epoch ms (browser clock) when the session ends without activity, or null when signed out.
+  // Sessions from before this change have no stored deadline: fall back to the token's own exp.
+  sessionDeadline(realm: AuthRealm = this.currentRealm()): number | null {
+    const stored = Number(read(KEYS[realm].expiresAt));
+    if (stored > 0) {
+      return stored;
+    }
+    const exp = this.decodePayload(this.getToken(realm))?.['exp'];
+    return typeof exp === 'number' ? exp * 1000 : null;
+  }
+
+  // Full lifetime of the current token (15 min in production), or null when signed out.
+  sessionLifetimeMs(realm: AuthRealm = this.currentRealm()): number | null {
+    return this.tokenLifetimeMs(this.getToken(realm));
   }
 
   // Writes the associate session into the target tab's sessionStorage only; the admin session and
@@ -143,12 +198,14 @@ export class AuthService {
     return read(KEYS[realm].role);
   }
 
+  // Uses the browser-clock deadline, not the token's exp against Date.now(): with 15-minute tokens a
+  // PC clock running a quarter hour fast would otherwise treat every fresh login as expired.
   isAuthenticated(realm: AuthRealm = this.currentRealm()): boolean {
     const payload = this.decodePayload(this.getToken(realm));
     if (!payload || typeof payload['exp'] !== 'number') {
       return false;
     }
-    return payload['exp'] * 1000 > Date.now();
+    return (this.sessionDeadline(realm) ?? 0) > Date.now();
   }
 
   mustChangePassword(): boolean {
