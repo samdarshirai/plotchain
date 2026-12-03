@@ -101,7 +101,14 @@ describe('MyAccountComponent', () => {
     spyOn(router, 'navigate').and.resolveTo(true);
   });
 
-  afterEach(() => httpMock.verify());
+  afterEach(() => {
+    httpMock.verify();
+    // The Login Password test runs the real AuthService.changePassword, which writes
+    // mustChangePassword to localStorage; left behind it fails LoginComponent's empty-storage check
+    // whenever the random spec order runs that next.
+    localStorage.clear();
+    sessionStorage.clear();
+  });
 
   it('loads profile, KYC status, and rank progress independently on init', () => {
     init();
