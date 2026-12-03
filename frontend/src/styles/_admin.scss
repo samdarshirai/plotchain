@@ -3303,28 +3303,6 @@
   pointer-events: none;
 }
 
-// Red associate (admin Tree Explorer only): thick red left edge -- a shape nothing else on the
-// card uses, so it reads at low zoom and isn't confused with the red KYC "Rejected" dot. The R
-// chip (.tree-card__red) says why up close. Stacks with --buyer (green header keeps).
-.tree-explorer__node-card--red {
-  border-color: #c62828;
-
-  // Drawn over the left border instead of widening it, so the card keeps its 290px footprint
-  // (tree-explorer-layout.ts positions and links cards by that width).
-  &::before {
-    content: '';
-    position: absolute;
-    z-index: 1;
-    top: -1.5px;
-    bottom: -1.5px;
-    left: -1.5px;
-    width: 7px;
-    border-radius: 12px 0 0 12px;
-    background: #c62828;
-    pointer-events: none;
-  }
-}
-
 .tree-explorer__node-card--highlight {
   border-color: var(--brand-primary);
   box-shadow: 0 0 0 2px var(--brand-primary-soft);
@@ -3576,21 +3554,6 @@ app-tree-node-card {
   font-weight: 800;
 }
 
-.tree-card__red {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 22px;
-  height: 18px;
-  padding: 0 0.3rem;
-  border-radius: 6px;
-  background: #c62828;
-  color: #fff;
-  font-size: 0.72rem;
-  font-style: normal;
-  font-weight: 800;
-}
-
 .tree-card__kyc {
   width: 12px;
   height: 12px;
@@ -3774,10 +3737,6 @@ app-tree-node-card {
 
 .tree-explorer__legend-card--buyer {
   border-top-color: #1e6b4a;
-}
-
-.tree-explorer__legend-card--red {
-  border-left: 4px solid #c62828;
 }
 
 .tree-explorer__legend-dot--verified {

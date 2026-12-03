@@ -90,7 +90,7 @@ class AdminAssociateControllerTest {
 
     @Test
     void listReturnsAPageForAnyAdminFamilyToken() throws Exception {
-        when(associateRepository.searchDirectory(any(), any(), any(), any(), any(), any(), any(), any(), any(), any()))
+        when(associateRepository.searchDirectory(any(), any(), any(), any(), any(), any(), any(), any(), any()))
             .thenReturn(new PageImpl<>(List.of(seedAssociate()), PageRequest.of(0, 20), 1));
         when(rankTierRepository.findAllByOrderByRankOrder()).thenReturn(List.of(rank));
 
@@ -111,7 +111,7 @@ class AdminAssociateControllerTest {
 
     @Test
     void listClampsAnOversizedPageSizeToTheServerSideMaximum() throws Exception {
-        when(associateRepository.searchDirectory(any(), any(), any(), any(), any(), any(), any(), any(), any(), any()))
+        when(associateRepository.searchDirectory(any(), any(), any(), any(), any(), any(), any(), any(), any()))
             .thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 100), 0));
 
         mockMvc.perform(get("/api/admin/associates").param("size", "999999")
@@ -119,13 +119,13 @@ class AdminAssociateControllerTest {
             .andExpect(status().isOk());
 
         ArgumentCaptor<PageRequest> pageableCaptor = ArgumentCaptor.forClass(PageRequest.class);
-        verify(associateRepository).searchDirectory(any(), any(), any(), any(), any(), any(), any(), any(), any(), pageableCaptor.capture());
+        verify(associateRepository).searchDirectory(any(), any(), any(), any(), any(), any(), any(), any(), pageableCaptor.capture());
         assertThat(pageableCaptor.getValue().getPageSize()).isEqualTo(100);
     }
 
     @Test
     void listClampsANegativePageToZeroInsteadOfThrowing() throws Exception {
-        when(associateRepository.searchDirectory(any(), any(), any(), any(), any(), any(), any(), any(), any(), any()))
+        when(associateRepository.searchDirectory(any(), any(), any(), any(), any(), any(), any(), any(), any()))
             .thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 20), 0));
 
         mockMvc.perform(get("/api/admin/associates").param("page", "-5")
@@ -133,7 +133,7 @@ class AdminAssociateControllerTest {
             .andExpect(status().isOk());
 
         ArgumentCaptor<PageRequest> pageableCaptor = ArgumentCaptor.forClass(PageRequest.class);
-        verify(associateRepository).searchDirectory(any(), any(), any(), any(), any(), any(), any(), any(), any(), pageableCaptor.capture());
+        verify(associateRepository).searchDirectory(any(), any(), any(), any(), any(), any(), any(), any(), pageableCaptor.capture());
         assertThat(pageableCaptor.getValue().getPageNumber()).isEqualTo(0);
     }
 
@@ -148,40 +148,6 @@ class AdminAssociateControllerTest {
                 .header("Authorization", "Bearer " + tokenFor(AssociateRole.ADMIN)))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.status").value("SUSPENDED"));
-    }
-
-    @Test
-    void markGreenMovesARedAssociateToGreenForAnAdminToken() throws Exception {
-        Associate red = seedAssociate();
-        when(associateRepository.findByIdAndRole(ASSOCIATE_ID, AssociateRole.ASSOCIATE)).thenReturn(Optional.of(red));
-        when(rankTierRepository.findById(rank.getId())).thenReturn(Optional.of(rank));
-        when(cycleRepository.findFirstByStatusOrderByPeriodStartDesc(CycleStatus.CLOSED)).thenReturn(Optional.empty());
-
-        mockMvc.perform(post("/api/admin/associates/" + ASSOCIATE_ID + "/mark-green")
-                .header("Authorization", "Bearer " + tokenFor(AssociateRole.ADMIN)))
-            .andExpect(status().isOk());
-
-        assertThat(red.isGreen()).isTrue();
-        verify(associateRepository).save(red);
-    }
-
-    @Test
-    void markGreenIsForbiddenForAnAssociateToken() throws Exception {
-        mockMvc.perform(post("/api/admin/associates/" + ASSOCIATE_ID + "/mark-green")
-                .header("Authorization", "Bearer " + tokenFor(AssociateRole.ASSOCIATE)))
-            .andExpect(status().isForbidden());
-    }
-
-    @Test
-    void listPassesTheGreenFilterThrough() throws Exception {
-        when(associateRepository.searchDirectory(any(), any(), any(), any(), any(), any(), any(), any(), any(), any()))
-            .thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 20), 0));
-
-        mockMvc.perform(get("/api/admin/associates?green=false")
-                .header("Authorization", "Bearer " + tokenFor(AssociateRole.ADMIN)))
-            .andExpect(status().isOk());
-
-        verify(associateRepository).searchDirectory(any(), any(), any(), any(), eq(false), any(), any(), any(), any(), any());
     }
 
     @Test

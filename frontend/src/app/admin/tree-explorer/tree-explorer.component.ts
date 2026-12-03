@@ -104,7 +104,6 @@ const CLICK_MOVE_PX = 5;
                 *ngIf="!entry.vacant"
                 [class.tree-explorer__node-card--highlight]="entry.id === highlightedNodeId"
                 [class.tree-explorer__node-card--buyer]="entry.data.plotBuyer"
-                [class.tree-explorer__node-card--red]="entry.data.red"
                 [attr.data-node-id]="entry.id"
                 [style.left.px]="cardLeft(entry)"
                 [style.top.px]="cardTop(entry)"
@@ -190,7 +189,6 @@ const CLICK_MOVE_PX = 5;
           <span><i class="tree-explorer__legend-dot tree-explorer__legend-dot--rejected"></i>{{ 'admin.treeExplorer.legendRejectedLabel' | translate }}</span>
           <span><i class="tree-explorer__legend-card"></i>{{ 'treeCard.associate' | translate }}</span>
           <span><i class="tree-explorer__legend-card tree-explorer__legend-card--buyer"></i><i class="tree-card__buyer">P</i>{{ 'admin.treeExplorer.plotBuyerLabel' | translate }}</span>
-          <span><i class="tree-explorer__legend-card tree-explorer__legend-card--red"></i><i class="tree-card__red">R</i>{{ 'admin.treeExplorer.redLabel' | translate }}</span>
         </div>
       </div>
     </div>

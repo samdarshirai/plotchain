@@ -31,11 +31,6 @@ public interface AssociateRepository extends JpaRepository<Associate, UUID> {
     @Query("UPDATE Associate a SET a.status = com.plotchain.associate.AssociateStatus.ACTIVE WHERE a.id = :id AND a.status = com.plotchain.associate.AssociateStatus.PENDING")
     int activateIfPending(@Param("id") UUID id);
 
-    // Red -> Green (joined with a >= 1100 e-PIN, or an admin's "Move to Green").
-    @Modifying(clearAutomatically = true, flushAutomatically = true)
-    @Query("UPDATE Associate a SET a.green = true WHERE a.id = :id")
-    int markGreen(@Param("id") UUID id);
-
     // Plot-buyer mark: those of :ids with at least one non-cancelled booking as buyer.
     @Query("SELECT DISTINCT b.buyerAssociateId FROM PlotBooking b WHERE b.buyerAssociateId IN :ids "
         + "AND b.status <> com.plotchain.booking.BookingStatus.CANCELLED")
@@ -314,7 +309,6 @@ public interface AssociateRepository extends JpaRepository<Associate, UUID> {
         AND (:position IS NULL OR a.position = :position)
         AND (:kycStatus IS NULL OR a.kycStatus = :kycStatus)
         AND (:excludeKycStatus IS NULL OR a.kycStatus <> :excludeKycStatus)
-        AND (:green IS NULL OR a.green = :green)
         AND (:status IS NULL OR a.status = :status)
         AND (CAST(:joinedFrom AS timestamp) IS NULL OR a.joinedAt >= :joinedFrom)
         AND (CAST(:joinedToExclusive AS timestamp) IS NULL OR a.joinedAt < :joinedToExclusive)
@@ -324,7 +318,6 @@ public interface AssociateRepository extends JpaRepository<Associate, UUID> {
         @Param("rankId") UUID rankId,
         @Param("kycStatus") KycStatus kycStatus,
         @Param("excludeKycStatus") KycStatus excludeKycStatus,
-        @Param("green") Boolean green,
         @Param("status") AssociateStatus status,
         @Param("joinedFrom") Instant joinedFrom,
         @Param("joinedToExclusive") Instant joinedToExclusive,
@@ -341,7 +334,6 @@ public interface AssociateRepository extends JpaRepository<Associate, UUID> {
              OR LOWER(a.userId) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%')))
         AND (:kycStatus IS NULL OR a.kycStatus = :kycStatus)
         AND (:excludeKycStatus IS NULL OR a.kycStatus <> :excludeKycStatus)
-        AND (:green IS NULL OR a.green = :green)
         AND (:status IS NULL OR a.status = :status)
         AND (CAST(:joinedFrom AS timestamp) IS NULL OR a.joinedAt >= :joinedFrom)
         AND (CAST(:joinedToExclusive AS timestamp) IS NULL OR a.joinedAt < :joinedToExclusive)
@@ -351,7 +343,6 @@ public interface AssociateRepository extends JpaRepository<Associate, UUID> {
         @Param("search") String search,
         @Param("kycStatus") KycStatus kycStatus,
         @Param("excludeKycStatus") KycStatus excludeKycStatus,
-        @Param("green") Boolean green,
         @Param("status") AssociateStatus status,
         @Param("joinedFrom") Instant joinedFrom,
         @Param("joinedToExclusive") Instant joinedToExclusive,

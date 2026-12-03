@@ -105,27 +105,6 @@ class EPinJoinIntegrationTest {
         assertThat(spent.getRedeemedTo()).isEqualTo(created.getId());
     }
 
-    // Associate Directory Red/Green: >= 1100 joins Green; a 0 or cheaper pin joins Red.
-    @Test
-    void pinValueDecidesRedOrGreen() {
-        Associate me = member("JG1", null, null);
-        EPin free = pin(me.getId(), EPinType.REGISTRATION);
-        EPin cheap = pin(me.getId(), EPinType.REGISTRATION);
-        cheap.setPinValue(new BigDecimal("500"));
-        epinRepository.saveAndFlush(cheap);
-        EPin paid = pin(me.getId(), EPinType.REGISTRATION);
-        paid.setPinValue(new BigDecimal("1100"));
-        epinRepository.saveAndFlush(paid);
-
-        String redFree = epinService.join(free.getId(), req("JG1", "L", "AAAAA1111A", "111111111111"), me.getId()).userId();
-        String redCheap = epinService.join(cheap.getId(), req("JG1", "L", "BBBBB2222B", "222222222222"), me.getId()).userId();
-        String green = epinService.join(paid.getId(), req("JG1", "R", "CCCCC3333C", "333333333333"), me.getId()).userId();
-
-        assertThat(associateRepository.findByUserId(redFree).orElseThrow().isGreen()).isFalse();
-        assertThat(associateRepository.findByUserId(redCheap).orElseThrow().isGreen()).isFalse();
-        assertThat(associateRepository.findByUserId(green).orElseThrow().isGreen()).isTrue();
-    }
-
     @Test
     void sponsorOutsideMyDownlineIsNotFound() {
         Associate me = member("JN3", null, null);

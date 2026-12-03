@@ -87,7 +87,6 @@ class TreeExplorerControllerTest {
                 .header("Authorization", "Bearer " + tokenFor(AssociateRole.ADMIN)))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.userId").value("VP00000"))
-            .andExpect(jsonPath("$.red").value(true))
             .andExpect(jsonPath("$.totalLeftBusiness").value(0))
             .andExpect(jsonPath("$.totalRightBusiness").value(0));
     }
@@ -109,25 +108,6 @@ class TreeExplorerControllerTest {
                 .header("Authorization", "Bearer " + tokenFor(AssociateRole.ADMIN)))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.userId").value("VP00001"));
-    }
-
-    @Test
-    void adminSubtreeMarksRedAndGreenAssociates() throws Exception {
-        Associate root = seedRoot();
-        root.setGreen(true);
-        Associate child = seedRoot();
-        child.setId(UUID.randomUUID());
-        child.setUserId("VP00002");
-        when(associateRepository.findByParentId(ROOT_ID)).thenReturn(List.of(child));
-        when(associateRepository.findByIdAndRole(ROOT_ID, AssociateRole.ASSOCIATE)).thenReturn(Optional.of(root));
-        when(rankTierRepository.findAllByOrderByRankOrder()).thenReturn(List.of());
-        when(cycleRepository.findFirstByStatusOrderByPeriodStartDesc(CycleStatus.CLOSED)).thenReturn(Optional.empty());
-
-        mockMvc.perform(get("/api/admin/tree/" + ROOT_ID)
-                .header("Authorization", "Bearer " + tokenFor(AssociateRole.ADMIN)))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$.red").value(false))
-            .andExpect(jsonPath("$.children[0].red").value(true));
     }
 
     @Test

@@ -240,7 +240,7 @@
     "title": "मेरी टीम",
     "subtitle": "ट्री में आपके अंतर्गत एसोसिएट्स।"
   },
-  "treeCard": { "leftLeg": "बायां लेग:", "rightLeg": "दायां लेग:", "plotBuyer": "प्लॉट खरीदार", "associate": "एसोसिएट", "red": "रेड: बिना पेड ई-पिन के जुड़े" },
+  "treeCard": { "leftLeg": "बायां लेग:", "rightLeg": "दायां लेग:", "plotBuyer": "प्लॉट खरीदार", "associate": "एसोसिएट" },
   "myTree": {
     "title": "वंशावली",
     "subtitle": "आपकी स्वयं की स्थिति और डाउनलाइन — यह दृश्य केवल आपके लिए सीमित है।",
@@ -834,7 +834,6 @@
       "rightLegVolumeLabel": "Right Leg Volume",
       "suspendAction": "Suspend",
       "reactivateAction": "Reactivate",
-      "moveToGreenAction": "Move to Green",
       "resetPasswordAction": "Reset Password",
       "resetTransactionPasswordAction": "ट्रांज़ैक्शन पासवर्ड रीसेट करें",
       "resetTransactionPasswordConfirm": "इस सहयोगी के लिए नया ट्रांज़ैक्शन पासवर्ड सेट करें? मौजूदा पासवर्ड काम करना बंद कर देगा।",
@@ -897,8 +896,7 @@
       "legendVerifiedLabel": "सत्यापित",
       "legendPendingLabel": "लंबित",
       "legendRejectedLabel": "अस्वीकृत",
-      "plotBuyerLabel": "Plot buyer",
-      "redLabel": "रेड एसोसिएट"
+      "plotBuyerLabel": "Plot buyer"
     },
     "kycQueue": {
       "title": "KYC Review Queue",

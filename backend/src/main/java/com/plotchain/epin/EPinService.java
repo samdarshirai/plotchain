@@ -151,7 +151,6 @@ public class EPinService {
         UUID holder = epin.getAllocatedTo();
         if (activates) {
             activateOrThrow(target.getId());
-            markGreenIfPaid(epin, target.getId());
         }
         epin.setStatus(EPinStatus.USED);
         epin.setRedeemedTo(request.associateId());
@@ -265,7 +264,6 @@ public class EPinService {
         }
 
         activateOrThrow(target.getId());
-        markGreenIfPaid(epin, target.getId());
         epin.setStatus(EPinStatus.USED);
         epin.setRedeemedTo(target.getId());
         epin.setRedeemedBy(callerId);
@@ -313,7 +311,6 @@ public class EPinService {
         associateRepository.save(member);
 
         activateOrThrow(member.getId());
-        markGreenIfPaid(epin, member.getId());
         // After the activation UPDATE: its clearAutomatically would drop a still-unflushed insert.
         if (req.nomineeName() != null && !req.nomineeName().isBlank()) {
             AssociateNominee nominee = new AssociateNominee();
@@ -332,16 +329,6 @@ public class EPinService {
         epinRepository.save(epin);
         recordEvent(epinId, EPinEventType.REDEEMED, callerId, callerId, member.getId(), null);
         return new JoinEPinResponse(member.getUserId(), member.getName(), member.getTemporaryPassword(), transactionPassword);
-    }
-
-    // Associate Directory Red/Green: joining with a pin worth >= 1100 lands the member in Green;
-    // a 0-value (or cheaper) pin leaves them Red until an admin moves them.
-    static final java.math.BigDecimal GREEN_MIN_PIN_VALUE = new java.math.BigDecimal("1100");
-
-    private void markGreenIfPaid(EPin epin, UUID associateId) {
-        if (epin.getPinValue() != null && epin.getPinValue().compareTo(GREEN_MIN_PIN_VALUE) >= 0) {
-            associateRepository.markGreen(associateId);
-        }
     }
 
     // Conditional PENDING -> ACTIVE flip: 0 rows means a concurrent activation or an admin status

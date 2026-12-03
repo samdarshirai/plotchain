@@ -28,7 +28,6 @@ export type TreePhotoLoader = (associateId: string) => Observable<Blob>;
       </div>
       <div class="tree-card__marks">
         <span class="tree-card__buyer" *ngIf="node.plotBuyer" [title]="'treeCard.plotBuyer' | translate">P</span>
-        <span class="tree-card__red" *ngIf="node.red" [title]="'treeCard.red' | translate">R</span>
         <span
           class="tree-card__kyc"
           [class.tree-card__kyc--verified]="node.kycStatus === 'VERIFIED'"

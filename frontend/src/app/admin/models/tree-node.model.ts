@@ -13,7 +13,5 @@ export interface TreeNode {
   stagnantFlag: boolean;
   plotBuyer: boolean;
   hasPhoto?: boolean;
-  // Admin Tree Explorer only (absent on My Tree): joined without a >= 1100 e-PIN, not moved to Green.
-  red?: boolean;
   children: TreeNode[];
 }

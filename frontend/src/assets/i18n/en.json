@@ -228,7 +228,7 @@
     "title": "My Team",
     "subtitle": "Associates under you in the tree."
   },
-  "treeCard": { "leftLeg": "Left leg:", "rightLeg": "Right leg:", "plotBuyer": "Plot buyer", "associate": "Associate", "red": "Red: joined without a paid e-PIN" },
+  "treeCard": { "leftLeg": "Left leg:", "rightLeg": "Right leg:", "plotBuyer": "Plot buyer", "associate": "Associate" },
   "myTree": {
     "title": "Genealogy",
     "subtitle": "Your own placement and downline — this view is scoped to you only.",
@@ -864,7 +864,6 @@
       "rightLegVolumeLabel": "Right Leg Volume",
       "suspendAction": "Suspend",
       "reactivateAction": "Reactivate",
-      "moveToGreenAction": "Move to Green",
       "resetPasswordAction": "Reset Password",
       "resetTransactionPasswordAction": "Reset transaction password",
       "resetTransactionPasswordConfirm": "Set a new transaction password for this associate? The current one stops working.",
@@ -927,8 +926,7 @@
       "legendVerifiedLabel": "Verified",
       "legendPendingLabel": "Pending",
       "legendRejectedLabel": "Rejected",
-      "plotBuyerLabel": "Plot buyer",
-      "redLabel": "Red associate"
+      "plotBuyerLabel": "Plot buyer"
     },
     "kycQueue": {
       "title": "KYC Review Queue",
