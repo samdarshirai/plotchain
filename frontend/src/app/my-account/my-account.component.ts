@@ -100,7 +100,7 @@ const BANK_LABELS = { bankName: 'Bank name', accountHolder: 'Account holder', ac
 
         <div class="letter-card" *ngIf="activeTab === 'welcomeLetter'">
           <div class="letter-card__header">
-            <span class="letter-card__title">{{ 'myAccount.welcomeLetter.title' | translate }}</span>
+            <h2 class="letter-card__title">{{ 'myAccount.welcomeLetter.title' | translate }}</h2>
             <app-brand-button type="button" variant="primary" (click)="printWelcomeLetter()">
               {{ 'myAccount.welcomeLetter.downloadAction' | translate }}
             </app-brand-button>
@@ -469,34 +469,52 @@ const BANK_LABELS = { bankName: 'Bank name', accountHolder: 'Account holder', ac
     <!-- Shared by both the on-screen Welcome Letter tab and its print-only copy below, so the
          logo, dynamic member fields, and company footer are written once. -->
     <ng-template #letterBody>
-      <div class="letter-card__body" *ngIf="profile as p">
-        <div class="letter-card__top">
-          <dl class="letter-card__fields">
-            <dt>{{ 'myAccount.welcomeLetter.memberIdLabel' | translate }}</dt>
-            <dd>{{ p.userId }}</dd>
-            <dt>{{ 'myAccount.welcomeLetter.nameLabel' | translate }}</dt>
-            <dd>{{ p.name }}</dd>
-            <dt>{{ 'myAccount.welcomeLetter.contactLabel' | translate }}</dt>
-            <dd>{{ p.phone || '—' }}</dd>
-            <dt>{{ 'myAccount.welcomeLetter.addressLabel' | translate }}</dt>
-            <dd>{{ p.address || '—' }}</dd>
+      <article class="letter-card__body letter-sheet" *ngIf="profile as p">
+        <header class="letter-sheet__letterhead">
+          <img *ngIf="showSquareLogo" class="letter-sheet__logo" [src]="logoSrc" alt="" />
+          <p class="letter-sheet__company">{{ letterParams.company }}</p>
+        </header>
+
+        <div class="letter-sheet__addressing">
+          <address class="letter-sheet__recipient">
+            <span class="letter-sheet__recipient-name">{{ p.name }}</span>
+            <span>{{ p.address || '—' }}</span>
+            <span>{{ 'myAccount.welcomeLetter.contactLabel' | translate }} {{ p.phone || '—' }}</span>
+          </address>
+          <dl class="letter-sheet__reference">
+            <div>
+              <dt>{{ 'myAccount.welcomeLetter.memberIdLabel' | translate }}</dt>
+              <dd class="letter-sheet__member-id">{{ p.userId }}</dd>
+            </div>
+            <div *ngIf="p.joinedAt">
+              <dt>{{ 'myAccount.welcomeLetter.joinedLabel' | translate }}</dt>
+              <dd>{{ p.joinedAt | date: 'd MMMM yyyy' : '+0530' }}</dd>
+            </div>
           </dl>
-          <img *ngIf="showSquareLogo" class="letter-card__logo" [src]="logoSrc" alt="" />
         </div>
-        <p class="letter-card__greeting">{{ 'myAccount.welcomeLetter.greeting' | translate: { name: p.name } }}</p>
-        <p class="letter-card__intro">{{ 'myAccount.welcomeLetter.intro' | translate: letterParams }}</p>
-        <p class="letter-card__notes-title">{{ 'myAccount.welcomeLetter.notesTitle' | translate }}</p>
-        <ol class="letter-card__notes">
-          <li *ngFor="let key of welcomeLetterNoteKeys">{{ key | translate: letterParams }}</li>
-        </ol>
-        <p class="letter-card__signoff">{{ 'myAccount.welcomeLetter.signoff' | translate }}</p>
-        <p class="letter-card__regards">{{ 'myAccount.welcomeLetter.regards' | translate }}</p>
-        <div class="letter-card__company" *ngIf="companyLetterhead as c">
-          <p>{{ c.displayName }}</p>
-          <p>{{ c.registeredAddress }}</p>
-          <p>{{ c.contactPhone }}<ng-container *ngIf="c.contactEmail"> &middot; {{ c.contactEmail }}</ng-container></p>
+
+        <p class="letter-sheet__greeting">{{ 'myAccount.welcomeLetter.greeting' | translate: { name: p.name } }}</p>
+        <p class="letter-sheet__intro">{{ 'myAccount.welcomeLetter.intro' | translate: letterParams }}</p>
+
+        <section class="letter-sheet__terms">
+          <h2 class="letter-sheet__terms-title">{{ 'myAccount.welcomeLetter.notesTitle' | translate }}</h2>
+          <ol class="letter-sheet__notes">
+            <li *ngFor="let key of welcomeLetterNoteKeys">{{ key | translate: letterParams }}</li>
+          </ol>
+        </section>
+
+        <div class="letter-sheet__closing">
+          <p class="letter-sheet__signoff">{{ 'myAccount.welcomeLetter.signoff' | translate }}</p>
+          <p class="letter-sheet__regards">{{ 'myAccount.welcomeLetter.regards' | translate }}</p>
+          <p class="letter-sheet__signatory">{{ letterParams.company }}</p>
         </div>
-      </div>
+
+        <footer class="letter-sheet__footer" *ngIf="companyLetterhead as c">
+          <span *ngIf="c.registeredAddress">{{ c.registeredAddress }}</span>
+          <span *ngIf="c.contactPhone">{{ c.contactPhone }}</span>
+          <span *ngIf="c.contactEmail">{{ c.contactEmail }}</span>
+        </footer>
+      </article>
     </ng-template>
 
     <!-- Always mounted (hidden on screen, shown under @media print in _my-account.scss). Only one

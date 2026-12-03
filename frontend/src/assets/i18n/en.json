@@ -420,6 +420,7 @@
       "nameLabel": "Name",
       "contactLabel": "Contact No.",
       "addressLabel": "Address",
+      "joinedLabel": "Date of joining",
       "greeting": "Dear {{name}},",
       "companyFallback": "the company",
       "intro": "Congratulations on your decision and Welcome to {{company}}. Your entrepreneurial spirit will now enable you to take part in a wonderful business opportunity, which will secure a bright future for you and your family. We are here to lead, guide and accompany you side by side, towards our world of success. Each of us will play a role to ensure your successful integration into the company.",

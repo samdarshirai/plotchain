@@ -576,112 +576,263 @@
   }
 }
 
-// -- Welcome Letter card (Welcome Letter tab).
+// -- Welcome Letter (Welcome Letter tab): one sheet of company letterhead on the Parchment page,
+// laid out like a real appointment letter (letterhead, recipient + reference, greeting, terms,
+// sign-off, registered-address footer). The sheet's double gold hairline frame is this screen's
+// one Seal treatment (DESIGN.md SS5). The same .letter-sheet prints as one A4 page.
 .letter-card {
-  border: 1px solid var(--border-subtle);
-  background: var(--surface-card);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
 }
 
 .letter-card__header {
   display: flex;
   align-items: center;
-  gap: 0.625rem;
-  padding: 1rem 1.5rem;
-  border-bottom: 1px solid var(--border-subtle);
+  gap: 1rem;
+  width: 100%;
+  max-width: 52rem;
+  margin: 0 auto;
 }
 
 .letter-card__title {
-  font-size: 0.8125rem;
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  flex: 1;
+  margin: 0;
+  font-size: 0.9375rem;
   font-weight: 600;
   color: var(--text-primary);
-  margin-right: auto;
+
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--brand-secondary);
+    opacity: 0.5;
+  }
 }
 
-.letter-card__body {
-  padding: 1.5rem;
-  font-size: 0.84375rem;
-  line-height: 1.6;
+.letter-sheet {
+  position: relative;
+  width: 100%;
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 3.5rem 4rem 2.5rem;
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
   color: var(--text-primary);
+  font-size: 0.9375rem;
+  line-height: 1.7;
+
+  // Double gold hairline, inset from the paper edge like engraved stationery.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0.75rem;
+    border: 3px double var(--brand-primary);
+    pointer-events: none;
+  }
 }
 
-.letter-card__top {
+.letter-sheet__letterhead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 2.75rem;
+}
+
+.letter-sheet__logo {
+  display: block;
+  height: 4.5rem;
+  width: auto;
+}
+
+// The wordmark's flanking hairlines, carried onto the company name.
+.letter-sheet__company {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--text-primary);
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--brand-primary);
+  }
+}
+
+.letter-sheet__addressing {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 1rem;
-  margin-bottom: 1.25rem;
+  gap: 2rem;
+  margin-bottom: 2.5rem;
 }
 
-.letter-card__logo {
-  display: block;
-  max-height: 8rem;
-  flex-shrink: 0;
+.letter-sheet__recipient {
+  display: flex;
+  flex-direction: column;
+  max-width: 22rem;
+  font-style: normal;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--text-muted);
 }
 
-.letter-card__fields {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 0.375rem 1rem;
-  margin: 0 0 1.25rem;
+.letter-sheet__recipient-name {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.letter-sheet__reference {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  margin: 0;
+  text-align: right;
+  font-size: 0.875rem;
+  line-height: 1.4;
 
   dt {
-    font-weight: 600;
+    font-size: 0.75rem;
     color: var(--text-muted);
   }
 
   dd {
     margin: 0;
+    white-space: nowrap;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
   }
 }
 
-.letter-card__greeting {
-  margin: 0 0 0.75rem;
+.letter-sheet__member-id {
+  font-size: 1rem;
   font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--brand-secondary);
 }
 
-.letter-card__intro {
-  margin: 0 0 1.25rem;
-  text-align: justify;
+.letter-sheet__greeting {
+  margin: 0 0 1rem;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--text-primary);
 }
 
-.letter-card__notes-title {
-  margin: 0 0 0.5rem;
+.letter-sheet__intro {
+  max-width: 66ch;
+  margin: 0 0 2.25rem;
+}
+
+.letter-sheet__terms {
+  margin-bottom: 2.25rem;
+}
+
+.letter-sheet__terms-title {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  margin: 0 0 1rem;
+  font-size: 0.9375rem;
   font-weight: 600;
+  color: var(--text-primary);
+
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border-subtle);
+  }
 }
 
-.letter-card__notes {
-  padding-left: 1.25rem;
-  margin: 0.5rem 0 1.75rem;
+// Hanging Fraunces numerals in the margin, so each rule can be referred to by number.
+.letter-sheet__notes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: letter-term;
 
   li {
-    margin-bottom: 0.5rem;
+    counter-increment: letter-term;
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    max-width: calc(66ch + 2rem);
+    padding: 0.375rem 0;
+    line-height: 1.55;
+
+    &::before {
+      content: counter(letter-term);
+      font-family: var(--font-display);
+      font-size: 1.0625rem;
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--brand-primary);
+      font-variant-numeric: lining-nums tabular-nums;
+    }
   }
 }
 
-.letter-card__signoff {
-  margin: 0 0 0.25rem;
+.letter-sheet__closing {
+  margin-bottom: 2.5rem;
+}
+
+.letter-sheet__regards {
+  margin: 0;
+}
+
+.letter-sheet__signoff {
+  margin: 0 0 1.25rem;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--brand-secondary);
+}
+
+.letter-sheet__signatory {
+  width: 14rem;
+  margin: 2.75rem 0 0;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--text-primary);
   font-weight: 600;
 }
 
-.letter-card__regards {
-  margin: 0 0 2rem;
+.letter-sheet__footer {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--brand-primary);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--text-muted);
 }
 
-.letter-card__company {
-  margin-top: 1.25rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--border-subtle);
-  font-size: 0.78125rem;
-  color: var(--text-muted);
-
-  p {
-    margin: 0.125rem 0;
+@media (prefers-reduced-motion: no-preference) {
+  .letter-card .letter-sheet {
+    animation: letter-sheet-in 360ms ease-out both;
   }
+}
 
-  p:first-child {
-    font-weight: 600;
-    color: var(--text-primary);
-  }
+@keyframes letter-sheet-in {
+  from { opacity: 0; transform: translateY(0.5rem); }
+  to { opacity: 1; transform: none; }
 }
 
 // -- KYC documents card.
@@ -910,7 +1061,55 @@
   .my-account__print-letter {
     display: block;
   }
+
+  // One A4 page: the sheet fills the printable area, keeps its gold frame, and tightens its
+  // rhythm so the nine terms never spill onto a second page.
+  // Print only the sheet: the app shell (top bar, sidebar offset, content padding) stays out of
+  // the PDF. Same visibility technique as table-export.util.ts, scoped to the letter so the ID
+  // card print is unchanged.
+  html:has(.my-account__print-letter),
+  body:has(.my-account__print-letter) {
+    background: var(--surface-card);
+  }
+
+  body:has(.my-account__print-letter) {
+    visibility: hidden;
+
+    .my-account__print-letter,
+    .my-account__print-letter * {
+      visibility: visible;
+    }
+
+    .my-account__print-letter {
+      position: absolute;
+      inset: 0 0 auto 0;
+    }
+  }
+
+  .my-account__print-letter .letter-sheet {
+    max-width: none;
+    padding: 2.25rem 2.75rem 1.5rem;
+    border: 0;
+    font-size: 10pt;
+    line-height: 1.55;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+
+    &::before {
+      inset: 0.25rem;
+    }
+
+    .letter-sheet__letterhead { margin-bottom: 1.75rem; }
+    .letter-sheet__addressing { margin-bottom: 1.75rem; }
+    .letter-sheet__greeting { font-size: 20pt; margin-bottom: 0.625rem; }
+    .letter-sheet__intro { margin-bottom: 1.5rem; }
+    .letter-sheet__terms { margin-bottom: 1.5rem; }
+    .letter-sheet__notes li { padding: 0.1875rem 0; }
+    .letter-sheet__closing { margin-bottom: 1.5rem; }
+    .letter-sheet__signatory { margin-top: 2rem; }
+  }
 }
+
 
 @media (max-width: 960px) {
   .rank-card__body {

@@ -498,7 +498,7 @@ describe('MyAccountComponent', () => {
     init();
     switchTab('welcomeLetter');
 
-    const logo: HTMLImageElement | null = fixture.nativeElement.querySelector('.letter-card__logo');
+    const logo: HTMLImageElement | null = fixture.nativeElement.querySelector('.letter-sheet__logo');
     expect(logo).toBeTruthy();
     expect(logo?.src).toContain('/api/company/branding/logo/square');
   });
@@ -507,7 +507,7 @@ describe('MyAccountComponent', () => {
     init();
     switchTab('welcomeLetter');
 
-    expect(fixture.nativeElement.querySelector('.letter-card__logo')).toBeFalsy();
+    expect(fixture.nativeElement.querySelector('.letter-sheet__logo')).toBeFalsy();
   });
 
   it('prints only the Welcome Letter when its Download button is clicked', () => {

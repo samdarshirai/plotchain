@@ -48,13 +48,12 @@
     gap: 1rem;
   }
 
-  .letter-card__top {
+  .letter-sheet__addressing {
     flex-wrap: wrap;
   }
 
-  .letter-card__logo {
+  .letter-sheet__logo {
     max-width: 100%;
-    height: auto;
     object-fit: contain;
   }
 
