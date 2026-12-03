@@ -62,18 +62,14 @@ describe('EPinJoinComponent', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('VP00009');
   });
 
-  it('keeps the sponsor and side for the success deed and shares the details on WhatsApp to the new mobile', () => {
+  it('keeps the sponsor, side and mobile for the success card', () => {
     fillValid();
     c.profile!.submit();
     http.expectOne('/api/associates/me/epins/pin-1/join')
       .flush({ userId: 'VP00009', name: 'New Person', temporaryPassword: 'tmp-pass', transactionPassword: 'txn-pass' });
     fixture.detectChanges();
     expect(c.joined).toEqual({ sponsor: 'SDI1', position: 'L', phone: '9876543210' });
-    expect(c.firstName).toBe('New');
-    expect(c.creds.map(x => x.value)).toEqual(['VP00009', 'tmp-pass', 'txn-pass']);
-    const open = spyOn(window, 'open');
-    c.shareWhatsApp();
-    expect(open.calls.mostRecent().args[0]).toMatch(/^https:\/\/wa\.me\/919876543210\?text=/);
+    expect((fixture.nativeElement as HTMLElement).querySelector('app-associate-welcome')?.textContent).toContain('SDI1');
   });
 
   it('maps a duplicate PAN conflict to a field error and clears the password', () => {

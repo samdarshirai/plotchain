@@ -109,10 +109,17 @@ describe('NewAssociatePanelComponent', () => {
 
     expect(fixture.componentInstance.provisioned?.temporaryPassword).toBe('Temp1234!');
     expect(emitted.userId).toBe('VP00099');
+    fixture.detectChanges();
+    const card: HTMLElement = fixture.nativeElement.querySelector('app-associate-welcome');
+    expect(card.textContent).toContain('VP00099');
+    expect(card.textContent).toContain('Aditya Kumar');
+    expect(card.textContent).toContain('Temp1234!');
+    expect(card.textContent).toContain('Txn1234!');
+    expect(card.textContent).toContain('VP00002');
 
     let closed = false;
     fixture.componentInstance.closed.subscribe(() => (closed = true));
-    fixture.componentInstance.finishProvisioning();
+    card.querySelector<HTMLButtonElement>('.associate-welcome__done')!.click();
     expect(closed).toBeTrue();
   });
 
