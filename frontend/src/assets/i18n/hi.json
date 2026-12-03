@@ -240,7 +240,7 @@
     "title": "मेरी टीम",
     "subtitle": "ट्री में आपके अंतर्गत एसोसिएट्स।"
   },
-  "treeCard": { "leftLeg": "बायां लेग:", "rightLeg": "दायां लेग:", "plotBuyer": "प्लॉट खरीदार", "associate": "एसोसिएट" },
+  "treeCard": { "leftLeg": "बायां लेग:", "rightLeg": "दायां लेग:", "plotBuyer": "प्लॉट खरीदार", "associate": "एसोसिएट", "red": "रेड: बिना पेड ई-पिन के जुड़े" },
   "myTree": {
     "title": "वंशावली",
     "subtitle": "आपकी स्वयं की स्थिति और डाउनलाइन — यह दृश्य केवल आपके लिए सीमित है।",
@@ -890,7 +890,8 @@
       "legendVerifiedLabel": "सत्यापित",
       "legendPendingLabel": "लंबित",
       "legendRejectedLabel": "अस्वीकृत",
-      "plotBuyerLabel": "Plot buyer"
+      "plotBuyerLabel": "Plot buyer",
+      "redLabel": "रेड एसोसिएट"
     },
     "kycQueue": {
       "title": "KYC Review Queue",

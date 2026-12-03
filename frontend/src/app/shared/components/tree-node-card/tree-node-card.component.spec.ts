@@ -48,6 +48,12 @@ describe('TreeNodeCardComponent', () => {
     expect(render({ ...node, plotBuyer: true }).querySelector('.tree-card__buyer')!.textContent).toContain('P');
   });
 
+  it('shows the R chip only for a Red associate (flag absent on My Tree means no chip)', () => {
+    expect(render({ ...node, red: true }).querySelector('.tree-card__red')!.textContent).toContain('R');
+    expect(render({ ...node, red: false }).querySelector('.tree-card__red')).toBeNull();
+    expect(render({ ...node }).querySelector('.tree-card__red')).toBeNull();
+  });
+
   it('falls back to the initial when there is no photo, without calling the loader', () => {
     const loader = jasmine.createSpy('loader');
     const el = render({ ...node, hasPhoto: false }, loader);

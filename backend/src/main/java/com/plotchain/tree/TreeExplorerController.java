@@ -28,7 +28,7 @@ public class TreeExplorerController {
 
     @GetMapping("/{associateId}")
     public TreeNodeResponse subtree(@PathVariable UUID associateId) {
-        return treeExplorerService.subtree(associateId);
+        return treeExplorerService.adminSubtree(associateId);
     }
 
     // Admin Tree Explorer hover details (see SecurityConfig for the ADMIN-only matcher this

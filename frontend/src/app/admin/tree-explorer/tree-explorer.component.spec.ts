@@ -91,6 +91,14 @@ describe('TreeExplorerComponent', () => {
     expect(fixture.nativeElement.querySelectorAll('.tree-explorer__node-card--buyer').length).toBe(1);
   });
 
+  it('marks a Red associate with the red edge and R chip, and only that node', () => {
+    initWithCompanyTree({ ...nestedTree, red: false, children: [{ ...nestedTree.children[0], red: true, children: [] }] });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelectorAll('.tree-explorer__node-card .tree-card__red').length).toBe(1);
+    expect(fixture.nativeElement.querySelectorAll('.tree-explorer__node-card--red').length).toBe(1);
+  });
+
   it('shows the empty state, not an error, before the root user exists', () => {
     fixture.detectChanges();
     httpMock.expectOne('/api/associates').flush([]);

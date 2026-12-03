@@ -228,7 +228,7 @@
     "title": "My Team",
     "subtitle": "Associates under you in the tree."
   },
-  "treeCard": { "leftLeg": "Left leg:", "rightLeg": "Right leg:", "plotBuyer": "Plot buyer", "associate": "Associate" },
+  "treeCard": { "leftLeg": "Left leg:", "rightLeg": "Right leg:", "plotBuyer": "Plot buyer", "associate": "Associate", "red": "Red: joined without a paid e-PIN" },
   "myTree": {
     "title": "Genealogy",
     "subtitle": "Your own placement and downline — this view is scoped to you only.",
@@ -920,7 +920,8 @@
       "legendVerifiedLabel": "Verified",
       "legendPendingLabel": "Pending",
       "legendRejectedLabel": "Rejected",
-      "plotBuyerLabel": "Plot buyer"
+      "plotBuyerLabel": "Plot buyer",
+      "redLabel": "Red associate"
     },
     "kycQueue": {
       "title": "KYC Review Queue",

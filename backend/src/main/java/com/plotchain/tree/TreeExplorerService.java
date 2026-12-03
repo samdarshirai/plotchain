@@ -58,10 +58,19 @@ public class TreeExplorerService {
         this.associatePhotoRepository = associatePhotoRepository;
     }
 
+    // Associate-facing (/my-tree): Red/Green stays hidden (red = null on every card).
     public TreeNodeResponse subtree(UUID associateId) {
-        Associate root = associateRepository.findByIdAndRole(associateId, AssociateRole.ASSOCIATE)
+        return buildFrom(findRoot(associateId), false);
+    }
+
+    // Admin Tree Explorer re-root: cards carry the Red flag.
+    public TreeNodeResponse adminSubtree(UUID associateId) {
+        return buildFrom(findRoot(associateId), true);
+    }
+
+    private Associate findRoot(UUID associateId) {
+        return associateRepository.findByIdAndRole(associateId, AssociateRole.ASSOCIATE)
             .orElseThrow(() -> new AssociateNotFoundException(associateId));
-        return buildFrom(root);
     }
 
     // Admin Tree Explorer hover details (lazy, per-node -- see TreeNodeDetailsResponse for why
@@ -99,11 +108,11 @@ public class TreeExplorerService {
      */
     public TreeNodeResponse companyTree() {
         return associateRepository.findFirstByParentIdIsNullAndRole(AssociateRole.ASSOCIATE)
-            .map(this::buildFrom)
+            .map(root -> buildFrom(root, true))
             .orElse(null);
     }
 
-    private TreeNodeResponse buildFrom(Associate root) {
+    private TreeNodeResponse buildFrom(Associate root, boolean showRed) {
         List<UUID> subtreeIds = associateRepository.findSelfAndDownline(root.getId());
         Map<UUID, String> designations = designationService.designationsOf(subtreeIds);
         Set<UUID> plotBuyers = new HashSet<>(associateRepository.findPlotBuyerIds(subtreeIds));
@@ -114,7 +123,7 @@ public class TreeExplorerService {
         // in DashboardService, see docs/superpowers/plans/2026-08-18-dashboard-leg-volume-fixes.md).
         // Reading the last CLOSED cycle instead is "current standing as of the last close."
         Optional<Cycle> latestClosedCycle = cycleRepository.findFirstByStatusOrderByPeriodStartDesc(CycleStatus.CLOSED);
-        return buildNode(root, designations, plotBuyers, withPhoto, latestClosedCycle, businessTotals(subtreeIds));
+        return buildNode(root, designations, plotBuyers, withPhoto, latestClosedCycle, businessTotals(subtreeIds), showRed);
     }
 
     private Map<UUID, LegVolumeRepository.LegBusinessTotals> businessTotals(List<UUID> ids) {
@@ -201,12 +210,13 @@ public class TreeExplorerService {
     }
 
     private TreeNodeResponse buildNode(Associate a, Map<UUID, String> designations, Set<UUID> plotBuyers, Set<UUID> withPhoto,
-                                        Optional<Cycle> latestClosedCycle, Map<UUID, LegVolumeRepository.LegBusinessTotals> totals) {
+                                        Optional<Cycle> latestClosedCycle, Map<UUID, LegVolumeRepository.LegBusinessTotals> totals,
+                                        boolean showRed) {
         BigDecimal[] legs = legVolumesFor(a.getId(), latestClosedCycle);
         // ponytail: 2 queries per node (children + leg volume); batch-load the subtree via
         // the recursive CTE if trees reach thousands of nodes.
         List<TreeNodeResponse> children = associateRepository.findByParentId(a.getId()).stream()
-            .map(child -> buildNode(child, designations, plotBuyers, withPhoto, latestClosedCycle, totals))
+            .map(child -> buildNode(child, designations, plotBuyers, withPhoto, latestClosedCycle, totals, showRed))
             .toList();
         long directDownlineCount = children.size();
         LegVolumeRepository.LegBusinessTotals business = totals.getOrDefault(a.getId(),
@@ -215,7 +225,7 @@ public class TreeExplorerService {
             a.getId(), a.getUserId(), a.getName(), designations.get(a.getId()),
             a.getKycStatus(), a.getPosition(), legs[0], legs[1], business.left(), business.right(),
             isSkewed(legs[0], legs[1]), isStagnant(a, directDownlineCount), plotBuyers.contains(a.getId()),
-            withPhoto.contains(a.getId()), children);
+            withPhoto.contains(a.getId()), showRed ? !a.isGreen() : null, children);
     }
 
     private boolean isSkewed(BigDecimal left, BigDecimal right) {

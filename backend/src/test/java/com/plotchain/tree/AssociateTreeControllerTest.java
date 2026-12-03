@@ -81,7 +81,9 @@ class AssociateTreeControllerTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.userId").value("VP00042"))
             .andExpect(jsonPath("$.totalLeftBusiness").value(0))
-            .andExpect(jsonPath("$.totalRightBusiness").value(0));
+            .andExpect(jsonPath("$.totalRightBusiness").value(0))
+            // Red/Green is admin-only: never revealed on the associate's own tree.
+            .andExpect(jsonPath("$.red").doesNotExist());
     }
 
     @Test
