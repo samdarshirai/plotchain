@@ -650,6 +650,13 @@
   width: auto;
 }
 
+.letter-sheet__mark {
+  display: block;
+  width: 3rem;
+  height: auto;
+  color: var(--brand-primary);
+}
+
 // The wordmark's flanking hairlines, carried onto the company name.
 .letter-sheet__company {
   display: flex;

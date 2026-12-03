@@ -471,7 +471,16 @@ const BANK_LABELS = { bankName: 'Bank name', accountHolder: 'Account holder', ac
     <ng-template #letterBody>
       <article class="letter-card__body letter-sheet" *ngIf="profile as p">
         <header class="letter-sheet__letterhead">
-          <img *ngIf="showSquareLogo" class="letter-sheet__logo" [src]="logoSrc" alt="" />
+          <img *ngIf="showSquareLogo; else letterMark" class="letter-sheet__logo" [src]="logoSrc" alt="" />
+          <!-- No uploaded logo: the brand mark's house glyph (peaked roof over a 2x2 window grid). -->
+          <ng-template #letterMark>
+            <svg class="letter-sheet__mark" viewBox="0 0 48 44" fill="none" stroke="currentColor" stroke-width="1.5"
+              stroke-linejoin="miter" aria-hidden="true">
+              <path d="M3 21 24 3l21 18"></path>
+              <path d="M9 16v25h30V16"></path>
+              <path d="M18 22h12v12H18zM24 22v12M18 28h12"></path>
+            </svg>
+          </ng-template>
           <p class="letter-sheet__company">{{ letterParams.company }}</p>
         </header>
 

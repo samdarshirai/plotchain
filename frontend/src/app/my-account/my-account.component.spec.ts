@@ -501,13 +501,15 @@ describe('MyAccountComponent', () => {
     const logo: HTMLImageElement | null = fixture.nativeElement.querySelector('.letter-sheet__logo');
     expect(logo).toBeTruthy();
     expect(logo?.src).toContain('/api/company/branding/logo/square');
+    expect(fixture.nativeElement.querySelector('.letter-card .letter-sheet__mark')).toBeFalsy();
   });
 
-  it('omits the company logo on the Welcome Letter when no square logo is configured', () => {
+  it('shows the house mark instead of a company logo on the Welcome Letter when no square logo is configured', () => {
     init();
     switchTab('welcomeLetter');
 
     expect(fixture.nativeElement.querySelector('.letter-sheet__logo')).toBeFalsy();
+    expect(fixture.nativeElement.querySelector('.letter-card .letter-sheet__mark')).toBeTruthy();
   });
 
   it('prints only the Welcome Letter when its Download button is clicked', () => {
