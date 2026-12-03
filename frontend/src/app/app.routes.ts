@@ -63,7 +63,7 @@ export const routes: Routes = [
   // password via epinUnlockGuard (token from POST /api/associates/me/epins/unlock).
   { path: 'e-pins', pathMatch: 'full', redirectTo: 'e-pins/view-new' },
   { path: 'e-pins/unlock', loadComponent: () => import('./epins/register/epin-unlock.component').then(m => m.EPinUnlockComponent), canActivate: [authGuard, associateOnlyGuard] },
-  { path: 'e-pins/join/:pinId', loadComponent: () => import('./epins/register/epin-join.component').then(m => m.EPinJoinComponent), canActivate: [authGuard, associateOnlyGuard, epinUnlockGuard] },
+  { path: 'e-pins/join/:pinId', loadComponent: () => import('./epins/register/epin-register.component').then(m => m.EPinRegisterComponent), data: { mode: 'new' }, canActivate: [authGuard, associateOnlyGuard, epinUnlockGuard] },
   { path: 'e-pins/view-new', loadComponent: () => import('./epins/register/epin-register.component').then(m => m.EPinRegisterComponent), data: { mode: 'new' }, canActivate: [authGuard, associateOnlyGuard, epinUnlockGuard] },
   { path: 'e-pins/transfer', loadComponent: () => import('./epins/register/epin-register.component').then(m => m.EPinRegisterComponent), data: { mode: 'transfer' }, canActivate: [authGuard, associateOnlyGuard, epinUnlockGuard] },
   { path: 'e-pins/view-used', loadComponent: () => import('./epins/register/epin-register.component').then(m => m.EPinRegisterComponent), data: { mode: 'used' }, canActivate: [authGuard, associateOnlyGuard, epinUnlockGuard] },

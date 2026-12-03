@@ -155,3 +155,7 @@
     &__cols summary { width: 100%; }
   }
 }
+
+// /e-pins/join/:pinId on a phone: the Join dialog covers the whole screen, so drop the (wide, zoomable)
+// pin table behind it; otherwise it widens the page and the full-screen dialog with it.
+@media (max-width: 768px) { .epin-reg[inert] { display: none; } }

@@ -13,6 +13,7 @@ import { FormIssue } from '../../shared/validation/validation';
 import { InlineBannerComponent } from '../../shared/components/inline-banner/inline-banner.component';
 import { collectPages } from '../../admin/admin-bookings-emi/bookings-emi.util';
 import { TableToolsComponent } from '../../shared/components/table-tools/table-tools.component';
+import { EPinJoinComponent } from './epin-join.component';
 
 type Mode = 'new' | 'transfer' | 'used';
 type Row = EPinUnusedRow & EPinUsedRow;
@@ -23,11 +24,11 @@ interface Col { key: string; labelKey: string; value: (r: Row, i: number) => str
 @Component({
   selector: 'app-epin-register',
   standalone: true,
-  imports: [TableToolsComponent, CommonModule, FormsModule, TranslateModule, InlineBannerComponent, FieldErrorComponent, ErrorSummaryComponent, PasswordToggleDirective],
+  imports: [TableToolsComponent, EPinJoinComponent, CommonModule, FormsModule, TranslateModule, InlineBannerComponent, FieldErrorComponent, ErrorSummaryComponent, PasswordToggleDirective],
   providers: [DatePipe],
   styleUrl: './epin-register.component.scss',
   template: `
-    <div class="epin-reg">
+    <div class="epin-reg" [attr.inert]="joinPinId ? '' : null">
       <header class="epin-reg__header">
         <div class="epin-reg__heading">
           <span class="epin-reg__eyebrow">{{ 'epinRegister.eyebrow' | translate }}</span>
@@ -118,6 +119,8 @@ interface Col { key: string; labelKey: string; value: (r: Row, i: number) => str
       </div>
 
     </div>
+    <!-- /e-pins/join/:pinId: the Join dialog floats over this pin list (inert behind it). -->
+    <app-epin-join *ngIf="joinPinId"></app-epin-join>
   `
 })
 export class EPinRegisterComponent implements OnInit {
@@ -130,6 +133,7 @@ export class EPinRegisterComponent implements OnInit {
 
 
   mode: Mode = 'new';
+  joinPinId: string | null = null;
   cols: Col[] = [];
   rows: Row[] = [];
   total = 0;
@@ -154,6 +158,7 @@ export class EPinRegisterComponent implements OnInit {
 
   ngOnInit(): void {
     this.mode = this.route.snapshot.data['mode'] as Mode;
+    this.joinPinId = this.route.snapshot.paramMap?.get('pinId') ?? null;
     const d = (s: string | null) => (s ? this.date.transform(s, 'dd-MM-yyyy') ?? '' : '');
     const dt = (s: string | null) => (s ? this.date.transform(s, 'dd-MM-yyyy HH:mm') ?? '' : '');
     const c = (key: string, value: Col['value'], o: Partial<Col> = {}): Col => ({ key, labelKey: `epinRegister.col.${key}`, value, visible: true, ...o });
