@@ -18,6 +18,11 @@
 - Write tables as a normal `<thead>` + `<tbody>` (or use `app-editable-table`). Keep money and IDs on one line.
 - Check every new or changed table at 1280px (table container `scrollWidth <= clientWidth`) and at 390px (table `display:table`, nothing clipped by an ancestor).
 
+## New-associate Congratulations card (decided 2026-12-03)
+
+- `app-associate-welcome` (e-Pin Join + admin Add Associate) is a certificate: company name/tagline/logo from branding, first-name greeting, the three credentials with Copy, then Copy all / WhatsApp / done. No sponsor/side/pin line.
+- Its optional photo slot saves the new associate's real profile photo: admin via `POST /api/admin/associates/{id}/photo`; the e-Pin joiner via `POST /api/associates/me/epins/{pinId}/joined-photo`, only for the member that pin registered and only within `EPinService.JOINED_PHOTO_WINDOW` (30 min) of the join.
+
 ## Rewards are paid separately (decided 2026-11-29)
 
 - Reward amounts never appear in, or get added to, income tables and totals: Income Statement All tab and My Downline Income Report (`LedgerEntryRepository#summarise` / `#summariseDownline` exclude REWARD), admin Ledger Register Summary tab. They show only on the dedicated Reward screens: `/income-statement/reward`, admin Ledger Register Reward tab, My Account rank tiers. Cycle Management keeps its own separate Reward column (its Total Income excludes Reward).

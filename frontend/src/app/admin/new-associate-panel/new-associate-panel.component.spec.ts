@@ -112,10 +112,15 @@ describe('NewAssociatePanelComponent', () => {
     fixture.detectChanges();
     const card: HTMLElement = fixture.nativeElement.querySelector('app-associate-welcome');
     expect(card.textContent).toContain('VP00099');
-    expect(card.textContent).toContain('Aditya Kumar');
+    expect(card.textContent).toContain('Aditya,');
     expect(card.textContent).toContain('Temp1234!');
     expect(card.textContent).toContain('Txn1234!');
-    expect(card.textContent).toContain('VP00002');
+
+    // The photo slot saves to the new associate through the admin endpoint.
+    fixture.componentInstance.uploadPhoto(new File([new Uint8Array([1])], 'p.jpg', { type: 'image/jpeg' })).subscribe();
+    const photo = httpMock.expectOne(`/api/admin/associates/${created.associateId}/photo`);
+    expect(photo.request.method).toBe('POST');
+    photo.flush(null);
 
     let closed = false;
     fixture.componentInstance.closed.subscribe(() => (closed = true));

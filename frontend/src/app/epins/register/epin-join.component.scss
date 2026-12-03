@@ -44,7 +44,7 @@
   }
 
   // Success (app-associate-welcome) replaces the white dialog: the deed and stub ARE the dialog, no frame around them.
-  &__modal--done { width: 44rem; padding: 0; background: transparent; border: 0; border-radius: 4px; }
+  &__modal--done { width: 52rem; padding: 0; background: transparent; border: 0; border-radius: 4px; }
 
   // Phones: the dialog (form and success alike) fills the whole screen instead of floating.
   @media (max-width: 768px) {

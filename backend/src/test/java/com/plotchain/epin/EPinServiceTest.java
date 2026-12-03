@@ -881,4 +881,54 @@ class EPinServiceTest {
             .isInstanceOf(EPinNotOwnedException.class);
         verify(epinEventRepository, times(1)).save(any());
     }
+
+    // Photo on the Congratulations card: only the associate who used the pin to register a member,
+    // and only shortly after, may name that member as the photo target.
+    private EPin joinedPin(UUID caller, UUID member, Instant redeemedAt) {
+        EPin pin = new EPin();
+        pin.setId(UUID.randomUUID());
+        pin.setStatus(EPinStatus.USED);
+        pin.setRedemptionType(RedemptionType.ACTIVATION);
+        pin.setRedeemedBy(caller);
+        pin.setRedeemedTo(member);
+        pin.setRedeemedAt(redeemedAt);
+        when(epinRepository.findById(pin.getId())).thenReturn(Optional.of(pin));
+        return pin;
+    }
+
+    @Test
+    void joinedMemberForPhotoReturnsTheMemberThePinRegistered() {
+        UUID caller = UUID.randomUUID();
+        UUID member = UUID.randomUUID();
+        EPin pin = joinedPin(caller, member, NOW.minusSeconds(60));
+
+        assertThat(epinService.joinedMemberForPhoto(pin.getId(), caller)).isEqualTo(member);
+    }
+
+    @Test
+    void joinedMemberForPhotoHidesAPinSomeoneElseUsed() {
+        EPin pin = joinedPin(UUID.randomUUID(), UUID.randomUUID(), NOW.minusSeconds(60));
+
+        assertThatThrownBy(() -> epinService.joinedMemberForPhoto(pin.getId(), UUID.randomUUID()))
+            .isInstanceOf(EPinNotOwnedException.class);
+    }
+
+    @Test
+    void joinedMemberForPhotoRejectsAPinThatDidNotRegisterAMember() {
+        UUID caller = UUID.randomUUID();
+        EPin pin = joinedPin(caller, UUID.randomUUID(), NOW.minusSeconds(60));
+        pin.setStatus(EPinStatus.ALLOCATED);
+
+        assertThatThrownBy(() -> epinService.joinedMemberForPhoto(pin.getId(), caller))
+            .isInstanceOf(EPinNotOwnedException.class);
+    }
+
+    @Test
+    void joinedMemberForPhotoClosesThirtyMinutesAfterTheJoin() {
+        UUID caller = UUID.randomUUID();
+        EPin pin = joinedPin(caller, UUID.randomUUID(), NOW.minus(java.time.Duration.ofMinutes(31)));
+
+        assertThatThrownBy(() -> epinService.joinedMemberForPhoto(pin.getId(), caller))
+            .isInstanceOf(EPinInvalidStateException.class);
+    }
 }

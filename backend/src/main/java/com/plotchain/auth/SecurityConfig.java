@@ -130,6 +130,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/associates/me/epins/*/redeem").authenticated()
                 .requestMatchers(HttpMethod.POST, "/api/associates/me/epins/*/transfer").authenticated()
                                 .requestMatchers(HttpMethod.POST, "/api/associates/me/epins/*/join").authenticated()
+                // Photo of the member a pin just registered; EPinService.joinedMemberForPhoto checks the caller.
+                .requestMatchers(HttpMethod.POST, "/api/associates/me/epins/*/joined-photo").authenticated()
 .requestMatchers(HttpMethod.POST, "/api/associates/me/epins/unlock").authenticated()
                 .requestMatchers(HttpMethod.POST, "/api/associates/me/epins/transfer-bulk").authenticated()
                 // Deny-by-default for writes: product policy is "ADMIN can write; associates

@@ -331,6 +331,25 @@ public class EPinService {
         return new JoinEPinResponse(member.getUserId(), member.getName(), member.getTemporaryPassword(), transactionPassword);
     }
 
+    // How long after an e-Pin Join the joiner may still add the new member's photo from the
+    // Congratulations card. After that the member sets their own photo in My Account.
+    static final java.time.Duration JOINED_PHOTO_WINDOW = java.time.Duration.ofMinutes(30);
+
+    // The member a pin registered, for the joiner's "add photo" on the Congratulations card. A pin the
+    // caller did not use to register someone reads as not-found (no leak), like every other pin lookup.
+    @Transactional(readOnly = true)
+    public UUID joinedMemberForPhoto(UUID epinId, UUID callerId) {
+        EPin epin = epinRepository.findById(epinId).orElseThrow(() -> new EPinNotOwnedException(epinId));
+        if (epin.getStatus() != EPinStatus.USED || epin.getRedemptionType() != RedemptionType.ACTIVATION
+                || !callerId.equals(epin.getRedeemedBy()) || epin.getRedeemedTo() == null || epin.getRedeemedAt() == null) {
+            throw new EPinNotOwnedException(epinId);
+        }
+        if (clock.instant().isAfter(epin.getRedeemedAt().plus(JOINED_PHOTO_WINDOW))) {
+            throw new EPinInvalidStateException("The photo can only be added right after joining: " + epinId);
+        }
+        return epin.getRedeemedTo();
+    }
+
     // Conditional PENDING -> ACTIVE flip: 0 rows means a concurrent activation or an admin status
     // change got there first. Runs before the pin is mutated because clearAutomatically detaches
     // the (already-loaded) pin entity; the throw rolls the whole transaction back.

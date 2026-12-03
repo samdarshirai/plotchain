@@ -62,14 +62,19 @@ describe('EPinJoinComponent', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('VP00009');
   });
 
-  it('keeps the sponsor, side and mobile for the success card', () => {
+  it('keeps the mobile for the success card and saves the new member\'s photo against this pin', () => {
     fillValid();
     c.profile!.submit();
     http.expectOne('/api/associates/me/epins/pin-1/join')
       .flush({ userId: 'VP00009', name: 'New Person', temporaryPassword: 'tmp-pass', transactionPassword: 'txn-pass' });
     fixture.detectChanges();
-    expect(c.joined).toEqual({ sponsor: 'SDI1', position: 'L', phone: '9876543210' });
-    expect((fixture.nativeElement as HTMLElement).querySelector('app-associate-welcome')?.textContent).toContain('SDI1');
+    expect(c.joined).toEqual({ phone: '9876543210' });
+    expect((fixture.nativeElement as HTMLElement).querySelector('.associate-welcome__photo-btn')).not.toBeNull();
+
+    c.uploadPhoto(new File([new Uint8Array([1])], 'p.jpg', { type: 'image/jpeg' })).subscribe();
+    const req = http.expectOne('/api/associates/me/epins/pin-1/joined-photo');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body instanceof FormData).toBeTrue();
   });
 
   it('maps a duplicate PAN conflict to a field error and clears the password', () => {

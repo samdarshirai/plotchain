@@ -66,6 +66,13 @@ export class EPinRegisterService {
       `${BASE}/transfer-bulk`, { count, toUserId, pinType: pinType || null, transactionPassword }, { headers: this.headers() });
   }
 
+  // Profile photo of the member this pin just registered (allowed for a short while after the join).
+  joinedPhoto(id: string, file: File): Observable<void> {
+    const form = new FormData();
+    form.append('file', file);
+    return this.http.post<void>(`${BASE}/${id}/joined-photo`, form);
+  }
+
   join(id: string, body: JoinRequest): Observable<JoinResult> {
     return this.http.post<JoinResult>(`${BASE}/${id}/join`, body, { headers: this.headers() });
   }

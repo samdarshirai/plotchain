@@ -37,8 +37,8 @@ export interface PresetParent {
       <div class="new-associate-panel__modal" [class.new-associate-panel__modal--done]="provisioned">
         <app-associate-welcome *ngIf="provisioned as result; else provisionFormTemplate"
           [userId]="result.userId" [name]="joined.name" [temporaryPassword]="result.temporaryPassword"
-          [transactionPassword]="result.transactionPassword" [sponsor]="joined.sponsor" [position]="joined.position"
-          [phone]="joined.phone" doneLabel="admin.doneButtonLabel" (done)="finishProvisioning()"></app-associate-welcome>
+          [transactionPassword]="result.transactionPassword" [phone]="joined.phone" [uploadPhoto]="uploadPhoto"
+          doneLabel="admin.doneButtonLabel" (done)="finishProvisioning()"></app-associate-welcome>
 
         <ng-template #provisionFormTemplate>
           <div class="new-associate-panel__modal-title">
@@ -115,8 +115,9 @@ export class NewAssociatePanelComponent implements OnInit, OnChanges, OnDestroy 
   @Output() saved = new EventEmitter<void>();
 
   provisioned: CreateAssociateResponse | null = null;
+  uploadPhoto = (file: File) => this.adminService.uploadAssociatePhoto(this.provisioned!.associateId, file);
   // What the admin entered, for the success card (the create response carries only id and passwords).
-  joined = { name: '', sponsor: '', position: '', phone: '' };
+  joined = { name: '', phone: '' };
   submitError = '';
   serverErrors: Record<string, string> = {};
   busy = false;
@@ -220,7 +221,7 @@ export class NewAssociatePanelComponent implements OnInit, OnChanges, OnDestroy 
     this.busy = true;
     if (this.editAssociateId) { this.saveEdit(this.editAssociateId, v); return; }
     const { transactionPassword: _unused, ...request } = v;
-    this.joined = { name: v.name, sponsor: v.sponsorUserId, position: v.position, phone: v.phone };
+    this.joined = { name: v.name, phone: v.phone };
     this.adminService
       .createAssociate({ ...request, sponsorUserId: request.sponsorUserId || undefined, placementUserId: request.placementUserId || undefined, position: request.position || undefined })
       .subscribe({

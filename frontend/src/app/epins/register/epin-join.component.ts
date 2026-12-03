@@ -22,8 +22,7 @@ import { AssociateWelcomeComponent } from '../../shared/components/associate-wel
       <h1 class="epin-join__title" id="epin-join-title" *ngIf="!result">{{ 'epinRegister.join.title' | translate }}</h1>
 
       <app-associate-welcome *ngIf="result as r" [userId]="r.userId" [name]="r.name" [temporaryPassword]="r.temporaryPassword"
-        [transactionPassword]="r.transactionPassword" [sponsor]="joined.sponsor" [position]="joined.position" [pinType]="pin?.pinType"
-        [phone]="joined.phone" (done)="back()"></app-associate-welcome>
+        [transactionPassword]="r.transactionPassword" [phone]="joined.phone" [uploadPhoto]="uploadPhoto" (done)="back()"></app-associate-welcome>
 
       <app-associate-profile-form *ngIf="!result" [showTransactionPassword]="true" [busy]="busy" [error]="error"
         [serverErrors]="serverErrors" [sponsorLookup]="sponsorLookup" (submitted)="submit($event)" (cancelled)="back()">
@@ -55,8 +54,10 @@ export class EPinJoinComponent implements OnInit {
   error = '';
   busy = false;
   serverErrors: Record<string, string> = {};
-  // What the sponsor entered, kept for the success card (the join response carries only id, name and passwords).
-  joined = { sponsor: '', position: '', phone: '' };
+  // The new mobile, kept for the success card's WhatsApp share (the join response carries only id, name and passwords).
+  joined = { phone: '' };
+
+  uploadPhoto = (file: File) => this.service.joinedPhoto(this.pinId, file);
 
   sponsorLookup = (id: string) => this.service.recipient(id).pipe(map(r => ({ name: r.name })));
 
@@ -81,7 +82,7 @@ export class EPinJoinComponent implements OnInit {
     this.serverErrors = {};
     this.error = '';
     this.busy = true;
-    this.joined = { sponsor: v.sponsorUserId, position: v.position, phone: v.phone };
+    this.joined = { phone: v.phone };
     this.service.join(this.pinId, { ...v, transactionPassword: v.transactionPassword ?? '' }).subscribe({
       next: r => { this.busy = false; this.result = r; },
       error: (e: HttpErrorResponse) => this.fail(e)
