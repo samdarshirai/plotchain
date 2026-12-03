@@ -501,15 +501,26 @@ describe('MyAccountComponent', () => {
     const logo: HTMLImageElement | null = fixture.nativeElement.querySelector('.letter-sheet__logo');
     expect(logo).toBeTruthy();
     expect(logo?.src).toContain('/api/company/branding/logo/square');
-    expect(fixture.nativeElement.querySelector('.letter-card .letter-sheet__mark')).toBeFalsy();
   });
 
-  it('shows the house mark instead of a company logo on the Welcome Letter when no square logo is configured', () => {
+  it('falls back to the wide company logo on the Welcome Letter when only a wide logo is configured', () => {
+    const brandingBootstrap = TestBed.inject(BrandingBootstrapService);
+    spyOn(brandingBootstrap, 'getLast').and.returnValue({
+      displayName: 'Plotchain Estates', tagline: '', primaryColor: '#000', secondaryColor: '#000',
+      hasSquareLogo: false, hasWideLogo: true
+    });
+    init();
+    switchTab('welcomeLetter');
+
+    const logo: HTMLImageElement | null = fixture.nativeElement.querySelector('.letter-card .letter-sheet__logo');
+    expect(logo?.src).toContain('/api/company/branding/logo/wide');
+  });
+
+  it('omits the company logo on the Welcome Letter when no logo is configured', () => {
     init();
     switchTab('welcomeLetter');
 
     expect(fixture.nativeElement.querySelector('.letter-sheet__logo')).toBeFalsy();
-    expect(fixture.nativeElement.querySelector('.letter-card .letter-sheet__mark')).toBeTruthy();
   });
 
   it('prints only the Welcome Letter when its Download button is clicked', () => {

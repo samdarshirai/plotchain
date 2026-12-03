@@ -471,16 +471,9 @@ const BANK_LABELS = { bankName: 'Bank name', accountHolder: 'Account holder', ac
     <ng-template #letterBody>
       <article class="letter-card__body letter-sheet" *ngIf="profile as p">
         <header class="letter-sheet__letterhead">
-          <img *ngIf="showSquareLogo; else letterMark" class="letter-sheet__logo" [src]="logoSrc" alt="" />
-          <!-- No uploaded logo: the brand mark's house glyph (peaked roof over a 2x2 window grid). -->
-          <ng-template #letterMark>
-            <svg class="letter-sheet__mark" viewBox="0 0 48 44" fill="none" stroke="currentColor" stroke-width="1.5"
-              stroke-linejoin="miter" aria-hidden="true">
-              <path d="M3 21 24 3l21 18"></path>
-              <path d="M9 16v25h30V16"></path>
-              <path d="M18 22h12v12H18zM24 22v12M18 28h12"></path>
-            </svg>
-          </ng-template>
+          <!-- The company's uploaded logo: square if there is one, else the wide one. -->
+          <img *ngIf="letterLogoSrc as src" class="letter-sheet__logo"
+            [class.letter-sheet__logo--wide]="src === wideLogoSrc" [src]="src" alt="" />
           <p class="letter-sheet__company">{{ letterParams.company }}</p>
         </header>
 
@@ -539,6 +532,7 @@ const BANK_LABELS = { bankName: 'Bank name', accountHolder: 'Account holder', ac
 })
 export class MyAccountComponent implements OnInit, OnDestroy {
   readonly logoSrc = apiUrl('/api/company/branding/logo/square');
+  readonly wideLogoSrc = apiUrl('/api/company/branding/logo/wide');
   private fb = inject(FormBuilder);
   private associateProfileService = inject(AssociateProfileService);
   private associateKycService = inject(AssociateKycService);
@@ -703,6 +697,12 @@ export class MyAccountComponent implements OnInit, OnDestroy {
   // already-fetched APP_INITIALIZER result, no extra HTTP call.
   get showSquareLogo(): boolean {
     return !!this.brandingBootstrap.getLast()?.hasSquareLogo;
+  }
+
+  /** Welcome Letter letterhead logo: the square logo, else the wide one, else none. */
+  get letterLogoSrc(): string | null {
+    const branding = this.brandingBootstrap.getLast();
+    return branding?.hasSquareLogo ? this.logoSrc : branding?.hasWideLogo ? this.wideLogoSrc : null;
   }
 
   profileSubmitted = false;

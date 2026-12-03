@@ -646,15 +646,14 @@
 
 .letter-sheet__logo {
   display: block;
-  height: 4.5rem;
+  height: 5.5rem;
   width: auto;
 }
 
-.letter-sheet__mark {
-  display: block;
-  width: 3rem;
-  height: auto;
-  color: var(--brand-primary);
+.letter-sheet__logo--wide {
+  height: 3.5rem;
+  max-width: 18rem;
+  object-fit: contain;
 }
 
 // The wordmark's flanking hairlines, carried onto the company name.
@@ -1107,6 +1106,8 @@
     }
 
     .letter-sheet__letterhead { margin-bottom: 1.75rem; }
+    .letter-sheet__logo { height: 4.5rem; }
+    .letter-sheet__logo--wide { height: 3rem; }
     .letter-sheet__addressing { margin-bottom: 1.75rem; }
     .letter-sheet__greeting { font-size: 20pt; margin-bottom: 0.625rem; }
     .letter-sheet__intro { margin-bottom: 1.5rem; }
