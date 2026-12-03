@@ -138,7 +138,7 @@ describe('NewAssociatePanelComponent', () => {
     photo.flush(null);
     fixture.detectChanges();
     expect(fixture.componentInstance.provisioned?.userId).toBe('VP00099');
-    expect(fixture.componentInstance.photoFailed).toBeFalse();
+    expect(fixture.nativeElement.querySelector('img.associate-welcome__photo')).not.toBeNull();
   });
 
   it('maps PAN_TAKEN to a PAN field error', () => {

@@ -22,7 +22,7 @@ describe('AssociateWelcomeComponent', () => {
     const c = fixture.componentInstance;
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('.associate-welcome__dear')!.textContent).toContain('New,');
-    expect(el.querySelector('.associate-welcome__medallion, img')).toBeNull(); // no photo or initial on the card
+    expect(el.querySelector('.associate-welcome__initial')!.textContent).toBe('N');
     expect(Array.from(el.querySelectorAll('.associate-welcome__cred dd')).map(d => d.textContent!.trim()))
       .toEqual(['VP00009', 'tmp-pass', 'txn-pass']);
     expect(el.querySelectorAll('.associate-welcome__copy').length).toBe(3);
@@ -31,9 +31,18 @@ describe('AssociateWelcomeComponent', () => {
     expect(open.calls.mostRecent().args[0]).toMatch(/^https:\/\/wa\.me\/919876543210\?text=/);
   });
 
-  it('says so when the photo picked on the form was not saved', () => {
+  it('shows the saved photo in place of the initial, and has no upload button of its own', () => {
+    const fixture = create({ photoUrl: 'blob:photo' });
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector<HTMLImageElement>('img.associate-welcome__photo')!.src).toBe('blob:photo');
+    expect(el.querySelector('.associate-welcome__initial')).toBeNull();
+    expect(el.querySelector('input[type=file]')).toBeNull();
+  });
+
+  it('keeps the initial and says so when the photo was not saved', () => {
     const fixture = create({ photoFailed: true });
     const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.associate-welcome__initial')).not.toBeNull();
     expect(el.querySelector('.associate-welcome__photo-error')!.textContent).toContain('epinRegister.join.photoFailed');
   });
 

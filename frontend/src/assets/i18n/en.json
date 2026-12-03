@@ -2205,6 +2205,7 @@
       "shownOnceLead": "Shown only this once.",
       "addPhoto": "Add photo",
       "changePhoto": "Change photo",
+      "photoAlt": "Photo of {{name}}",
       "photoInvalid": "Choose a JPG, PNG or WebP photo under 5 MB.",
       "photoFailed": "The associate was added, but the photo wasn't saved. It can be added later from My Account.",
       "photo": "Photo",

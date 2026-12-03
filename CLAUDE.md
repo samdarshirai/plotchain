@@ -21,7 +21,7 @@
 ## New-associate Congratulations card (decided 2026-12-03)
 
 - `app-associate-welcome` (e-Pin Join + admin Add Associate) is a certificate: company name/tagline/logo from branding, first-name greeting, the three credentials with Copy, then Copy all / WhatsApp / done. No sponsor/side/pin line.
-- The optional photo is picked on the add form itself (`app-associate-profile-form [showPhoto]`, create only, not edit) and uploaded right after the associate is created. The card shows no photo or initial, only a "not saved" note if the upload failed. It saves the new associate's real profile photo: admin via `POST /api/admin/associates/{id}/photo`; the e-Pin joiner via `POST /api/associates/me/epins/{pinId}/joined-photo`, only for the member that pin registered and only within `EPinService.JOINED_PHOTO_WINDOW` (30 min) of the join.
+- The optional photo is picked on the add form itself (`app-associate-profile-form [showPhoto]`, create only, not edit) and uploaded right after the associate is created; the card only shows it (or a "not saved" note). It saves the new associate's real profile photo: admin via `POST /api/admin/associates/{id}/photo`; the e-Pin joiner via `POST /api/associates/me/epins/{pinId}/joined-photo`, only for the member that pin registered and only within `EPinService.JOINED_PHOTO_WINDOW` (30 min) of the join.
 
 ## Rewards are paid separately (decided 2026-11-29)
 
