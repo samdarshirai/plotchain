@@ -1,17 +1,13 @@
-import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnDestroy, Output, inject } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, EventEmitter, Input, Output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { Observable } from 'rxjs';
 import { BrandingBootstrapService } from '../../../core/theme/branding-bootstrap.service';
 import { apiUrl } from '../../../core/api/api-url';
 
-const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
-const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-
 // Congratulations card for a newly added associate: a certificate (company mark, the new associate's
 // photo or initial, the three sign-in details to copy) with Copy all / WhatsApp / done below it.
-// Shared by the associate e-Pin Join screen and the admin Add Associate panel; each host passes the
-// uploadPhoto call for its own endpoint, and the photo slot is hidden when none is passed.
+// Shared by the associate e-Pin Join screen and the admin Add Associate panel. The photo is picked on
+// the form (app-associate-profile-form [showPhoto]); the host uploads it and passes its preview here.
 @Component({
   selector: 'app-associate-welcome',
   standalone: true,
@@ -54,15 +50,7 @@ const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
                 <ng-template #initialTpl><span class="associate-welcome__initial" aria-hidden="true">{{ initial }}</span></ng-template>
               </div>
             </div>
-            <ng-container *ngIf="uploadPhoto">
-              <input #photoInput type="file" class="associate-welcome__file" accept="image/jpeg,image/png,image/webp"
-                (change)="onPhotoPicked($event)" tabindex="-1" aria-hidden="true" />
-              <button type="button" class="associate-welcome__photo-btn" [disabled]="photoBusy" (click)="photoInput.click()">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>
-                {{ (photoBusy ? 'epinRegister.join.photoSaving' : photoUrl ? 'epinRegister.join.changePhoto' : 'epinRegister.join.addPhoto') | translate }}
-              </button>
-              <p class="associate-welcome__photo-error" *ngIf="photoError" role="alert">{{ photoError | translate }}</p>
-            </ng-container>
+            <p class="associate-welcome__photo-error" *ngIf="photoFailed" role="alert">{{ 'epinRegister.join.photoFailed' | translate }}</p>
           </div>
 
           <div class="associate-welcome__main">
@@ -131,7 +119,7 @@ const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
     </ng-template>
   `
 })
-export class AssociateWelcomeComponent implements AfterViewInit, OnDestroy {
+export class AssociateWelcomeComponent implements AfterViewInit {
   private host = inject(ElementRef<HTMLElement>);
   private translate = inject(TranslateService);
   private branding = inject(BrandingBootstrapService);
@@ -142,15 +130,14 @@ export class AssociateWelcomeComponent implements AfterViewInit, OnDestroy {
   @Input({ required: true }) transactionPassword = '';
   @Input() phone: string | null | undefined = '';
   @Input() doneLabel = 'epinRegister.join.backToPins';
-  /** Saves the picked photo as the new associate's profile photo. No photo slot when unset. */
-  @Input() uploadPhoto?: (file: File) => Observable<void>;
+  /** Preview of the photo picked on the form and saved; the initial shows when unset. The host owns the URL. */
+  @Input() photoUrl: string | null = null;
+  /** The associate was created but the picked photo wasn't saved. */
+  @Input() photoFailed = false;
   @Output() done = new EventEmitter<void>();
 
   copied = '';
   logoFailed = false;
-  photoUrl: string | null = null;
-  photoBusy = false;
-  photoError = '';
 
   // Two leaves per node along the laurel stem (left leaf darker gold, right leaf lighter).
   readonly laurelLeaves = [[30, 72, -20], [22, 64, -35], [16, 54, -45], [13, 43, -60], [13, 32, -75], [16, 21, -90], [20, 11, -105]]
@@ -197,39 +184,7 @@ export class AssociateWelcomeComponent implements AfterViewInit, OnDestroy {
     navigator.clipboard?.writeText(text).then(() => { this.copied = key; setTimeout(() => (this.copied = ''), 1500); }, () => undefined);
   }
 
-  onPhotoPicked(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    input.value = '';
-    if (file) this.savePhoto(file);
-  }
-
-  // The preview only replaces the initial once the server has kept the photo.
-  savePhoto(file: File): void {
-    if (!this.uploadPhoto) return;
-    if (!PHOTO_TYPES.includes(file.type) || file.size > MAX_PHOTO_BYTES) {
-      this.photoError = 'epinRegister.join.photoInvalid';
-      return;
-    }
-    this.photoError = '';
-    this.photoBusy = true;
-    this.uploadPhoto(file).subscribe({
-      next: () => {
-        this.photoBusy = false;
-        this.revokePhoto();
-        this.photoUrl = URL.createObjectURL(file);
-      },
-      error: () => { this.photoBusy = false; this.photoError = 'epinRegister.join.photoFailed'; }
-    });
-  }
-
   // The host dialog keeps the form's scroll position on success; start the card at its top.
   ngAfterViewInit(): void { this.host.nativeElement.scrollIntoView?.({ block: 'start' }); }
 
-  ngOnDestroy(): void { this.revokePhoto(); }
-
-  private revokePhoto(): void {
-    if (this.photoUrl) URL.revokeObjectURL(this.photoUrl);
-    this.photoUrl = null;
-  }
 }

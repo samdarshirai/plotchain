@@ -29,6 +29,23 @@
   }
   &__banner { grid-column: span 12; }
 
+  &__photo { display: flex; align-items: center; gap: 1rem; min-width: 0; }
+  &__photo-frame {
+    flex: none; width: 88px; height: 88px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center;
+    background: var(--surface-raised); color: var(--text-muted); border: 1px dashed var(--border-subtle);
+    img { width: 100%; height: 100%; object-fit: cover; }
+  }
+  &__photo-side { display: flex; flex-direction: column; gap: 0.375rem; min-width: 0; }
+  &__photo-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  &__file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  &__photo-btn, &__photo-remove {
+    height: 36px; padding: 0 1rem; display: inline-flex; align-items: center; gap: 0.375rem; cursor: pointer; border-radius: 4px;
+    font-family: inherit; font-weight: 500; font-size: 0.84rem; background: transparent; color: var(--text-primary); border: 1px solid var(--border-subtle);
+    transition: border-color 150ms; &:hover { border-color: var(--text-muted); }
+  }
+  &__photo-remove { color: var(--text-muted); }
+  &__photo-hint { font-size: 0.75rem; color: var(--text-muted); }
+
   @media (max-width: 1100px) { &__grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 768px) {
     &__footer-start { margin-right: 0; flex-direction: column; width: 100%; ::ng-deep button { min-height: 44px; } }
@@ -38,6 +55,7 @@
     &__section, &__section--7, &__section--5, &__banner { grid-column: 1 / -1; }
     &__grid, &__grid--4 { grid-template-columns: minmax(0, 1fr); }
     &__field--wide { grid-column: auto; }
+    &__photo-btn, &__photo-remove { min-height: 44px; }
   }
 }
 

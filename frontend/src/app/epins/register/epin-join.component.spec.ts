@@ -62,19 +62,37 @@ describe('EPinJoinComponent', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('VP00009');
   });
 
-  it('keeps the mobile for the success card and saves the new member\'s photo against this pin', () => {
+  it('keeps the mobile for the success card and saves the photo picked on the form against this pin', () => {
+    expect((fixture.nativeElement as HTMLElement).querySelector('.associate-profile-form__photo')).not.toBeNull();
     fillValid();
+    c.profile!.pickPhoto(new File([new Uint8Array([1])], 'p.jpg', { type: 'image/jpeg' }));
     c.profile!.submit();
-    http.expectOne('/api/associates/me/epins/pin-1/join')
-      .flush({ userId: 'VP00009', name: 'New Person', temporaryPassword: 'tmp-pass', transactionPassword: 'txn-pass' });
-    fixture.detectChanges();
-    expect(c.joined).toEqual({ phone: '9876543210' });
-    expect((fixture.nativeElement as HTMLElement).querySelector('.associate-welcome__photo-btn')).not.toBeNull();
+    const join = http.expectOne('/api/associates/me/epins/pin-1/join');
+    expect(join.request.body.photo).toBeUndefined();
+    join.flush({ userId: 'VP00009', name: 'New Person', temporaryPassword: 'tmp-pass', transactionPassword: 'txn-pass' });
+    expect(c.result).toBeNull(); // the card waits for the photo
 
-    c.uploadPhoto(new File([new Uint8Array([1])], 'p.jpg', { type: 'image/jpeg' })).subscribe();
     const req = http.expectOne('/api/associates/me/epins/pin-1/joined-photo');
     expect(req.request.method).toBe('POST');
     expect(req.request.body instanceof FormData).toBeTrue();
+    req.flush(null);
+    fixture.detectChanges();
+    expect(c.joined).toEqual({ phone: '9876543210' });
+    expect(c.photoUrl).toMatch(/^blob:/);
+    expect((fixture.nativeElement as HTMLElement).querySelector('img.associate-welcome__photo')).not.toBeNull();
+  });
+
+  it('still shows the card when the photo is not saved', () => {
+    fillValid();
+    c.profile!.pickPhoto(new File([new Uint8Array([1])], 'p.jpg', { type: 'image/jpeg' }));
+    c.profile!.submit();
+    http.expectOne('/api/associates/me/epins/pin-1/join')
+      .flush({ userId: 'VP00009', name: 'New Person', temporaryPassword: 'tmp-pass', transactionPassword: 'txn-pass' });
+    http.expectOne('/api/associates/me/epins/pin-1/joined-photo').flush({}, { status: 409, statusText: 'Conflict' });
+    fixture.detectChanges();
+    expect(c.result?.userId).toBe('VP00009');
+    expect(c.photoFailed).toBeTrue();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.associate-welcome__photo-error')).not.toBeNull();
   });
 
   it('maps a duplicate PAN conflict to a field error and clears the password', () => {

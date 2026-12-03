@@ -2205,10 +2205,13 @@
       "shownOnceLead": "Shown only this once.",
       "addPhoto": "Add photo",
       "changePhoto": "Change photo",
-      "photoSaving": "Saving photo…",
       "photoAlt": "Photo of {{name}}",
       "photoInvalid": "Choose a JPG, PNG or WebP photo under 5 MB.",
-      "photoFailed": "The photo wasn't saved. Try again, or add it later from My Account."
+      "photoFailed": "The associate was added, but the photo wasn't saved. It can be added later from My Account.",
+      "photo": "Photo",
+      "removePhoto": "Remove",
+      "photoHint": "JPG, PNG or WebP, up to 5 MB. Saved as the profile photo.",
+      "photoPreviewAlt": "Selected photo"
     },
     "joinTitle": "Use this PIN to activate a member",
     "noOfPin": "No. Of PIN",

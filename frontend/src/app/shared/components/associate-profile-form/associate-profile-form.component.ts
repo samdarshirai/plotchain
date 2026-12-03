@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, Input, OnChanges, OnInit, Output, ViewChild, SimpleChanges, inject } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, ViewChild, SimpleChanges, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -11,6 +11,9 @@ import { AssociateSummary } from '../../../admin/models/associate-summary.model'
 import { ErrorSummaryComponent } from '../error-summary/error-summary.component';
 import { INDIA_STATE_OPTIONS } from '../../india-states';
 import { FormIssue, collectIssues, errorMessage, format } from '../../validation/validation';
+
+const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 const LABELS: Record<string, string> = {
   sponsorUserId: 'Sponsor ID', placementUserId: 'Placement ID', position: 'Position', name: 'Name', panNumber: 'PAN', aadhaarNumber: 'Aadhaar number',
@@ -38,6 +41,8 @@ export interface AssociateProfileValue {
   nomineeName: string;
   nomineeRelation: string;
   transactionPassword?: string;
+  /** The picked photo, only with [showPhoto]; the host uploads it once the associate exists. */
+  photo?: File;
   // Present only when the form is shown with [showBank] (admin edit).
   bankName?: string;
   accountHolder?: string;
@@ -121,6 +126,31 @@ export interface AssociateProfileValue {
                 <option *ngFor="let m of maritals" [value]="m">{{ 'epinRegister.join.maritals.' + m | translate }}</option>
               </select>
             </label>
+          </div>
+        </section>
+
+        <section class="associate-profile-form__section associate-profile-form__section--12" *ngIf="showPhoto">
+          <h2 class="associate-profile-form__heading">{{ 'epinRegister.join.photo' | translate }} <small>({{ 'epinRegister.join.optional' | translate }})</small></h2>
+          <div class="associate-profile-form__photo">
+            <div class="associate-profile-form__photo-frame">
+              <img *ngIf="photoPreview; else noPhoto" [src]="photoPreview" [alt]="'epinRegister.join.photoPreviewAlt' | translate" />
+              <ng-template #noPhoto>
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"></path></svg>
+              </ng-template>
+            </div>
+            <div class="associate-profile-form__photo-side">
+              <input #photoInput type="file" class="associate-profile-form__file" accept="image/jpeg,image/png,image/webp"
+                (change)="onPhotoPicked($event)" tabindex="-1" aria-hidden="true" />
+              <div class="associate-profile-form__photo-actions">
+                <button type="button" class="associate-profile-form__photo-btn" (click)="photoInput.click()">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>
+                  {{ (photo ? 'epinRegister.join.changePhoto' : 'epinRegister.join.addPhoto') | translate }}
+                </button>
+                <button type="button" class="associate-profile-form__photo-remove" *ngIf="photo" (click)="clearPhoto()">{{ 'epinRegister.join.removePhoto' | translate }}</button>
+              </div>
+              <span class="associate-profile-form__photo-hint">{{ 'epinRegister.join.photoHint' | translate }}</span>
+              <app-field-error [message]="photoError ? (photoError | translate) : undefined"></app-field-error>
+            </div>
           </div>
         </section>
 
@@ -212,7 +242,7 @@ export interface AssociateProfileValue {
     </form>
   `
 })
-export class AssociateProfileFormComponent implements OnInit, OnChanges {
+export class AssociateProfileFormComponent implements OnInit, OnChanges, OnDestroy {
   private fb = inject(FormBuilder);
 
   /** Join requires a sponsor + leg; admin relaxes it only while the tree is still empty. */
@@ -240,6 +270,8 @@ export class AssociateProfileFormComponent implements OnInit, OnChanges {
   @Input() lockSponsor = false;
   /** Adds the optional Bank details section (admin edit). */
   @Input() showBank = false;
+  /** Adds the optional Photo picker (adding a new associate, not editing). */
+  @Input() showPhoto = false;
   /** Form control names rendered read-only (e.g. a manager editing an associate). */
   @Input() lockedFields: string[] = [];
   @Output() submitted = new EventEmitter<AssociateProfileValue>();
@@ -254,6 +286,9 @@ export class AssociateProfileFormComponent implements OnInit, OnChanges {
   sponsorName = '';
   submitAttempted = false;
   issues: FormIssue[] = [];
+  photo: File | null = null;
+  photoPreview: string | null = null;
+  photoError = '';
 
   form = this.fb.nonNullable.group({
     sponsorUserId: [''],
@@ -340,8 +375,35 @@ export class AssociateProfileFormComponent implements OnInit, OnChanges {
     this.lookupSponsor();
   }
 
+  ngOnDestroy(): void { this.clearPhoto(); }
+
+  onPhotoPicked(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (file) this.pickPhoto(file);
+  }
+
+  pickPhoto(file: File): void {
+    if (!PHOTO_TYPES.includes(file.type) || file.size > MAX_PHOTO_BYTES) {
+      this.photoError = 'epinRegister.join.photoInvalid';
+      return;
+    }
+    this.clearPhoto();
+    this.photo = file;
+    this.photoPreview = URL.createObjectURL(file);
+  }
+
+  clearPhoto(): void {
+    if (this.photoPreview) URL.revokeObjectURL(this.photoPreview);
+    this.photo = null;
+    this.photoPreview = null;
+    this.photoError = '';
+  }
+
   /** Back to a blank form (admin modal re-open). */
   reset(): void {
+    this.clearPhoto();
     this.form.reset();
     this.sponsorName = '';
     this.submitAttempted = false;
@@ -396,6 +458,7 @@ export class AssociateProfileFormComponent implements OnInit, OnChanges {
       dateOfBirth: v.dateOfBirth || null,
       email: v.email.trim() || null,
       ...(this.showTransactionPassword ? { transactionPassword } : {}),
+      ...(this.showPhoto && this.photo ? { photo: this.photo } : {}),
       ...(this.showBank ? { bankName, accountHolder, accountNumber, ifscCode, accountType } : {})
     });
   }

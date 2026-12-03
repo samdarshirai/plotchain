@@ -116,16 +116,29 @@ describe('NewAssociatePanelComponent', () => {
     expect(card.textContent).toContain('Temp1234!');
     expect(card.textContent).toContain('Txn1234!');
 
-    // The photo slot saves to the new associate through the admin endpoint.
-    fixture.componentInstance.uploadPhoto(new File([new Uint8Array([1])], 'p.jpg', { type: 'image/jpeg' })).subscribe();
-    const photo = httpMock.expectOne(`/api/admin/associates/${created.associateId}/photo`);
-    expect(photo.request.method).toBe('POST');
-    photo.flush(null);
-
     let closed = false;
     fixture.componentInstance.closed.subscribe(() => (closed = true));
     card.querySelector<HTMLButtonElement>('.associate-welcome__done')!.click();
     expect(closed).toBeTrue();
+  });
+
+  it('saves the photo picked on the form to the new associate before showing the card', () => {
+    const form = open();
+    expect(fixture.nativeElement.querySelector('.associate-profile-form__photo')).not.toBeNull();
+    fillValid(form);
+    form.pickPhoto(new File([new Uint8Array([1])], 'p.jpg', { type: 'image/jpeg' }));
+    form.submit();
+    const req = httpMock.expectOne('/api/associates');
+    expect(req.request.body.photo).toBeUndefined();
+    req.flush(created);
+    expect(fixture.componentInstance.provisioned).toBeNull();
+
+    const photo = httpMock.expectOne(`/api/admin/associates/${created.associateId}/photo`);
+    expect(photo.request.method).toBe('POST');
+    photo.flush(null);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.provisioned?.userId).toBe('VP00099');
+    expect(fixture.nativeElement.querySelector('img.associate-welcome__photo')).not.toBeNull();
   });
 
   it('maps PAN_TAKEN to a PAN field error', () => {
@@ -179,6 +192,7 @@ describe('NewAssociatePanelComponent', () => {
     expect(form.form.controls.nomineeRelation.value).toBe('Mother');
     expect(form.form.controls.sponsorUserId.disabled).toBeTrue();
     expect(fixture.nativeElement.querySelector('[formControlName="ifscCode"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.associate-profile-form__photo')).toBeNull(); // photo only when adding
 
     form.form.patchValue({ name: 'New Name', panNumber: 'ZZZZZ9999Z' });
     form.submit();

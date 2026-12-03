@@ -2113,10 +2113,13 @@
       "shownOnceLead": "केवल एक बार दिखेगा।",
       "addPhoto": "फ़ोटो जोड़ें",
       "changePhoto": "फ़ोटो बदलें",
-      "photoSaving": "फ़ोटो सेव हो रही है…",
       "photoAlt": "{{name}} की फ़ोटो",
       "photoInvalid": "5 MB से छोटी JPG, PNG या WebP फ़ोटो चुनें।",
-      "photoFailed": "फ़ोटो सेव नहीं हुई। फिर से कोशिश करें, या बाद में My Account से जोड़ें।"
+      "photoFailed": "एसोसिएट जुड़ गया, पर फ़ोटो सेव नहीं हुई। इसे बाद में My Account से जोड़ा जा सकता है।",
+      "photo": "फ़ोटो",
+      "removePhoto": "हटाएँ",
+      "photoHint": "JPG, PNG या WebP, 5 MB तक। प्रोफ़ाइल फ़ोटो के रूप में सेव होगी।",
+      "photoPreviewAlt": "चुनी गई फ़ोटो"
     },
     "joinTitle": "सदस्य को सक्रिय करने के लिए इस पिन का उपयोग करें",
     "noOfPin": "पिन की संख्या",

@@ -56,3 +56,45 @@ describe('AssociateProfileFormComponent placement', () => {
     expect(c.legAllowed('R')).toBeTrue();
   });
 });
+
+describe('AssociateProfileFormComponent photo', () => {
+  function create(showPhoto: boolean) {
+    TestBed.configureTestingModule({ imports: [AssociateProfileFormComponent, TranslateModule.forRoot()] });
+    const fixture = TestBed.createComponent(AssociateProfileFormComponent);
+    fixture.componentRef.setInput('showPhoto', showPhoto);
+    fixture.detectChanges();
+    return fixture;
+  }
+  const valid = { sponsorUserId: 'VP00002', position: 'L', name: 'New Person', panNumber: 'ABCDE1234F', aadhaarNumber: '123456789012', phone: '9876543210', state: 'Delhi', district: 'Central', address: 'Addr' };
+
+  it('has no photo picker unless asked', () => {
+    expect(create(false).nativeElement.querySelector('.associate-profile-form__photo')).toBeNull();
+  });
+
+  it('previews the picked photo, can remove it, and submits it with the profile', () => {
+    const fixture = create(true);
+    const c = fixture.componentInstance;
+    let value: any = null;
+    c.submitted.subscribe(v => (value = v));
+    c.form.patchValue(valid);
+
+    c.pickPhoto(new File([new Uint8Array([1])], 'p.jpg', { type: 'image/jpeg' }));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.associate-profile-form__photo-frame img')).not.toBeNull();
+    c.clearPhoto();
+    expect(c.photo).toBeNull();
+
+    const file = new File([new Uint8Array([1])], 'q.png', { type: 'image/png' });
+    c.pickPhoto(file);
+    c.submit();
+    expect(value.photo).toBe(file);
+  });
+
+  it('refuses a non-image or oversize file', () => {
+    const c = create(true).componentInstance;
+    c.pickPhoto(new File(['x'], 'a.pdf', { type: 'application/pdf' }));
+    c.pickPhoto(new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'big.jpg', { type: 'image/jpeg' }));
+    expect(c.photo).toBeNull();
+    expect(c.photoError).toBe('epinRegister.join.photoInvalid');
+  });
+});

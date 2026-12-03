@@ -37,7 +37,7 @@ export interface PresetParent {
       <div class="new-associate-panel__modal" [class.new-associate-panel__modal--done]="provisioned">
         <app-associate-welcome *ngIf="provisioned as result; else provisionFormTemplate"
           [userId]="result.userId" [name]="joined.name" [temporaryPassword]="result.temporaryPassword"
-          [transactionPassword]="result.transactionPassword" [phone]="joined.phone" [uploadPhoto]="uploadPhoto"
+          [transactionPassword]="result.transactionPassword" [phone]="joined.phone" [photoUrl]="photoUrl" [photoFailed]="photoFailed"
           doneLabel="admin.doneButtonLabel" (done)="finishProvisioning()"></app-associate-welcome>
 
         <ng-template #provisionFormTemplate>
@@ -72,6 +72,7 @@ export interface PresetParent {
             [initial]="initial"
             [lockSponsor]="!!editAssociateId"
             [showBank]="!!editAssociateId"
+            [showPhoto]="!editAssociateId"
             [lockedFields]="lockedFields"
             [submitLabel]="editAssociateId ? 'admin.associateDirectory.editSubmitAction' : 'admin.associateDirectory.provisionSubmitAction'"
             (submitted)="onSubmit($event)"
@@ -115,7 +116,9 @@ export class NewAssociatePanelComponent implements OnInit, OnChanges, OnDestroy 
   @Output() saved = new EventEmitter<void>();
 
   provisioned: CreateAssociateResponse | null = null;
-  uploadPhoto = (file: File) => this.adminService.uploadAssociatePhoto(this.provisioned!.associateId, file);
+  // The photo picked on the form, saved right after the associate is created (its preview shows on the card).
+  photoUrl: string | null = null;
+  photoFailed = false;
   // What the admin entered, for the success card (the create response carries only id and passwords).
   joined = { name: '', phone: '' };
   submitError = '';
@@ -153,6 +156,7 @@ export class NewAssociatePanelComponent implements OnInit, OnChanges, OnDestroy 
     // The form is destroyed while closed (ngIf), so re-opening always starts blank.
     if (changes['open'] && this.open) {
       this.provisioned = null;
+      this.clearPhoto();
       this.submitError = '';
       this.serverErrors = {};
       this.busy = false;
@@ -165,7 +169,13 @@ export class NewAssociatePanelComponent implements OnInit, OnChanges, OnDestroy 
     }
   }
 
-  ngOnDestroy(): void { this.setPhoneViewport(false); }
+  ngOnDestroy(): void { this.setPhoneViewport(false); this.clearPhoto(); }
+
+  private clearPhoto(): void {
+    if (this.photoUrl) URL.revokeObjectURL(this.photoUrl);
+    this.photoUrl = null;
+    this.photoFailed = false;
+  }
 
   // Directory hosts two panel instances; only the one holding the override may release it.
   private setPhoneViewport(on: boolean): void {
@@ -220,21 +230,31 @@ export class NewAssociatePanelComponent implements OnInit, OnChanges, OnDestroy 
     this.submitError = '';
     this.busy = true;
     if (this.editAssociateId) { this.saveEdit(this.editAssociateId, v); return; }
-    const { transactionPassword: _unused, ...request } = v;
+    const { transactionPassword: _unused, photo, ...request } = v;
     this.joined = { name: v.name, phone: v.phone };
     this.adminService
       .createAssociate({ ...request, sponsorUserId: request.sponsorUserId || undefined, placementUserId: request.placementUserId || undefined, position: request.position || undefined })
       .subscribe({
-        next: response => {
-          this.busy = false;
-          this.provisioned = response;
-          this.created.emit(response);
-        },
+        next: response => photo ? this.savePhoto(photo, response) : this.showCreated(response),
         error: (err: HttpErrorResponse) => {
           this.busy = false;
           this.handleError(err);
         }
       });
+  }
+
+  // The associate exists either way; a failed photo upload only shows a note on the card.
+  private savePhoto(photo: File, response: CreateAssociateResponse): void {
+    this.adminService.uploadAssociatePhoto(response.associateId, photo).subscribe({
+      next: () => { this.photoUrl = URL.createObjectURL(photo); this.showCreated(response); },
+      error: () => { this.photoFailed = true; this.showCreated(response); }
+    });
+  }
+
+  private showCreated(response: CreateAssociateResponse): void {
+    this.busy = false;
+    this.provisioned = response;
+    this.created.emit(response);
   }
 
   private saveEdit(id: string, v: AssociateProfileValue): void {

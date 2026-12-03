@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -22,9 +22,9 @@ import { AssociateWelcomeComponent } from '../../shared/components/associate-wel
       <h1 class="epin-join__title" id="epin-join-title" *ngIf="!result">{{ 'epinRegister.join.title' | translate }}</h1>
 
       <app-associate-welcome *ngIf="result as r" [userId]="r.userId" [name]="r.name" [temporaryPassword]="r.temporaryPassword"
-        [transactionPassword]="r.transactionPassword" [phone]="joined.phone" [uploadPhoto]="uploadPhoto" (done)="back()"></app-associate-welcome>
+        [transactionPassword]="r.transactionPassword" [phone]="joined.phone" [photoUrl]="photoUrl" [photoFailed]="photoFailed" (done)="back()"></app-associate-welcome>
 
-      <app-associate-profile-form *ngIf="!result" [showTransactionPassword]="true" [busy]="busy" [error]="error"
+      <app-associate-profile-form *ngIf="!result" [showTransactionPassword]="true" [showPhoto]="true" [busy]="busy" [error]="error"
         [serverErrors]="serverErrors" [sponsorLookup]="sponsorLookup" (submitted)="submit($event)" (cancelled)="back()">
         <div class="epin-join__seal">
           <div class="epin-join__seal-row">
@@ -41,7 +41,7 @@ import { AssociateWelcomeComponent } from '../../shared/components/associate-wel
     </div>
   `
 })
-export class EPinJoinComponent implements OnInit {
+export class EPinJoinComponent implements OnInit, OnDestroy {
   private service = inject(EPinRegisterService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -57,7 +57,9 @@ export class EPinJoinComponent implements OnInit {
   // The new mobile, kept for the success card's WhatsApp share (the join response carries only id, name and passwords).
   joined = { phone: '' };
 
-  uploadPhoto = (file: File) => this.service.joinedPhoto(this.pinId, file);
+  // The photo picked on the form, saved right after the join (its preview shows on the Congratulations card).
+  photoUrl: string | null = null;
+  photoFailed = false;
 
   sponsorLookup = (id: string) => this.service.recipient(id).pipe(map(r => ({ name: r.name })));
 
@@ -83,11 +85,24 @@ export class EPinJoinComponent implements OnInit {
     this.error = '';
     this.busy = true;
     this.joined = { phone: v.phone };
-    this.service.join(this.pinId, { ...v, transactionPassword: v.transactionPassword ?? '' }).subscribe({
-      next: r => { this.busy = false; this.result = r; },
+    const { photo, ...request } = v;
+    this.service.join(this.pinId, { ...request, transactionPassword: v.transactionPassword ?? '' }).subscribe({
+      next: r => photo ? this.savePhoto(photo, r) : this.done(r),
       error: (e: HttpErrorResponse) => this.fail(e)
     });
   }
+
+  // The member exists either way; a failed photo upload only shows a note on the card.
+  private savePhoto(photo: File, r: JoinResult): void {
+    this.service.joinedPhoto(this.pinId, photo).subscribe({
+      next: () => { this.photoUrl = URL.createObjectURL(photo); this.done(r); },
+      error: () => { this.photoFailed = true; this.done(r); }
+    });
+  }
+
+  private done(r: JoinResult): void { this.busy = false; this.result = r; }
+
+  ngOnDestroy(): void { if (this.photoUrl) URL.revokeObjectURL(this.photoUrl); }
 
   private fail(e: HttpErrorResponse): void {
     this.busy = false;
