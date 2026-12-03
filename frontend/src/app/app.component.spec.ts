@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { AppComponent, SIDEBAR_PINNED_KEY } from './app.component';
+import { PhoneFormViewportService } from './core/phone-form-viewport.service';
 import { AuthService } from './auth/auth.service';
 import { ADMIN_FAMILY_ROLES } from './admin/admin.guard';
 
@@ -18,7 +19,8 @@ describe('AppComponent', () => {
         HttpClientTestingModule,
         RouterTestingModule.withRoutes([
           { path: 'admin/dashboard', children: [] },
-          { path: 'settings/company-profile', children: [] }
+          { path: 'settings/company-profile', children: [] },
+          { path: 'e-pins/join/:pinId', children: [] }
         ]),
         TranslateModule.forRoot()
       ],
@@ -205,6 +207,19 @@ describe('AppComponent', () => {
 
       await TestBed.inject(Router).navigateByUrl('/admin/dashboard');
       expect(meta.getAttribute('content')).toBe('width=device-width, initial-scale=1');
+
+      // Full-screen phone forms: the e-Pin Join route, and an open provision panel on any screen.
+      await TestBed.inject(Router).navigateByUrl('/e-pins/join/pin-1');
+      expect(meta.getAttribute('content')).toBe('width=device-width, initial-scale=1');
+
+      await TestBed.inject(Router).navigateByUrl('/settings/company-profile');
+      const phoneForm = TestBed.inject(PhoneFormViewportService);
+      phoneForm.open.set(true);
+      TestBed.flushEffects();
+      expect(meta.getAttribute('content')).toBe('width=device-width, initial-scale=1');
+      phoneForm.open.set(false);
+      TestBed.flushEffects();
+      expect(meta.getAttribute('content')).toBe('width=1268');
     } finally {
       fixture.destroy();
       root.removeProperty('--sidebar-expanded-width');

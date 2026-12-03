@@ -1,9 +1,10 @@
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, inject } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { forkJoin, of } from 'rxjs';
 import { AuthService } from '../../auth/auth.service';
+import { PhoneFormViewportService } from '../../core/phone-form-viewport.service';
 import { AssociateDirectoryService } from '../associate-directory/associate-directory.service';
 import { AdminService } from '../admin.service';
 import { AdminAssociateDetail } from '../models/admin-associate-detail.model';
@@ -108,10 +109,13 @@ export interface PresetParent {
     </div>
   `
 })
-export class NewAssociatePanelComponent implements OnInit, OnChanges {
+export class NewAssociatePanelComponent implements OnInit, OnChanges, OnDestroy {
   private adminService = inject(AdminService);
   private directoryService = inject(AssociateDirectoryService);
   private translate = inject(TranslateService);
+  // Provisioning (not edit) opens full-screen on phones: ask AppComponent for the real phone viewport.
+  private phoneForm = inject(PhoneFormViewportService);
+  private holdsPhoneViewport = false;
   // A manager edits contact + bank details only; identity and nominee fields stay read-only (server enforces too).
   readonly isManager = inject(AuthService).getRole() === 'MANAGER';
   readonly lockedFields = this.isManager
@@ -160,6 +164,7 @@ export class NewAssociatePanelComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    if (changes['open']) { this.setPhoneViewport(this.open && !this.editAssociateId); }
     // The form is destroyed while closed (ngIf), so re-opening always starts blank.
     if (changes['open'] && this.open) {
       this.provisioned = null;
@@ -173,6 +178,15 @@ export class NewAssociatePanelComponent implements OnInit, OnChanges {
       this.resetError = false;
       if (this.editAssociateId) { this.loadForEdit(this.editAssociateId); }
     }
+  }
+
+  ngOnDestroy(): void { this.setPhoneViewport(false); }
+
+  // Directory hosts two panel instances; only the one holding the override may release it.
+  private setPhoneViewport(on: boolean): void {
+    if (on === this.holdsPhoneViewport) return;
+    this.holdsPhoneViewport = on;
+    this.phoneForm.open.set(on);
   }
 
   resetPassword(): void {

@@ -42,6 +42,24 @@ for (const role of ROLES) for (const width of [360, 390]) {
     }
 
     if (role.name === 'admin') {
+      test('provision new associate opens full-screen at phone width, then restores the scaled page', async ({ page }) => {
+        const viewport = () => page.evaluate(() => document.querySelector('meta[name=viewport]')!.getAttribute('content'));
+        await page.goto('/admin/settings/associate-directory?provision=1', { waitUntil: 'networkidle' });
+        const modal = page.locator('.new-associate-panel__modal');
+        await expect(modal).toBeVisible();
+        expect(await viewport()).toBe('width=device-width, initial-scale=1');
+        const box = await modal.evaluate(el => {
+          const r = el.getBoundingClientRect();
+          return { w: r.width, h: r.height, vw: innerWidth, vh: innerHeight, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth };
+        });
+        expect(box.w).toBe(box.vw);
+        expect(Math.abs(box.h - box.vh)).toBeLessThanOrEqual(1);
+        expect(box.sw).toBeLessThanOrEqual(box.cw);
+        await page.locator('.associate-profile-form__cancel').dispatchEvent('click');
+        await expect(modal).toBeHidden();
+        expect(await viewport()).toMatch(/^width=\d+$/);
+      });
+
       for (const s of ['payment-details', 'advance-loans']) {
         test(`${s} shows a table, not stacked cards`, async ({ page }) => {
           await page.goto(`/admin/settings/${s}`, { waitUntil: 'networkidle' });

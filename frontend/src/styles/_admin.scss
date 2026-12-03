@@ -671,6 +671,13 @@
   align-items: center;
   justify-content: center;
   z-index: 50;
+
+  // Phones (the viewport is device-width while the provision panel is open): the form fills the screen.
+  @media (max-width: 767px) {
+    align-items: stretch;
+
+    .new-associate-panel__modal { width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh; border: 0; border-radius: 0; }
+  }
 }
 
 // Wide enough for the shared app-associate-profile-form (same form as the associate e-Pin Join).
