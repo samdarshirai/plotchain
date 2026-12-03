@@ -701,6 +701,16 @@
   strong { font-family: var(--font-mono); font-weight: 500; font-variant-numeric: tabular-nums; }
 }
 
+// Success (app-associate-welcome, same card as the e-Pin Join): the deed and stub ARE the dialog, no frame.
+.new-associate-panel__modal--done {
+  width: 44rem;
+  padding: 0;
+  background: transparent;
+  border: 0;
+
+  @media (max-width: 768px) { padding: 0; background: var(--surface-raised); }
+}
+
 .new-associate-panel__modal-title {
   position: sticky;
   top: 0;
@@ -724,10 +734,6 @@
   margin: 0 0 1rem;
   padding-bottom: 1rem;
   border-bottom: 1px solid var(--brand-primary);
-}
-
-.new-associate-panel__modal-banner-notice {
-  font-size: 0.8125rem;
 }
 
 .new-associate-panel__modal-footer {

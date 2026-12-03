@@ -14,6 +14,7 @@ import { formatIst } from '../../shared/utils/ist-date';
 import { toFieldErrors } from '../../core/api/field-errors.model';
 import { InlineBannerComponent } from '../../shared/components/inline-banner/inline-banner.component';
 import { AssociateProfileFormComponent, AssociateProfileValue } from '../../shared/components/associate-profile-form/associate-profile-form.component';
+import { AssociateWelcomeComponent } from '../../shared/components/associate-welcome/associate-welcome.component';
 
 export interface PresetParent {
   parentId: string;
@@ -30,33 +31,14 @@ export interface PresetParent {
 @Component({
   selector: 'app-new-associate-panel',
   standalone: true,
-  imports: [CommonModule, TranslateModule, InlineBannerComponent, AssociateProfileFormComponent],
+  imports: [CommonModule, TranslateModule, InlineBannerComponent, AssociateProfileFormComponent, AssociateWelcomeComponent],
   template: `
     <div class="new-associate-panel__modal-overlay" *ngIf="open">
-      <div class="new-associate-panel__modal">
-        <ng-container *ngIf="provisioned as result; else provisionFormTemplate">
-          <div class="new-associate-panel__modal-title">{{ 'admin.associateDirectory.provisionModalTitle' | translate }}</div>
-          <app-inline-banner tone="success">
-            <p>
-              {{ 'admin.assignedUserIdLabel' | translate }}:
-              <strong>{{ result.userId }}</strong>
-            </p>
-            <p>
-              {{ 'admin.temporaryPasswordLabel' | translate }}:
-              <strong>{{ result.temporaryPassword }}</strong>
-            </p>
-            <p>
-              {{ 'admin.transactionPasswordLabel' | translate }}:
-              <strong>{{ result.transactionPassword }}</strong>
-            </p>
-            <p class="new-associate-panel__modal-banner-notice">{{ 'admin.temporaryPasswordNotice' | translate }}</p>
-          </app-inline-banner>
-          <div class="new-associate-panel__modal-footer">
-            <button type="button" class="new-associate-panel__modal-submit" (click)="finishProvisioning()">
-              {{ 'admin.doneButtonLabel' | translate }}
-            </button>
-          </div>
-        </ng-container>
+      <div class="new-associate-panel__modal" [class.new-associate-panel__modal--done]="provisioned">
+        <app-associate-welcome *ngIf="provisioned as result; else provisionFormTemplate"
+          [userId]="result.userId" [name]="joined.name" [temporaryPassword]="result.temporaryPassword"
+          [transactionPassword]="result.transactionPassword" [sponsor]="joined.sponsor" [position]="joined.position"
+          [phone]="joined.phone" doneLabel="admin.doneButtonLabel" (done)="finishProvisioning()"></app-associate-welcome>
 
         <ng-template #provisionFormTemplate>
           <div class="new-associate-panel__modal-title">
@@ -133,6 +115,8 @@ export class NewAssociatePanelComponent implements OnInit, OnChanges, OnDestroy 
   @Output() saved = new EventEmitter<void>();
 
   provisioned: CreateAssociateResponse | null = null;
+  // What the admin entered, for the success card (the create response carries only id and passwords).
+  joined = { name: '', sponsor: '', position: '', phone: '' };
   submitError = '';
   serverErrors: Record<string, string> = {};
   busy = false;
@@ -236,6 +220,7 @@ export class NewAssociatePanelComponent implements OnInit, OnChanges, OnDestroy 
     this.busy = true;
     if (this.editAssociateId) { this.saveEdit(this.editAssociateId, v); return; }
     const { transactionPassword: _unused, ...request } = v;
+    this.joined = { name: v.name, sponsor: v.sponsorUserId, position: v.position, phone: v.phone };
     this.adminService
       .createAssociate({ ...request, sponsorUserId: request.sponsorUserId || undefined, placementUserId: request.placementUserId || undefined, position: request.position || undefined })
       .subscribe({
