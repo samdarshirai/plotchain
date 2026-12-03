@@ -78,8 +78,8 @@ describe('EPinJoinComponent', () => {
     req.flush(null);
     fixture.detectChanges();
     expect(c.joined).toEqual({ phone: '9876543210' });
-    expect(c.photoUrl).toMatch(/^blob:/);
-    expect((fixture.nativeElement as HTMLElement).querySelector('img.associate-welcome__photo')).not.toBeNull();
+    expect(c.result?.userId).toBe('VP00009');
+    expect(c.photoFailed).toBeFalse();
   });
 
   it('still shows the card when the photo is not saved', () => {

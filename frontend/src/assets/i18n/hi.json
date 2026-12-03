@@ -2113,7 +2113,6 @@
       "shownOnceLead": "केवल एक बार दिखेगा।",
       "addPhoto": "फ़ोटो जोड़ें",
       "changePhoto": "फ़ोटो बदलें",
-      "photoAlt": "{{name}} की फ़ोटो",
       "photoInvalid": "5 MB से छोटी JPG, PNG या WebP फ़ोटो चुनें।",
       "photoFailed": "एसोसिएट जुड़ गया, पर फ़ोटो सेव नहीं हुई। इसे बाद में My Account से जोड़ा जा सकता है।",
       "photo": "फ़ोटो",

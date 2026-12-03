@@ -4,10 +4,10 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { BrandingBootstrapService } from '../../../core/theme/branding-bootstrap.service';
 import { apiUrl } from '../../../core/api/api-url';
 
-// Congratulations card for a newly added associate: a certificate (company mark, the new associate's
-// photo or initial, the three sign-in details to copy) with Copy all / WhatsApp / done below it.
+// Congratulations card for a newly added associate: a certificate (company mark, a first-name greeting,
+// the three sign-in details to copy) with Copy all / WhatsApp / done below it.
 // Shared by the associate e-Pin Join screen and the admin Add Associate panel. The photo is picked on
-// the form (app-associate-profile-form [showPhoto]); the host uploads it and passes its preview here.
+// the form (app-associate-profile-form [showPhoto]) and isn't shown here; only a failed save is noted.
 @Component({
   selector: 'app-associate-welcome',
   standalone: true,
@@ -43,16 +43,6 @@ import { apiUrl } from '../../../core/api/api-url';
         </svg>
 
         <div class="associate-welcome__body">
-          <div class="associate-welcome__portrait">
-            <div class="associate-welcome__medallion">
-              <div class="associate-welcome__medallion-in">
-                <img *ngIf="photoUrl; else initialTpl" class="associate-welcome__photo" [src]="photoUrl" [alt]="'epinRegister.join.photoAlt' | translate: { name: name }" />
-                <ng-template #initialTpl><span class="associate-welcome__initial" aria-hidden="true">{{ initial }}</span></ng-template>
-              </div>
-            </div>
-            <p class="associate-welcome__photo-error" *ngIf="photoFailed" role="alert">{{ 'epinRegister.join.photoFailed' | translate }}</p>
-          </div>
-
           <div class="associate-welcome__main">
             <p class="associate-welcome__dear" id="associate-welcome-name">
               {{ 'epinRegister.join.dear' | translate }} <strong>{{ firstName }},</strong>
@@ -60,6 +50,8 @@ import { apiUrl } from '../../../core/api/api-url';
             <p class="associate-welcome__lede">
               {{ 'epinRegister.join.registeredPre' | translate }}<strong>{{ company }}</strong>{{ 'epinRegister.join.registeredPost' | translate }}
             </p>
+
+            <p class="associate-welcome__photo-error" *ngIf="photoFailed" role="alert">{{ 'epinRegister.join.photoFailed' | translate }}</p>
 
             <dl class="associate-welcome__creds">
               <div class="associate-welcome__cred" *ngFor="let c of creds">
@@ -130,8 +122,6 @@ export class AssociateWelcomeComponent implements AfterViewInit {
   @Input({ required: true }) transactionPassword = '';
   @Input() phone: string | null | undefined = '';
   @Input() doneLabel = 'epinRegister.join.backToPins';
-  /** Preview of the photo picked on the form and saved; the initial shows when unset. The host owns the URL. */
-  @Input() photoUrl: string | null = null;
   /** The associate was created but the picked photo wasn't saved. */
   @Input() photoFailed = false;
   @Output() done = new EventEmitter<void>();
@@ -156,8 +146,6 @@ export class AssociateWelcomeComponent implements AfterViewInit {
   }
 
   get firstName(): string { return (this.name ?? '').trim().split(/\s+/)[0]; }
-
-  get initial(): string { return this.firstName.charAt(0).toUpperCase(); }
 
   get creds(): { key: string; label: string; value: string }[] {
     return [

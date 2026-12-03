@@ -37,7 +37,7 @@ export interface PresetParent {
       <div class="new-associate-panel__modal" [class.new-associate-panel__modal--done]="provisioned">
         <app-associate-welcome *ngIf="provisioned as result; else provisionFormTemplate"
           [userId]="result.userId" [name]="joined.name" [temporaryPassword]="result.temporaryPassword"
-          [transactionPassword]="result.transactionPassword" [phone]="joined.phone" [photoUrl]="photoUrl" [photoFailed]="photoFailed"
+          [transactionPassword]="result.transactionPassword" [phone]="joined.phone" [photoFailed]="photoFailed"
           doneLabel="admin.doneButtonLabel" (done)="finishProvisioning()"></app-associate-welcome>
 
         <ng-template #provisionFormTemplate>
@@ -116,8 +116,7 @@ export class NewAssociatePanelComponent implements OnInit, OnChanges, OnDestroy 
   @Output() saved = new EventEmitter<void>();
 
   provisioned: CreateAssociateResponse | null = null;
-  // The photo picked on the form, saved right after the associate is created (its preview shows on the card).
-  photoUrl: string | null = null;
+  // The photo picked on the form, saved right after the associate is created.
   photoFailed = false;
   // What the admin entered, for the success card (the create response carries only id and passwords).
   joined = { name: '', phone: '' };
@@ -171,11 +170,7 @@ export class NewAssociatePanelComponent implements OnInit, OnChanges, OnDestroy 
 
   ngOnDestroy(): void { this.setPhoneViewport(false); this.clearPhoto(); }
 
-  private clearPhoto(): void {
-    if (this.photoUrl) URL.revokeObjectURL(this.photoUrl);
-    this.photoUrl = null;
-    this.photoFailed = false;
-  }
+  private clearPhoto(): void { this.photoFailed = false; }
 
   // Directory hosts two panel instances; only the one holding the override may release it.
   private setPhoneViewport(on: boolean): void {
@@ -246,7 +241,7 @@ export class NewAssociatePanelComponent implements OnInit, OnChanges, OnDestroy 
   // The associate exists either way; a failed photo upload only shows a note on the card.
   private savePhoto(photo: File, response: CreateAssociateResponse): void {
     this.adminService.uploadAssociatePhoto(response.associateId, photo).subscribe({
-      next: () => { this.photoUrl = URL.createObjectURL(photo); this.showCreated(response); },
+      next: () => this.showCreated(response),
       error: () => { this.photoFailed = true; this.showCreated(response); }
     });
   }

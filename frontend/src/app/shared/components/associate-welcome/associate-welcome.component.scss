@@ -49,24 +49,12 @@
   &__leaf--light { fill: color-mix(in srgb, var(--aw-gold) 60%, var(--aw-gold-bright)); }
   &__swash { display: block; width: 300px; max-width: 70%; height: 14px; margin: 0.25rem auto 0; fill: var(--aw-gold); }
 
-  &__body { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 1.75rem; align-items: start; margin-top: 1.5rem; }
+  // One centered column: greeting, sentence; the details box runs full width below.
+  &__body { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; margin-top: 1.5rem; }
+  &__photo-error { margin: 0.75rem 0 0; font-size: 0.8125rem; line-height: 1.4; color: var(--status-danger); }
 
-  // Photo (or initial) in a gold ring; a note under it if the picked photo wasn't saved.
-  &__portrait { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; margin-top: 0.5rem; }
-  &__medallion {
-    width: 11rem; aspect-ratio: 1; border-radius: 50%; padding: 6px;
-    background: conic-gradient(from 210deg, var(--aw-gold-dark), var(--aw-gold-bright), var(--aw-gold), var(--aw-gold-dark), var(--aw-gold-bright), var(--aw-gold-dark));
-  }
-  &__medallion-in {
-    width: 100%; height: 100%; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center;
-    background: radial-gradient(circle at 35% 30%, var(--aw-ox-light), var(--aw-ox) 55%, var(--aw-ox-deep));
-    box-shadow: inset 0 0 0 3px var(--aw-ivory), inset 0 0 0 4px color-mix(in srgb, var(--aw-gold-bright) 60%, transparent);
-  }
-  &__photo { width: 100%; height: 100%; object-fit: cover; border: 3px solid var(--aw-ivory); border-radius: 50%; }
-  &__initial { font-family: var(--font-display); font-weight: 500; font-size: 4.5rem; line-height: 1; color: var(--aw-gold-bright); }
-  &__photo-error { margin: 0; max-width: 14rem; font-size: 0.8125rem; line-height: 1.4; text-align: center; color: var(--status-danger); }
-
-  &__main { min-width: 0; }
+  &__main { min-width: 0; justify-self: stretch; }
+  &__creds, &__once { text-align: left; }
   strong { font-family: inherit; font-variant-numeric: normal; }
   &__dear {
     margin: 0; font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: 2rem; line-height: 1.15; color: var(--text-primary);
@@ -142,12 +130,8 @@
     &__title { font-size: 2.25rem; }
     &__laurel { width: 24px; height: 44px; }
 
-    // One centered column: photo, greeting, sentence; the details box runs full width below.
-    &__body { grid-template-columns: minmax(0, 1fr); gap: 0; justify-items: center; text-align: center; margin-top: 1.25rem; }
+    &__body { margin-top: 1.25rem; }
     &__main { display: contents; }
-    &__portrait { margin: 0; gap: 0.5rem; }
-    &__medallion { width: 7rem; padding: 4px; }
-    &__initial { font-size: 3rem; }
     &__dear { margin-top: 0.75rem; font-size: 1.625rem; }
     &__lede { margin-top: 0.375rem; font-size: 1rem; }
     &__creds, &__once { justify-self: stretch; text-align: left; }
