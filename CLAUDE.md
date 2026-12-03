@@ -2,8 +2,8 @@
 
 ## Phones: dashboards responsive, everything else scaled desktop (decided 2026-11-29)
 
-- Only the two dashboards (`/dashboard`, `/admin/dashboard`) and the two login screens (`/login`, `/admin/login`, added 2026-11-29) get the real phone layout (`width=device-width, initial-scale=1`). Every other screen is the desktop layout squeezed onto the phone (`width=1200 + sidebar width`: 1448 pinned, 1268 rail, so the content column is always 1200px). `AppComponent.updateViewport` swaps the viewport meta on each navigation and pin toggle. Supersedes the 2026-11-28 all-device-width rule.
-- Dashboard and login changes must work at 360-390px (drawer <768px, `minmax(0, 1fr)` in collapsing grids). Other screens are designed and checked at desktop width; the phone breakpoints are dormant there.
+- Only the two dashboards (`/dashboard`, `/admin/dashboard`), the two login screens (`/login`, `/admin/login`, added 2026-11-29) and the e-Pin Join screen (`/e-pins/join/:pinId`, added 2026-12-03: a full-screen dialog on phones, form and Congratulations alike) get the real phone layout (`width=device-width, initial-scale=1`). Every other screen is the desktop layout squeezed onto the phone (`width=1200 + sidebar width`: 1448 pinned, 1268 rail, so the content column is always 1200px). `AppComponent.updateViewport` swaps the viewport meta on each navigation and pin toggle. Supersedes the 2026-11-28 all-device-width rule.
+- Dashboard, login and e-Pin Join changes must work at 360-390px (drawer <768px, `minmax(0, 1fr)` in collapsing grids). Other screens are designed and checked at desktop width; the phone breakpoints are dormant there.
 - No page may scroll sideways (`scrollWidth <= clientWidth`; non-dashboard pages' `.app-content` is 1200px wide).
 - Scaled-desktop pages end at their content: no `min-height: 100vh` there (100vh is ~3100px on a phone); scope it to the one screen that needs it (see `.settings-shell--full` in `_settings.scss`). e2e checks it per route. e2e: `npm run test:mobile`, `isDashboard` in `frontend/e2e/routes.ts`.
 

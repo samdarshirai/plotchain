@@ -39,13 +39,14 @@
   &__hint { color: var(--text-muted); }
 
   @media (max-width: 768px) {
-    padding: 0.5rem;
     &__modal { padding: 1.25rem 1rem 0; }
     &__seal { grid-column: 1 / -1; }
   }
 
   // Success: a dark "deed" for the new associate, then a tear-off stub with the sign-in details to hand over.
-  &__done { max-width: 44rem; margin: 1.5rem auto 2rem; display: flex; flex-direction: column; }
+  // Success replaces the white dialog: the deed and stub ARE the dialog, no frame around them.
+  &__modal--done { width: 44rem; padding: 0; background: transparent; border: 0; border-radius: 4px; }
+  &__done { display: flex; flex-direction: column; }
 
   &__deed {
     position: relative; display: flex; gap: 2rem; align-items: center; padding: 2.5rem 2.5rem 2.25rem;
@@ -74,20 +75,20 @@
     dd { margin: 0; font-size: 0.875rem; color: var(--surface-page); }
   }
 
-  // Perforation: dashed tear line with half-moon notches cut into both edges.
+  // Perforation: dashed tear line with half-moon notches cut out of both edges (real cut-outs, so
+  // the backdrop shows through on desktop and the screen behind on phones).
   &__perf {
-    position: relative; height: 28px; display: flex; align-items: center; gap: 0.625rem; padding: 0 1.625rem;
-    background: var(--surface-raised); color: var(--text-muted); border-inline: 1px solid var(--border-subtle);
-    &::before, &::after { content: ''; position: absolute; top: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--surface-card); }
-    &::before { left: -14px; border-right: 1px solid var(--border-subtle); }
-    &::after { right: -14px; border-left: 1px solid var(--border-subtle); }
+    height: 28px; display: flex; align-items: center; gap: 0.625rem; padding: 0 1.625rem; color: var(--text-muted);
+    background:
+      radial-gradient(circle at 0 50%, transparent 14px, var(--surface-raised) 14.5px) left / 51% 100% no-repeat,
+      radial-gradient(circle at 100% 50%, transparent 14px, var(--surface-raised) 14.5px) right / 51% 100% no-repeat;
     svg { flex: 0 0 auto; }
   }
   &__perf-line { flex: 1 1 auto; border-top: 2px dashed var(--ink-text-muted); }
 
   &__stub {
     display: flex; flex-direction: column; gap: 1rem; padding: 1.5rem 2rem 1.75rem;
-    background: var(--surface-raised); border: 1px solid var(--border-subtle); border-top: 0; border-radius: 0 0 4px 4px;
+    background: var(--surface-raised); border-radius: 0 0 4px 4px;
   }
   &__stub-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem 1rem; flex-wrap: wrap; }
   &__stub-title { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: 1.375rem; color: var(--text-primary); }
@@ -109,7 +110,7 @@
     &:hover { border-color: var(--brand-secondary); }
   }
 
-  &__done-actions { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.75rem; }
+  &__done-actions { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border-subtle); }
   &__ghost {
     height: 44px; padding: 0 1.25rem; display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer;
     background: var(--surface-card); color: var(--brand-secondary); border: 1px solid var(--brand-secondary); border-radius: 4px;
@@ -121,9 +122,19 @@
 
   @media (prefers-reduced-motion: reduce) { &__deed::after { animation: none; } }
 
+  // Phones: the dialog (form and success alike) fills the whole screen instead of floating.
   @media (max-width: 768px) {
-    &__deed { flex-direction: column; align-items: flex-start; padding: 1.75rem 1.5rem; }
-    &__deed-facts { grid-template-columns: minmax(0, 1fr); }
+    padding: 0;
+    &__modal { width: 100%; height: 100dvh; max-height: none; border: 0; border-radius: 0; }
+    &__modal--done { background: var(--surface-raised); }
+    &__done { min-height: 100%; }
+    &__deed { flex-direction: column; align-items: flex-start; gap: 1.25rem; padding: 1.75rem 1.5rem; border-radius: 0; }
+    &__deed-seal { flex: 0 0 auto; width: 7.5rem; height: 7.5rem; }
+    &__deed-seal-id { font-size: 1.125rem; }
+    &__deed-name { font-size: 2rem; }
+    &__stub { flex: 1 1 auto; border-radius: 0; }
+    &__done-actions { flex-direction: column; align-items: stretch; button { justify-content: center; } }
+    &__deed-facts { margin-top: 0.5rem; gap: 0.5rem; dd { overflow-wrap: anywhere; } }
     &__stub { padding: 1.25rem 1rem; }
     &__cred { grid-template-columns: minmax(0, 1fr) auto; dt { grid-column: 1 / -1; } }
     &__done-back { margin-left: 0; }

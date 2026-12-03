@@ -16,7 +16,7 @@ export const ASSOCIATE_ROUTES = [
   '/messages', '/messages/new', '/change-password'
 ];
 
-// Dashboards (and login) keep the real phone layout; all other screens are the desktop layout scaled to a 1200px content column (viewport = 1200 + sidebar).
+// Dashboards (and login, and /e-pins/join/:pinId, which needs a pin so is not crawled here) keep the real phone layout; all other screens are the desktop layout scaled to a 1200px content column (viewport = 1200 + sidebar).
 export const isDashboard = (route: string) => route === '/dashboard' || route === '/admin/dashboard';
 export const LOGIN_ROUTES = ['/login', '/admin/login'];
 

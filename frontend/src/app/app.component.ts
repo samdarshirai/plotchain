@@ -148,7 +148,8 @@ export class AppComponent implements OnInit, OnDestroy {
   // 1200px wide and the phone breakpoints stay dormant. Swapped on each navigation and pin toggle.
   private updateViewport(url: string): void {
     const path = url.split(/[?#]/)[0];
-    const responsive = ['/dashboard', '/admin/dashboard', '/login', '/admin/login'].includes(path);
+    // The e-Pin Join screen is a full-screen dialog on phones, so it gets the real phone layout too.
+    const responsive = ['/dashboard', '/admin/dashboard', '/login', '/admin/login'].includes(path) || path.startsWith('/e-pins/join/');
     const sidebar = this.showSidebar ? parseInt(getComputedStyle(document.documentElement)
       .getPropertyValue(this.sidebarPinned ? '--sidebar-expanded-width' : '--sidebar-rail-width'), 10) || 0 : 0;
     this.sidebarWidth = sidebar;

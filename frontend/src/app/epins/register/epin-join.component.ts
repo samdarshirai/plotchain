@@ -17,7 +17,8 @@ import { AssociateProfileFormComponent, AssociateProfileValue } from '../../shar
   styleUrl: './epin-join.component.scss',
   template: `
     <div class="epin-join" (keydown.escape)="back()" (click)="$event.target === $event.currentTarget && !busy ? back() : null">
-     <div class="epin-join__modal" role="dialog" aria-modal="true" aria-labelledby="epin-join-title">
+     <div class="epin-join__modal" [class.epin-join__modal--done]="result" role="dialog" aria-modal="true"
+       [attr.aria-labelledby]="result ? 'epin-join-done-name' : 'epin-join-title'">
       <h1 class="epin-join__title" id="epin-join-title" *ngIf="!result">{{ 'epinRegister.join.title' | translate }}</h1>
 
       <div class="epin-join__done" *ngIf="result as r">
@@ -63,19 +64,19 @@ import { AssociateProfileFormComponent, AssociateProfileValue } from '../../shar
             </div>
           </dl>
           <p class="epin-join__stub-note">{{ 'epinRegister.join.stubNote' | translate: { name: firstName } }}</p>
+          <div class="epin-join__done-actions">
+            <button type="button" class="epin-join__ghost" (click)="copy('all', shareText())">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="1.5"></rect><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"></path></svg>
+              {{ (copied === 'all' ? 'epinRegister.join.copiedAll' : 'epinRegister.join.copyAll') | translate }}
+            </button>
+            <button type="button" class="epin-join__ghost" (click)="shareWhatsApp()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.3-4.1A8.5 8.5 0 1 1 8 19.4z"></path><path d="M9 9.5c.3 2.4 2.6 4.8 5.2 5.3l1.3-1.3 2 1-.6 1.6c-3.8.3-8.4-4.3-8.2-8.1L10.3 7l1 2z"></path></svg>
+              {{ 'epinRegister.join.whatsapp' | translate }}
+            </button>
+            <button type="button" class="epin-join__submit epin-join__done-back" (click)="back()">{{ 'epinRegister.join.backToPins' | translate }}</button>
+          </div>
         </section>
 
-        <div class="epin-join__done-actions">
-          <button type="button" class="epin-join__ghost" (click)="copy('all', shareText())">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="1.5"></rect><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"></path></svg>
-            {{ (copied === 'all' ? 'epinRegister.join.copiedAll' : 'epinRegister.join.copyAll') | translate }}
-          </button>
-          <button type="button" class="epin-join__ghost" (click)="shareWhatsApp()">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.3-4.1A8.5 8.5 0 1 1 8 19.4z"></path><path d="M9 9.5c.3 2.4 2.6 4.8 5.2 5.3l1.3-1.3 2 1-.6 1.6c-3.8.3-8.4-4.3-8.2-8.1L10.3 7l1 2z"></path></svg>
-            {{ 'epinRegister.join.whatsapp' | translate }}
-          </button>
-          <button type="button" class="epin-join__submit epin-join__done-back" (click)="back()">{{ 'epinRegister.join.backToPins' | translate }}</button>
-        </div>
       </div>
 
       <app-associate-profile-form *ngIf="!result" [showTransactionPassword]="true" [busy]="busy" [error]="error"
