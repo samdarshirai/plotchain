@@ -640,7 +640,7 @@ input[type='file'].logo-uploader__input {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  vertical-align: middle;
+  float: left; // text wraps beside it: an inline avatar would take a whole line in a narrow table cell
   width: var(--avatar-size);
   height: var(--avatar-size);
   border-radius: 50%;
@@ -651,7 +651,7 @@ input[type='file'].logo-uploader__input {
   font-size: calc(var(--avatar-size) * 0.4);
   font-weight: 700;
   line-height: 1;
-  margin-right: 0.5rem; // beside a name in a table cell
+  margin-right: 0.375rem; // beside a name in a table cell
 }
 
 .avatar[data-initials]::before {
