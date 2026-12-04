@@ -79,10 +79,6 @@ import { apiUrl } from '../../../core/api/api-url';
                 </button>
               </div>
             </dl>
-            <p class="associate-welcome__once">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-              <span><b>{{ 'epinRegister.join.shownOnceLead' | translate }}</b> {{ 'epinRegister.join.stubNote' | translate: { name: firstName } }}</span>
-            </p>
           </div>
         </div>
 
