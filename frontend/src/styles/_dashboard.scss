@@ -162,6 +162,7 @@
 }
 
 .profile-card__avatar {
+  overflow: hidden;
   grid-row: span 2;
   width: 3rem;
   height: 3rem;

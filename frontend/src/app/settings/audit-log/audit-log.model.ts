@@ -11,6 +11,7 @@ export interface AuditLogEntry {
   summary: string;
   detail: string;
   changedAt: string;
+  actorHasPhoto: boolean;
 }
 
 // Field-for-field with the backend's SettingsAuditPageResponse record.

@@ -3,6 +3,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { TreeNodeCardComponent } from './tree-node-card.component';
 import { TreeNode } from '../../../admin/models/tree-node.model';
+import { AvatarPhotoService } from '../../services/avatar-photo.service';
 import { BrandingBootstrapService } from '../../../core/theme/branding-bootstrap.service';
 
 describe('TreeNodeCardComponent', () => {
@@ -13,18 +14,21 @@ describe('TreeNodeCardComponent', () => {
     skewedLegsFlag: false, stagnantFlag: false, plotBuyer: false, children: []
   };
 
-  function render(n: TreeNode, loader: ((id: string) => any) | null = null): HTMLElement {
+  let photos: jasmine.SpyObj<AvatarPhotoService>;
+
+  function render(n: TreeNode): HTMLElement {
     fixture = TestBed.createComponent(TreeNodeCardComponent);
     fixture.componentRef.setInput('node', n);
-    fixture.componentRef.setInput('photoLoader', loader);
     fixture.detectChanges();
     return fixture.nativeElement;
   }
 
   beforeEach(async () => {
+    photos = jasmine.createSpyObj('AvatarPhotoService', ['get']);
+    photos.get.and.returnValue(of(null));
     await TestBed.configureTestingModule({
       imports: [TreeNodeCardComponent, TranslateModule.forRoot()],
-      providers: [{ provide: BrandingBootstrapService, useValue: { getLast: () => ({ displayName: 'Viraj Acres' }) } }]
+      providers: [{ provide: AvatarPhotoService, useValue: photos }, { provide: BrandingBootstrapService, useValue: { getLast: () => ({ displayName: 'Viraj Acres' }) } }]
     }).compileComponents();
   });
 
@@ -48,19 +52,18 @@ describe('TreeNodeCardComponent', () => {
     expect(render({ ...node, plotBuyer: true }).querySelector('.tree-card__buyer')!.textContent).toContain('P');
   });
 
-  it('falls back to the initial when there is no photo, without calling the loader', () => {
-    const loader = jasmine.createSpy('loader');
-    const el = render({ ...node, hasPhoto: false }, loader);
+  it('falls back to the initial when there is no photo, without requesting it', () => {
+    const el = render({ ...node, hasPhoto: false });
     expect(el.querySelector('.tree-card__photo img')).toBeNull();
     expect(el.querySelector('.tree-card__photo')!.textContent).toContain('P');
-    expect(loader).not.toHaveBeenCalled();
+    expect(photos.get).not.toHaveBeenCalled();
   });
 
   it('loads and shows the photo when the associate has one', () => {
-    const loader = jasmine.createSpy('loader').and.returnValue(of(new Blob(['x'], { type: 'image/png' })));
-    const el = render({ ...node, hasPhoto: true }, loader);
+    photos.get.and.returnValue(of('blob:photo'));
+    const el = render({ ...node, hasPhoto: true });
     fixture.detectChanges();
-    expect(loader).toHaveBeenCalledWith('a1');
-    expect(el.querySelector('.tree-card__photo img')!.getAttribute('src')).toMatch(/^blob:/);
+    expect(photos.get).toHaveBeenCalledWith('downline', 'a1');
+    expect(el.querySelector('.tree-card__photo img')!.getAttribute('src')).toBe('blob:photo');
   });
 });

@@ -51,6 +51,22 @@ public class AssociatePhotoService {
             throw new UncheckedIOException(e);
         }
 
+        // Always re-encode to a square JPEG of at most 250 KB. The JDK cannot decode WebP, so a WebP
+        // that is already small enough is stored as uploaded; a larger one is rejected with a hint.
+        String storedType = "image/jpeg";
+        try {
+            bytes = PhotoCompressor.compress(bytes);
+        } catch (InvalidPhotoUploadException e) {
+            if ("image/webp".equals(contentType) && bytes.length <= PhotoCompressor.MAX_BYTES) {
+                storedType = contentType;
+            } else if ("image/webp".equals(contentType)) {
+                throw new InvalidPhotoUploadException(
+                    "WebP photos over 250 KB are not supported; please use a JPEG or PNG");
+            } else {
+                throw e;
+            }
+        }
+
         AssociatePhoto photo = associatePhotoRepository.findByAssociateId(associateId)
             .orElseGet(() -> {
                 AssociatePhoto p = new AssociatePhoto();
@@ -59,7 +75,7 @@ public class AssociatePhotoService {
                 return p;
             });
         photo.setContent(bytes);
-        photo.setContentType(contentType);
+        photo.setContentType(storedType);
         photo.setUpdatedAt(Instant.now());
         associatePhotoRepository.save(photo);
     }

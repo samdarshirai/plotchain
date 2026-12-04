@@ -1,4 +1,4 @@
-import { TreeNodeCardComponent, TreePhotoLoader } from '../../shared/components/tree-node-card/tree-node-card.component';
+import { TreeNodeCardComponent } from '../../shared/components/tree-node-card/tree-node-card.component';
 import { TreeHoverPositionDirective } from '../../shared/directives/tree-hover-position.directive';
 import { Component, ElementRef, Injector, NgZone, OnDestroy, OnInit, ViewChild, afterNextRender, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -122,7 +122,7 @@ const CLICK_MOVE_PX = 5;
                   {{ (entry.leg === 'L' ? 'admin.treeExplorer.positionLeftLabel' : 'admin.treeExplorer.positionRightLabel') | translate }}
                 </span>
 
-                <app-tree-node-card [node]="entry.data" [photoLoader]="photoLoader"></app-tree-node-card>
+                <app-tree-node-card [node]="entry.data" photoScope="admin"></app-tree-node-card>
 
                 <button
                   type="button"
@@ -203,7 +203,6 @@ const CLICK_MOVE_PX = 5;
 })
 export class TreeExplorerComponent implements OnInit, OnDestroy {
   private treeExplorerService = inject(TreeExplorerService);
-  readonly photoLoader: TreePhotoLoader = id => this.treeExplorerService.photo(id);
   private ngZone = inject(NgZone);
   private injector = inject(Injector);
 

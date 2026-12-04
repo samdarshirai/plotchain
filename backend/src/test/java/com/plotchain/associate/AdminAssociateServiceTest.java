@@ -57,13 +57,15 @@ class AdminAssociateServiceTest {
     private static final UUID ACTOR_ID = UUID.randomUUID();
     private final RankTier rank = new RankTier(UUID.randomUUID(), "Sales Associate", 1, BigDecimal.valueOf(5000));
 
+    @Mock AssociatePhotoRepository associatePhotoRepository;
+
     @BeforeEach
     void setUp() {
         SettingsAuditService settingsAuditService = new SettingsAuditService(
             settingsAuditLogRepository, associateRepository, new ObjectMapper().findAndRegisterModules());
         service = new AdminAssociateService(
             associateRepository, designationService, cycleRepository, legVolumeRepository,
-            passwordEncoder, settingsAuditService, associateStatusCache, null, null, epinRepository);
+            passwordEncoder, settingsAuditService, associateStatusCache, null, null, epinRepository, associatePhotoRepository);
     }
 
     private Associate newAssociate(UUID id, String userId) {

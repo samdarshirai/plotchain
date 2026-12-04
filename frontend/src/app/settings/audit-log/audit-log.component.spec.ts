@@ -19,7 +19,8 @@ describe('AuditLogComponent', () => {
         section: 'COMPANY_PROFILE',
         summary: 'Updated company name',
         detail: '{}',
-        changedAt: '2026-01-01T00:00:00Z'
+        changedAt: '2026-01-01T00:00:00Z',
+        actorHasPhoto: false
       }
     ],
     page: 0,
@@ -37,7 +38,8 @@ describe('AuditLogComponent', () => {
         section: 'BRANDING',
         summary: 'System-applied default branding',
         detail: '{}',
-        changedAt: '2026-01-02T00:00:00Z'
+        changedAt: '2026-01-02T00:00:00Z',
+        actorHasPhoto: false
       }
     ],
     page: 0,

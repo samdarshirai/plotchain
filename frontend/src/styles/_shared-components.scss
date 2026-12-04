@@ -623,3 +623,37 @@ input[type='file'].logo-uploader__input {
   width: min(420px, calc(var(--vv-width, 100vw) * var(--vv-scale, 1) - 32px));
   transform: translate(-50%, -50%) scale(calc(1 / var(--vv-scale, 1)));
 }
+
+// app-avatar (shared/components/avatar): profile photo or initials.
+// Unframed: fills the host's own circle (wrapper needs overflow: hidden). Framed: own circle.
+.avatar__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
+.avatar {
+  --avatar-size: 28px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid var(--brand-primary);
+  background: color-mix(in srgb, var(--brand-primary) 12%, #ffffff);
+  color: var(--brand-secondary);
+  font-size: calc(var(--avatar-size) * 0.4);
+  font-weight: 700;
+  line-height: 1;
+  margin-right: 0.5rem; // beside a name in a table cell
+}
+
+.avatar[data-initials]::before {
+  content: attr(data-initials);
+}

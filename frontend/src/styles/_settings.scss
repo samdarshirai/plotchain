@@ -102,6 +102,7 @@ app-settings-shell:has(> .settings-shell--full),
 }
 
 .audit-log__avatar {
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;

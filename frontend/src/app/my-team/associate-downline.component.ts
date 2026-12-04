@@ -89,7 +89,8 @@ export class AssociateDownlineComponent implements OnInit {
     const t = (k: string) => this.translate.instant('downlineView.' + k);
     this.columns = [
       { key: 'status', label: t('columnStatus'), type: 'badge', badgeTone: v => this.statusTone(v) },
-      { key: 'name', label: t('columnName'), type: 'text', bold: true },
+      { key: 'name', label: t('columnName'), type: 'text', bold: true,
+        avatar: { nameKey: '_rawName', idKey: '_id', hasPhotoKey: '_hasPhoto', scope: this.scope === 'admin' ? 'admin' : 'downline' } },
       { key: 'userId', label: t('columnUserId'), type: 'text', bold: true },
       { key: 'phone', label: t('columnMobile'), type: 'text' },
       { key: 'sponsorUserId', label: t('columnSponsorId'), type: 'text' },
@@ -109,6 +110,9 @@ export class AssociateDownlineComponent implements OnInit {
         this.rows = res.associates.map((a, i) => ({
           status: titleCase(a.status),
           name: a.name,
+          _rawName: a.name,
+          _id: a.id,
+          _hasPhoto: a.hasPhoto ? '1' : '0',
           userId: a.userId,
           phone: a.phone ?? '—',
           sponsorUserId: a.sponsorUserId ?? '—',

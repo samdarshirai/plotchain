@@ -1,3 +1,4 @@
+import { AvatarPhotoService } from '../shared/services/avatar-photo.service';
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { TranslateModule } from '@ngx-translate/core';
@@ -12,7 +13,7 @@ describe('MyTeamComponent', () => {
     list = jasmine.createSpy('list').and.returnValue(of({ associates: [row], page: 0, size: 20, totalElements: 1 }));
     TestBed.configureTestingModule({
       imports: [MyTeamComponent, TranslateModule.forRoot()],
-      providers: [{ provide: MyTeamService, useValue: { list } }]
+      providers: [{ provide: MyTeamService, useValue: { list } }, { provide: AvatarPhotoService, useValue: { get: () => of(null), invalidate: () => undefined } }]
     });
   });
 

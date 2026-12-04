@@ -1,16 +1,17 @@
 import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { AvatarComponent } from '../../../shared/components/avatar/avatar.component';
 import { TranslateModule } from '@ngx-translate/core';
 import { AssociateSummary } from '../../models/dashboard-response.model';
 
 @Component({
   selector: 'app-profile-card',
   standalone: true,
-  imports: [CommonModule, TranslateModule],
+  imports: [CommonModule, TranslateModule, AvatarComponent],
   template: `
     <div class="profile-card">
       <div class="profile-card__identity">
-        <div class="profile-card__avatar">{{ initials }}</div>
+        <div class="profile-card__avatar"><app-avatar [name]="associate.name" /></div>
         <div class="profile-card__name">{{ associate.name }}</div>
         <div class="profile-card__designation">{{ associate.designation ?? ('dashboard.designationValue' | translate) }}</div>
       </div>

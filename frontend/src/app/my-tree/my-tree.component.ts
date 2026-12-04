@@ -1,4 +1,4 @@
-import { TreeNodeCardComponent, TreePhotoLoader } from '../shared/components/tree-node-card/tree-node-card.component';
+import { TreeNodeCardComponent } from '../shared/components/tree-node-card/tree-node-card.component';
 import { TreeHoverPositionDirective } from '../shared/directives/tree-hover-position.directive';
 import { Component, ElementRef, Injector, NgZone, OnDestroy, OnInit, ViewChild, afterNextRender, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -117,7 +117,7 @@ const HOVER_DEBOUNCE_MS = 150;
                   {{ (entry.leg === 'L' ? 'myTree.positionLeftLabel' : 'myTree.positionRightLabel') | translate }}
                 </span>
 
-                <app-tree-node-card [node]="entry.data" [photoLoader]="photoLoader"></app-tree-node-card>
+                <app-tree-node-card [node]="entry.data" photoScope="downline"></app-tree-node-card>
 
                 <button
                   type="button"
@@ -187,7 +187,6 @@ const HOVER_DEBOUNCE_MS = 150;
 })
 export class MyTreeComponent implements OnInit, OnDestroy {
   private myTreeService = inject(MyTreeService);
-  readonly photoLoader: TreePhotoLoader = id => this.myTreeService.photo(id);
   private ngZone = inject(NgZone);
   private injector = inject(Injector);
 

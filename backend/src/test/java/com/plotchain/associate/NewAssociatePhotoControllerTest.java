@@ -39,7 +39,7 @@ class NewAssociatePhotoControllerTest {
     @MockBean AssociatePhotoRepository associatePhotoRepository;
     @MockBean EPinRepository epinRepository;
 
-    private final MockMultipartFile photo = new MockMultipartFile("file", "p.jpg", "image/jpeg", new byte[]{1, 2, 3});
+    private final MockMultipartFile photo = new MockMultipartFile("file", "p.jpg", "image/jpeg", tinyJpeg());
 
     private Associate associate(AssociateRole role) {
         Associate a = new Associate();
@@ -112,5 +112,16 @@ class NewAssociatePhotoControllerTest {
             .andExpect(status().isNotFound());
 
         verify(associatePhotoRepository, never()).save(any());
+    }
+
+    private static byte[] tinyJpeg() {
+        try {
+            java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
+            javax.imageio.ImageIO.write(
+                new java.awt.image.BufferedImage(8, 8, java.awt.image.BufferedImage.TYPE_INT_RGB), "jpg", bos);
+            return bos.toByteArray();
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
     }
 }

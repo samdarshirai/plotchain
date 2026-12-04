@@ -2,6 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { AuditLogService } from './audit-log.service';
+import { AvatarComponent } from '../../shared/components/avatar/avatar.component';
 import { fetchAllPages } from '../../shared/utils/fetch-all-pages';
 import { AUDIT_LOG_SECTION_BACKEND_VALUES, AuditLogEntry, AuditLogPage, SECTION_FILTER_OPTIONS } from './audit-log.model';
 
@@ -18,7 +19,7 @@ const SECTION_BACKEND_TO_KEY: Record<string, string> = Object.fromEntries(
 @Component({
   selector: 'app-audit-log',
   standalone: true,
-  imports: [CommonModule, TranslateModule],
+  imports: [CommonModule, TranslateModule, AvatarComponent],
   template: `
     <div class="audit-log">
       <h1 class="card-title">{{ 'settings.sections.auditLog' | translate }}</h1>
@@ -35,7 +36,7 @@ const SECTION_BACKEND_TO_KEY: Record<string, string> = Object.fromEntries(
       <div class="card audit-log__card">
         <ul class="audit-log__list">
           <li class="audit-log__row" *ngFor="let entry of entries">
-            <span class="audit-log__avatar">{{ initials(entry) }}</span>
+            <span class="audit-log__avatar"><app-avatar [name]="actorLabel(entry)" [associateId]="entry.changedByAssociateId" scope="admin" [hasPhoto]="entry.actorHasPhoto" /></span>
             <span class="audit-log__summary"><span class="audit-log__actor">{{ actorLabel(entry) }}</span> {{ entry.summary }}</span>
             <span class="audit-log__section-tag">{{ sectionLabel(entry) }}</span>
             <span class="audit-log__timestamp">{{ entry.changedAt | date: 'h:mm:ss a' }}</span>
@@ -82,22 +83,6 @@ export class AuditLogComponent implements OnInit {
       return entry.changedByUserId;
     }
     return this.translate.instant('settings.auditLog.systemActor');
-  }
-
-  // Derives the avatar glyph from whatever actor label ends up displayed -- the associate's
-  // name, or the translated system-actor fallback -- so the avatar and the label never disagree.
-  initials(entry: AuditLogEntry): string {
-    const name = this.actorLabel(entry);
-    if (!name) {
-      return '';
-    }
-    return name
-      .trim()
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map(part => part[0].toUpperCase())
-      .join('');
   }
 
   // The mockup's per-row section pill. Translates through settings.sections for the 5 real

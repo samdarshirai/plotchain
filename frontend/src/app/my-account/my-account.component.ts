@@ -18,6 +18,8 @@ import { AssociateBankDetailsService } from './associate-bank-details.service';
 import { AssociateNomineeService } from './associate-nominee.service';
 import { AssociateNomineeResponse } from './models/associate-nominee.model';
 import { AssociatePhotoService } from './associate-photo.service';
+import { AvatarComponent } from '../shared/components/avatar/avatar.component';
+import { AvatarPhotoService } from '../shared/services/avatar-photo.service';
 import { AssociateTransactionPasswordService } from './associate-transaction-password.service';
 import { TransactionPasswordStatusResponse } from './models/associate-transaction-password.model';
 import { AuthService } from '../auth/auth.service';
@@ -74,7 +76,7 @@ const BANK_LABELS = { bankName: 'Bank name', accountHolder: 'Account holder', ac
   imports: [
     PasswordToggleDirective,
     CommonModule, ReactiveFormsModule, TranslateModule, FieldErrorComponent, ErrorSummaryComponent, InlineBannerComponent,
-    BrandButtonComponent, DigitalIdCardComponent
+    BrandButtonComponent, DigitalIdCardComponent, AvatarComponent
   ],
   providers: [CurrencyPipe],
   template: `
@@ -82,7 +84,7 @@ const BANK_LABELS = { bankName: 'Bank name', accountHolder: 'Account holder', ac
       <p *ngIf="profileLoadError" class="my-account__load-error">{{ 'myAccount.profileLoadError' | translate }}</p>
 
       <div class="my-account__header" *ngIf="profile && activeTab !== 'profile'">
-        <span class="my-account__avatar">{{ initials }}</span>
+        <span class="my-account__avatar"><app-avatar [name]="profile.name" /></span>
         <div class="my-account__identity">
           <h1 class="my-account__name">{{ profile.name }}</h1>
           <div class="my-account__meta">
@@ -539,6 +541,7 @@ export class MyAccountComponent implements OnInit, OnDestroy {
   private associateBankDetailsService = inject(AssociateBankDetailsService);
   private associateNomineeService = inject(AssociateNomineeService);
   private associatePhotoService = inject(AssociatePhotoService);
+  private avatarPhotos = inject(AvatarPhotoService);
   private associateTransactionPasswordService = inject(AssociateTransactionPasswordService);
   private authService = inject(AuthService);
   private route = inject(ActivatedRoute);
@@ -667,9 +670,6 @@ export class MyAccountComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroyed$.next();
     this.destroyed$.complete();
-    if (this.photoObjectUrl) {
-      URL.revokeObjectURL(this.photoObjectUrl);
-    }
   }
 
   // Same algorithm as DigitalIdCardComponent.initials()/AuditLogComponent.initials() -- trim ->
@@ -892,7 +892,7 @@ export class MyAccountComponent implements OnInit, OnDestroy {
   onPhotoSelected(file: File): void {
     this.photoUploadError = undefined;
     this.associatePhotoService.uploadPhoto(file).subscribe({
-      next: () => this.loadPhoto(),
+      next: () => { this.avatarPhotos.invalidate('me'); this.loadPhoto(); },
       error: (err: HttpErrorResponse) => {
         this.photoUploadError = err.error?.error ?? this.translate.instant('myAccount.hero.photoUploadError');
       }
@@ -901,7 +901,7 @@ export class MyAccountComponent implements OnInit, OnDestroy {
 
   onRemovePhoto(): void {
     this.associatePhotoService.removePhoto().subscribe({
-      next: () => this.setPhotoObjectUrl(null)
+      next: () => { this.avatarPhotos.remove('me'); this.photoObjectUrl = null; }
     });
   }
 
@@ -969,17 +969,8 @@ export class MyAccountComponent implements OnInit, OnDestroy {
   // No error flag: a 404 (no photo uploaded yet) is a normal, expected state, not an error --
   // the avatar just falls back to initials (see the template's photoObjectUrl-gated *ngIf pair).
   private loadPhoto(): void {
-    this.associatePhotoService.getPhotoBlob().subscribe({
-      next: blob => this.setPhotoObjectUrl(URL.createObjectURL(blob)),
-      error: () => this.setPhotoObjectUrl(null)
-    });
-  }
-
-  private setPhotoObjectUrl(url: string | null): void {
-    if (this.photoObjectUrl) {
-      URL.revokeObjectURL(this.photoObjectUrl);
-    }
-    this.photoObjectUrl = url;
+    // Shared with every other avatar on screen: one request, and the cache owns the object URL.
+    this.avatarPhotos.get('me').subscribe(url => (this.photoObjectUrl = url));
   }
 
   private loadKycStatus(): void {

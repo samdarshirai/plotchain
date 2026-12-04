@@ -1,3 +1,4 @@
+import { AvatarPhotoService } from '../shared/services/avatar-photo.service';
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
@@ -14,6 +15,7 @@ describe('AssociateDownlineComponent', () => {
     TestBed.configureTestingModule({
       imports: [AssociateDownlineComponent, TranslateModule.forRoot()],
       providers: [
+        { provide: AvatarPhotoService, useValue: { get: () => of(null), invalidate: () => undefined } },
         { provide: MyTeamService, useValue: { listFor } },
         { provide: ActivatedRoute, useValue: { snapshot: { data: { scope } } } }
       ]

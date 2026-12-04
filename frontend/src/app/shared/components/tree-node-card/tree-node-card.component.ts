@@ -1,11 +1,10 @@
-import { Component, Input, OnChanges, OnDestroy, inject } from '@angular/core';
+import { Component, Input, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
-import { Observable, Subscription } from 'rxjs';
 import { TreeNode } from '../../../admin/models/tree-node.model';
+import { AvatarComponent } from '../avatar/avatar.component';
+import { AvatarScope } from '../../services/avatar-photo.service';
 import { BrandingBootstrapService } from '../../../core/theme/branding-bootstrap.service';
-
-export type TreePhotoLoader = (associateId: string) => Observable<Blob>;
 
 // Body of a filled tree card (admin Tree Explorer + My Tree), styled like an Aadhaar card:
 // tricolor header band, photo left, ID/name right, leg business, designation footer. The host
@@ -14,13 +13,12 @@ export type TreePhotoLoader = (associateId: string) => Observable<Blob>;
 @Component({
   selector: 'app-tree-node-card',
   standalone: true,
-  imports: [CommonModule, TranslateModule],
+  imports: [CommonModule, TranslateModule, AvatarComponent],
   template: `
     <div class="tree-card__band">{{ companyName }}</div>
     <div class="tree-card__body">
       <span class="tree-card__photo">
-        <img *ngIf="photoUrl" [src]="photoUrl" alt="" />
-        <ng-container *ngIf="!photoUrl">{{ node.name.charAt(0) }}</ng-container>
+        <app-avatar [name]="node.name" [letters]="1" [associateId]="node.id" [scope]="photoScope" [hasPhoto]="!!node.hasPhoto" />
       </span>
       <div class="tree-card__who">
         <span class="tree-card__id">{{ node.userId }}</span>
@@ -51,42 +49,15 @@ export type TreePhotoLoader = (associateId: string) => Observable<Blob>;
     <div class="tree-card__designation">{{ node.designation ?? ('dashboard.designationValue' | translate) }}</div>
   `
 })
-export class TreeNodeCardComponent implements OnChanges, OnDestroy {
+export class TreeNodeCardComponent {
   @Input({ required: true }) node!: TreeNode;
-  @Input() photoLoader: TreePhotoLoader | null = null;
+  /** Which photo endpoint to use for this host screen (admin explorer vs. an associate's own tree). */
+  @Input() photoScope: AvatarScope = 'downline';
 
   readonly companyName = inject(BrandingBootstrapService).getLast()?.displayName ?? '';
-  photoUrl: string | null = null;
-  private photoFor: string | null = null;
-  private photoSub: Subscription | null = null;
 
   get leftPercent(): number {
     const total = this.node.totalLeftBusiness + this.node.totalRightBusiness;
     return total === 0 ? 50 : (this.node.totalLeftBusiness / total) * 100;
-  }
-
-  // ponytail: photo fetched per card instance; re-rooting refetches. Cache by id in a service if it shows up in the network panel.
-  ngOnChanges(): void {
-    const wanted = this.node.hasPhoto && this.photoLoader ? this.node.id : null;
-    if (wanted === this.photoFor) return;
-    this.clearPhoto();
-    this.photoFor = wanted;
-    if (wanted) {
-      this.photoSub = this.photoLoader!(wanted).subscribe({
-        next: blob => (this.photoUrl = URL.createObjectURL(blob)),
-        error: () => (this.photoUrl = null)
-      });
-    }
-  }
-
-  ngOnDestroy(): void {
-    this.clearPhoto();
-  }
-
-  private clearPhoto(): void {
-    this.photoSub?.unsubscribe();
-    this.photoSub = null;
-    if (this.photoUrl) URL.revokeObjectURL(this.photoUrl);
-    this.photoUrl = null;
   }
 }

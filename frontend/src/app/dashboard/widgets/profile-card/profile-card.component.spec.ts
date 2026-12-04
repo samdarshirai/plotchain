@@ -1,3 +1,5 @@
+import { of } from 'rxjs';
+import { AvatarPhotoService } from '../../../shared/services/avatar-photo.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ProfileCardComponent } from './profile-card.component';
@@ -39,7 +41,8 @@ describe('ProfileCardComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ProfileCardComponent, TranslateModule.forRoot()]
+      imports: [ProfileCardComponent, TranslateModule.forRoot()],
+      providers: [{ provide: AvatarPhotoService, useValue: { get: () => of(null), invalidate: () => undefined } }]
     }).compileComponents();
   });
 

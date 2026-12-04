@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { AvatarComponent } from '../avatar/avatar.component';
 import { TranslateModule } from '@ngx-translate/core';
 import { catchError, of } from 'rxjs';
 import { AuthService } from '../../../auth/auth.service';
@@ -15,12 +16,12 @@ import { AssociateProfileService } from '../../../profile-kyc/associate-profile.
 @Component({
   selector: 'app-associate-identity-bar',
   standalone: true,
-  imports: [TranslateModule],
+  imports: [TranslateModule, AvatarComponent],
   template: `
     @if (profile(); as p) {
       <div class="identity-bar" role="status">
         <span class="identity-bar__who">
-          <span class="identity-bar__initial" aria-hidden="true">{{ p.name.trim().charAt(0).toUpperCase() }}</span>
+          <span class="identity-bar__initial" aria-hidden="true"><app-avatar [name]="p.name" [letters]="1" /></span>
           <span class="identity-bar__name">{{ p.name }}</span>
         </span>
         @if (rankProgress(); as rp) {
@@ -60,6 +61,7 @@ import { AssociateProfileService } from '../../../profile-kyc/associate-profile.
       height: 26px;
       border: 1px solid var(--brand-primary);
       border-radius: 50%;
+      overflow: hidden;
       font-family: var(--font-display);
       font-size: 0.8125rem;
       color: var(--brand-primary-bright);

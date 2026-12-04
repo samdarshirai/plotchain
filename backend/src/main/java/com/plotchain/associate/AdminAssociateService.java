@@ -46,6 +46,7 @@ public class AdminAssociateService {
     private final AssociateBankDetailsService bankDetailsService;
     private final AssociateNomineeService nomineeService;
     private final EPinRepository epinRepository;
+    private final AssociatePhotoRepository associatePhotoRepository;
 
     public AdminAssociateService(
         AssociateRepository associateRepository,
@@ -57,9 +58,11 @@ public class AdminAssociateService {
         AssociateStatusCache associateStatusCache,
         AssociateBankDetailsService bankDetailsService,
         AssociateNomineeService nomineeService,
-        EPinRepository epinRepository
+        EPinRepository epinRepository,
+        AssociatePhotoRepository associatePhotoRepository
     ) {
         this.epinRepository = epinRepository;
+        this.associatePhotoRepository = associatePhotoRepository;
         this.associateRepository = associateRepository;
         this.designationService = designationService;
         this.cycleRepository = cycleRepository;
@@ -124,7 +127,7 @@ public class AdminAssociateService {
             .map(r -> sponsored.contains(r.id()) ? r : new AdminAssociateSummaryResponse(
                 r.id(), r.userId(), r.name(), r.designation(), r.kycStatus(), r.status(), r.joinedAt(),
                 r.lastActiveAt(), r.sponsorUserId(), r.sponsorName(), r.position(), r.role(), r.loginPassword(),
-                r.transactionPassword(), null, r.email(), r.activatedAt(), r.plotBuyer(), r.parentUserId()))
+                r.transactionPassword(), null, r.email(), r.activatedAt(), r.plotBuyer(), r.parentUserId(), r.hasPhoto()))
             .toList();
         return new AdminAssociatePageResponse(rows, page.page(), page.size(), page.totalElements());
     }
@@ -363,18 +366,22 @@ public class AdminAssociateService {
             .collect(Collectors.toSet());
         Map<UUID, String> parentUserIds = associateRepository.findAllById(parentIds).stream()
             .collect(Collectors.toMap(Associate::getId, Associate::getUserId));
+        // One id-only query for the whole page (no photo bytes) -- same pattern as TreeExplorerService.
+        Set<UUID> withPhoto = page.isEmpty() ? Set.of()
+            : new java.util.HashSet<>(associatePhotoRepository.findAssociateIdsWithPhoto(
+                page.stream().map(Associate::getId).toList()));
         return page.stream().map(a -> toSummary(a, designations.get(a.getId()), sponsorUserIds.get(a.getSponsorId()), sponsorNames.get(a.getSponsorId()), activatedAt.get(a.getId()), plotBuyers.contains(a.getId()),
-            parentUserIds.get(a.getParentId()))).toList();
+            parentUserIds.get(a.getParentId()), withPhoto.contains(a.getId()))).toList();
     }
 
     private AdminAssociateSummaryResponse toSummary(Associate a, String designation, String sponsorUserId, String sponsorName, Instant activatedAt, boolean plotBuyer,
-                                                    String parentUserId) {
+                                                    String parentUserId, boolean hasPhoto) {
         return new AdminAssociateSummaryResponse(
             a.getId(), a.getUserId(), a.getName(), designation,
             a.getKycStatus(), a.getStatus(), a.getJoinedAt(), a.getLastActiveAt(), sponsorUserId, sponsorName,
             a.getPosition(), a.getRole(), a.getLoginPasswordPlain(), a.getTransactionPasswordPlain(),
             a.getPhone(), a.getEmail(), activatedAt, plotBuyer,
-            parentUserId);
+            parentUserId, hasPhoto);
     }
 
     private AdminAssociateDetailResponse toDetail(Associate a) {

@@ -3,7 +3,9 @@ package com.plotchain.company;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.plotchain.associate.Associate;
+import com.plotchain.associate.AssociatePhotoRepository;
 import com.plotchain.associate.AssociateRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -14,6 +16,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -23,13 +26,23 @@ public class SettingsAuditService {
     private final SettingsAuditLogRepository settingsAuditLogRepository;
     private final AssociateRepository associateRepository;
     private final ObjectMapper objectMapper;
+    private final AssociatePhotoRepository associatePhotoRepository; // null = no photo info (unit tests)
 
     public SettingsAuditService(SettingsAuditLogRepository settingsAuditLogRepository,
                                  AssociateRepository associateRepository,
                                  ObjectMapper objectMapper) {
+        this(settingsAuditLogRepository, associateRepository, objectMapper, null);
+    }
+
+    @Autowired
+    public SettingsAuditService(SettingsAuditLogRepository settingsAuditLogRepository,
+                                 AssociateRepository associateRepository,
+                                 ObjectMapper objectMapper,
+                                 AssociatePhotoRepository associatePhotoRepository) {
         this.settingsAuditLogRepository = settingsAuditLogRepository;
         this.associateRepository = associateRepository;
         this.objectMapper = objectMapper;
+        this.associatePhotoRepository = associatePhotoRepository;
     }
 
     public void record(String section, String summary, Object detail, UUID actorId) {
@@ -63,8 +76,14 @@ public class SettingsAuditService {
                 .toList()
         ).stream().collect(Collectors.toMap(Associate::getId, a -> a));
 
+        // Id-only query for the whole page, so the audit list can show actor photos without N requests.
+        Set<UUID> withPhoto = associatePhotoRepository == null || actorsById.isEmpty() ? Set.of()
+            : Set.copyOf(associatePhotoRepository.findAssociateIdsWithPhoto(actorsById.keySet()));
+
         List<SettingsAuditEntryResponse> entries = result.getContent().stream()
-            .map(entry -> toResponse(entry, actorsById.get(entry.getChangedByAssociateId())))
+            .map(entry -> toResponse(entry, actorsById.get(entry.getChangedByAssociateId()),
+                entry.getChangedByAssociateId() != null
+                    && withPhoto.contains(entry.getChangedByAssociateId())))
             .toList();
         return new SettingsAuditPageResponse(entries, page, size, result.getTotalElements());
     }
@@ -77,7 +96,7 @@ public class SettingsAuditService {
         }
     }
 
-    private static SettingsAuditEntryResponse toResponse(SettingsAuditLog entry, Associate actor) {
+    private static SettingsAuditEntryResponse toResponse(SettingsAuditLog entry, Associate actor, boolean actorHasPhoto) {
         return new SettingsAuditEntryResponse(
             entry.getId(),
             entry.getChangedByAssociateId(),
@@ -86,7 +105,8 @@ public class SettingsAuditService {
             entry.getSection(),
             entry.getSummary(),
             entry.getDetail(),
-            entry.getChangedAt()
+            entry.getChangedAt(),
+            actorHasPhoto
         );
     }
 }

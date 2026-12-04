@@ -3,6 +3,8 @@ import { TranslateService } from '@ngx-translate/core';
 import { CommonModule } from '@angular/common';
 import { fitSize } from '../../utils/fit-text.util';
 import { headerIcon } from '../../utils/header-icon';
+import { AvatarComponent } from '../avatar/avatar.component';
+import { AvatarScope } from '../../services/avatar-photo.service';
 
 export interface ActionCellContext {
   $implicit: Record<string, string | number>;
@@ -30,6 +32,9 @@ export interface EditableTableColumn {
   // Optional: for fixed-height rows. The cell is marked so CSS can cut long text with "…", and its
   // full text goes in a `title` tooltip -- e.g. the Invoice registers' name/bank/remarks columns.
   ellipsis?: boolean;
+  // Optional, read-only 'text' columns: a small profile photo (or initials) before the value.
+  // nameKey/idKey/hasPhotoKey are row keys (hasPhotoKey holds '1'/'0'); the photo is fetched via `scope`.
+  avatar?: { nameKey: string; idKey: string; hasPhotoKey: string; scope: AvatarScope };
   // Optional: bold cell text -- used for Associate ID / Associate Name columns.
   bold?: boolean;
   // Optional, for number columns in fixed-height rows: long values get a smaller font (see fitSize) instead of being cut.
@@ -66,7 +71,7 @@ export function sumColumn(values: (string | number | undefined)[]): string {
 @Component({
   selector: 'app-editable-table',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, AvatarComponent],
   template: `
     <table class="editable-table">
       <thead>
@@ -112,6 +117,12 @@ export function sumColumn(values: (string | number | undefined)[]): string {
                   row[column.key]
                 }}</span>
                 <ng-container *ngSwitchDefault>
+                  <app-avatar
+                    *ngIf="column.avatar as av"
+                    [framed]="true" [size]="24" [letters]="2"
+                    [name]="'' + row[av.nameKey]" [associateId]="'' + row[av.idKey]"
+                    [hasPhoto]="'' + row[av.hasPhotoKey] === '1'" [scope]="av.scope"
+                  />
                   <span [attr.title]="row[column.key]">{{ row[column.key] }}</span>
                   <span
                     *ngIf="column.badgeKey"

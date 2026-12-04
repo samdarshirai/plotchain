@@ -17,7 +17,8 @@ describe('AuditLogService', () => {
         section: 'COMPANY_PROFILE',
         summary: 'Updated company name',
         detail: '{}',
-        changedAt: '2026-01-01T00:00:00Z'
+        changedAt: '2026-01-01T00:00:00Z',
+        actorHasPhoto: false
       }
     ],
     page: 0,

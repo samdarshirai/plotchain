@@ -187,7 +187,8 @@ export class AssociateDirectoryComponent implements OnInit {
     this.viewTabs = VIEWS.map(id => ({ id, label: this.translate.instant('admin.associateDirectory.views.' + id) }));
     this.directoryColumns = [
       { key: 'userId', label: this.translate.instant('admin.associateDirectory.columnUserId'), type: 'text', bold: true },
-      { key: 'name', label: this.translate.instant('admin.associateDirectory.columnName'), type: 'text', bold: true },
+      { key: 'name', label: this.translate.instant('admin.associateDirectory.columnName'), type: 'text', bold: true,
+        avatar: { nameKey: '_rawName', idKey: '_id', hasPhotoKey: '_hasPhoto', scope: 'admin' } },
       { key: 'phone', label: this.translate.instant('admin.associateDirectory.columnPhone'), type: 'text' },
       { key: 'sponsorUserId', label: this.translate.instant('admin.associateDirectory.columnSponsorId'), type: 'text' },
       { key: 'sponsorName', label: this.translate.instant('admin.associateDirectory.columnSponsorName'), type: 'text' },
@@ -349,6 +350,9 @@ export class AssociateDirectoryComponent implements OnInit {
           userId: a.userId,
           // Short glyph, not a column: an extra column pushed the table past its container and into stacked cards.
           name: a.plotBuyer ? `${a.name} 🏞️` : a.name,
+          _rawName: a.name,
+          _id: a.id,
+          _hasPhoto: a.hasPhoto ? '1' : '0',
           phone: a.phone ?? '—',
           sponsorUserId: a.sponsorUserId ?? '—',
           sponsorName: a.sponsorName ?? '—',

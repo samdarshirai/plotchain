@@ -30,8 +30,4 @@ export class MyTreeService {
   nodeDetails(associateId: string): Observable<TreeNodeDetails> {
     return this.http.get<TreeNodeDetails>(`/api/associates/me/tree/${associateId}/details`);
   }
-
-  photo(associateId: string): Observable<Blob> {
-    return this.http.get(`/api/associates/me/tree/${associateId}/photo`, { responseType: 'blob' });
-  }
 }

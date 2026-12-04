@@ -96,7 +96,8 @@ export class MyTeamComponent implements OnInit {
     this.viewTabs = VIEWS.map(id => ({ id, label: t('views.' + id) }));
     this.allColumns = [
       { key: 'userId', label: t('columnUserId'), type: 'text', bold: true },
-      { key: 'name', label: t('columnName'), type: 'text', bold: true },
+      { key: 'name', label: t('columnName'), type: 'text', bold: true,
+      avatar: { nameKey: '_rawName', idKey: '_id', hasPhotoKey: '_hasPhoto', scope: 'downline' } },
       { key: 'phone', label: t('columnPhone'), type: 'text' },
       { key: 'sponsorUserId', label: t('columnSponsorId'), type: 'text' },
       { key: 'sponsorName', label: t('columnSponsorName'), type: 'text' },
@@ -147,6 +148,9 @@ export class MyTeamComponent implements OnInit {
           userId: a.userId,
           // Short glyph, not a column: an extra column would push the table into stacked cards.
           name: a.plotBuyer ? `${a.name} 🏞️` : a.name,
+          _rawName: a.name,
+          _id: a.id,
+          _hasPhoto: a.hasPhoto ? '1' : '0',
           // Server blanks phone for anyone this associate did not sponsor.
           phone: a.phone ?? '—',
           sponsorUserId: a.sponsorUserId ?? '—',

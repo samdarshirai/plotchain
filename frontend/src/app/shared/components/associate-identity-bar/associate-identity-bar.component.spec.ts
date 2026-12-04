@@ -1,3 +1,4 @@
+import { AvatarPhotoService } from '../../../shared/services/avatar-photo.service';
 import { TestBed } from '@angular/core/testing';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
@@ -15,6 +16,7 @@ describe('AssociateIdentityBarComponent', () => {
     TestBed.configureTestingModule({
       imports: [AssociateIdentityBarComponent, TranslateModule.forRoot()],
       providers: [
+        { provide: AvatarPhotoService, useValue: { get: () => of(null), invalidate: () => undefined } },
         { provide: AssociateProfileService, useValue: { getProfile } },
         { provide: RewardsService, useValue: { getMyRankProgress } },
         { provide: AuthService, useValue: { currentRealm: () => realm } }

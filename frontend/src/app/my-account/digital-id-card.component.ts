@@ -1,5 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { AvatarComponent } from '../shared/components/avatar/avatar.component';
 import { TranslateModule } from '@ngx-translate/core';
 import { DigitalIdCardService } from './digital-id-card.service';
 import { AssociateIdCard } from './models/associate-id-card.model';
@@ -7,7 +8,7 @@ import { AssociateIdCard } from './models/associate-id-card.model';
 @Component({
   selector: 'app-digital-id-card',
   standalone: true,
-  imports: [CommonModule, TranslateModule],
+  imports: [CommonModule, TranslateModule, AvatarComponent],
   styles: [`
     .digital-id-card {
       display: flex;
@@ -124,7 +125,7 @@ import { AssociateIdCard } from './models/associate-id-card.model';
           *ngIf="!card.photoUrl"
           class="digital-id-card__avatar"
           [attr.aria-label]="'digitalIdCard.photoPlaceholderLabel' | translate"
-        >{{ initials }}</span>
+        ><app-avatar [name]="card.name" /></span>
       </div>
 
       <dl class="digital-id-card__details">
@@ -150,24 +151,6 @@ export class DigitalIdCardComponent implements OnInit {
 
   idCard: AssociateIdCard | null = null;
   loadError = false;
-
-  // Same algorithm as AuditLogComponent.initials() (frontend/src/app/settings/audit-log/audit-log.component.ts):
-  // trim -> split on whitespace -> first 2 words -> first letter of each, uppercased. Reused here
-  // rather than extracted into a shared util, matching that component's own precedent of keeping
-  // this inline (it's a 6-line pure function, not worth a new shared module for two call sites yet).
-  get initials(): string {
-    const name = this.idCard?.name ?? '';
-    if (!name.trim()) {
-      return '';
-    }
-    return name
-      .trim()
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map(part => part[0].toUpperCase())
-      .join('');
-  }
 
   ngOnInit(): void {
     this.digitalIdCardService.getMyIdCard().subscribe({

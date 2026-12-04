@@ -18,4 +18,6 @@ export interface AdminAssociateSummary {
   activatedAt: string | null;
   plotBuyer: boolean;
   parentUserId: string | null;
+  // True when the associate has uploaded a profile photo (avoids a request per row for those without).
+  hasPhoto: boolean;
 }

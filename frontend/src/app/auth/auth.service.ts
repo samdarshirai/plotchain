@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { AvatarCache } from '../shared/services/avatar-cache';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
@@ -38,6 +39,9 @@ function tabIsImpersonating(): boolean {
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
+  // Cached profile photos belong to the signed-in user: drop them on every login and logout.
+  private avatarCache = inject(AvatarCache);
+
   constructor(private http: HttpClient, private router: Router) {
     this.claimImpersonationHandoff();
   }
@@ -64,12 +68,14 @@ export class AuthService {
           Object.values(KEYS.associate).forEach(k => sessionStorage.removeItem(k));
           sessionStorage.removeItem(IMPERSONATING_KEY);
         }
+        this.avatarCache.clear();
         this.store(realm, response);
       })
     );
   }
 
   logout(realm: AuthRealm = this.currentRealm()): void {
+    this.avatarCache.clear();
     const keys = KEYS[realm];
     // Leaving an impersonation clears only this tab; other tabs' sessions stay signed in.
     const storage = realm === 'associate' && tabIsImpersonating() ? sessionStorage : localStorage;

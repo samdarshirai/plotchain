@@ -1,3 +1,5 @@
+import { of } from 'rxjs';
+import { AvatarPhotoService } from '../shared/services/avatar-photo.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -36,7 +38,8 @@ describe('DashboardComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DashboardComponent, HttpClientTestingModule, RouterTestingModule, TranslateModule.forRoot()]
+      imports: [DashboardComponent, HttpClientTestingModule, RouterTestingModule, TranslateModule.forRoot()],
+      providers: [{ provide: AvatarPhotoService, useValue: { get: () => of(null), invalidate: () => undefined } }]
     }).compileComponents();
 
     httpMock = TestBed.inject(HttpTestingController);

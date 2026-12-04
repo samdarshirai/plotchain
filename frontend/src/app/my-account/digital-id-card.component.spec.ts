@@ -1,3 +1,5 @@
+import { of } from 'rxjs';
+import { AvatarPhotoService } from '../shared/services/avatar-photo.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TranslateModule } from '@ngx-translate/core';
@@ -14,7 +16,8 @@ describe('DigitalIdCardComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DigitalIdCardComponent, HttpClientTestingModule, TranslateModule.forRoot()]
+      imports: [DigitalIdCardComponent, HttpClientTestingModule, TranslateModule.forRoot()],
+      providers: [{ provide: AvatarPhotoService, useValue: { get: () => of(null), invalidate: () => undefined } }]
     }).compileComponents();
 
     fixture = TestBed.createComponent(DigitalIdCardComponent);
