@@ -182,6 +182,66 @@
     &__actions { padding-top: 0.5rem; padding-bottom: 0.625rem; }
     &__ghost, &__done { height: 38px; }
   }
+
+  // ---------- laptops / landscape tablets: the dialog is capped at the window height, so shrink to fit ----------
+  @media (min-width: 769px) and (max-height: 820px) {
+    &__cert { padding: 1.5rem 2rem 1.25rem; }
+    &__logo { width: 40px; height: 40px; }
+    &__headline { margin-top: 0.5rem; }
+    &__title { font-size: 2.75rem; }
+    &__laurel { width: 34px; height: 60px; }
+    &__body { grid-template-columns: 8.5rem minmax(0, 1fr); gap: 1.5rem; margin-top: 1rem; }
+    &__medallion { width: 8.5rem; }
+    &__initial { font-size: 3.5rem; }
+    &__dear { font-size: 1.75rem; }
+    &__lede { font-size: 1rem; }
+    &__creds { margin-top: 0.75rem; }
+    &__cred { padding: 0.5rem 0; dd { font-size: 1.25rem; } }
+    &__sign { margin-top: 1rem; p { font-size: 1.5rem; } }
+    &__actions { padding: 0.75rem 1.5rem; }
+    &__ghost, &__done { height: 40px; }
+  }
+  @media (min-width: 769px) and (max-height: 700px) {
+    &__brand-tag, &__laurel, &__swash, &__sign { display: none; }
+    &__cert { padding: 1rem 2rem; }
+    &__title { font-size: 2.25rem; }
+    &__body { grid-template-columns: 6.5rem minmax(0, 1fr); gap: 1.25rem; margin-top: 0.75rem; }
+    &__medallion { width: 6.5rem; padding: 4px; }
+    &__initial { font-size: 2.5rem; }
+    &__dear { font-size: 1.5rem; }
+    &__lede { font-size: 0.9375rem; line-height: 1.35; }
+    &__cred { padding: 0.375rem 0; dd { font-size: 1.125rem; } }
+    &__copy { height: 36px; }
+    &__actions { padding: 0.5rem 1.5rem; }
+    &__ghost, &__done { height: 38px; }
+  }
+
+  // ---------- landscape phones (and anything under ~500px tall): one dense row-based layout ----------
+  @media (max-height: 500px) {
+    &__cert { flex: 0 0 auto; display: block; padding: 0.625rem 1.25rem 0.75rem; }
+    &__cert::after { inset: 4px; }
+    &__ribbon--tl { width: 110px; height: 60px; }
+    &__ribbon--br { width: 130px; height: 36px; }
+    &__logo, &__brand-tag, &__laurel, &__swash, &__sign, &__portrait, &__lede { display: none; }
+    &__brand-name { font-size: 0.9375rem; }
+    &__headline { margin-top: 0.125rem; }
+    &__title { font-size: 1.75rem; }
+    &__body { display: block; margin-top: 0.25rem; text-align: left; }
+    &__main { display: block; }
+    &__dear { margin: 0; font-size: 1.125rem; text-align: center; }
+    &__creds { margin-top: 0.375rem; padding: 0 0.875rem; }
+    &__cred {
+      grid-template-columns: 1.5rem 9rem 1px minmax(0, 1fr) auto; gap: 0.625rem; padding: 0.25rem 0;
+      dt { grid-column: auto; grid-row: auto; font-size: 0.8125rem; color: var(--text-primary); }
+      dd { grid-column: auto; grid-row: auto; font-size: 1.0625rem; }
+    }
+    &__cred-icon { grid-column: auto; grid-row: auto; svg { width: 18px; height: 18px; } }
+    &__cred-rule { display: block; height: 1.25rem; }
+    &__copy { grid-column: auto; grid-row: auto; height: 30px; min-width: 4.5rem; }
+    &__actions { display: flex; flex-wrap: nowrap; gap: 0.5rem; padding: 0.5rem 1.25rem; }
+    &__ghost, &__done { height: 34px; padding: 0 0.875rem; font-size: 0.8125rem; }
+    &__done { grid-column: auto; margin-left: auto; }
+  }
 }
 
 @keyframes seal-engrave {
