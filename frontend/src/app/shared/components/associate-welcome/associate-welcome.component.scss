@@ -1,7 +1,7 @@
 // Congratulations card for a newly added associate: an ivory certificate with Oxblood/gold corner
 // ribbons, then the share actions. Shared by the associate e-Pin Join and the admin Add Associate panel.
 // The host dialog drops its own frame on success: the certificate and action bar ARE the dialog.
-.associate-welcome {
+.aw {
   --aw-ox: var(--brand-secondary);
   --aw-ox-deep: color-mix(in srgb, var(--brand-secondary) 70%, black);
   --aw-ox-light: color-mix(in srgb, var(--brand-secondary) 82%, white);

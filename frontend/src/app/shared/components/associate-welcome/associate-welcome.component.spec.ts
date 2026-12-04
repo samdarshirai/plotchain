@@ -21,11 +21,11 @@ describe('AssociateWelcomeComponent', () => {
     const fixture = create({ phone: '9876543210' });
     const c = fixture.componentInstance;
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('.associate-welcome__dear')!.textContent).toContain('New,');
-    expect(el.querySelector('.associate-welcome__initial')!.textContent).toBe('N');
-    expect(Array.from(el.querySelectorAll('.associate-welcome__cred dd')).map(d => d.textContent!.trim()))
+    expect(el.querySelector('.aw__dear')!.textContent).toContain('New,');
+    expect(el.querySelector('.aw__initial')!.textContent).toBe('N');
+    expect(Array.from(el.querySelectorAll('.aw__cred dd')).map(d => d.textContent!.trim()))
       .toEqual(['VP00009', 'tmp-pass', 'txn-pass']);
-    expect(el.querySelectorAll('.associate-welcome__copy').length).toBe(3);
+    expect(el.querySelectorAll('.aw__copy').length).toBe(3);
     const open = spyOn(window, 'open');
     c.shareWhatsApp();
     expect(open.calls.mostRecent().args[0]).toMatch(/^https:\/\/wa\.me\/919876543210\?text=/);
@@ -34,23 +34,23 @@ describe('AssociateWelcomeComponent', () => {
   it('shows the saved photo in place of the initial, and has no upload button of its own', () => {
     const fixture = create({ photoUrl: 'blob:photo' });
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector<HTMLImageElement>('img.associate-welcome__photo')!.src).toBe('blob:photo');
-    expect(el.querySelector('.associate-welcome__initial')).toBeNull();
+    expect(el.querySelector<HTMLImageElement>('img.aw__photo')!.src).toBe('blob:photo');
+    expect(el.querySelector('.aw__initial')).toBeNull();
     expect(el.querySelector('input[type=file]')).toBeNull();
   });
 
   it('keeps the initial and says so when the photo was not saved', () => {
     const fixture = create({ photoFailed: true });
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('.associate-welcome__initial')).not.toBeNull();
-    expect(el.querySelector('.associate-welcome__photo-error')!.textContent).toContain('epinRegister.join.photoFailed');
+    expect(el.querySelector('.aw__initial')).not.toBeNull();
+    expect(el.querySelector('.aw__photo-error')!.textContent).toContain('epinRegister.join.photoFailed');
   });
 
   it('emits done from the done button', () => {
     const fixture = create({});
     let done = false;
     fixture.componentInstance.done.subscribe(() => (done = true));
-    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.associate-welcome__done')!.click();
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.aw__done')!.click();
     expect(done).toBeTrue();
   });
 });

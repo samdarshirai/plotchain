@@ -118,7 +118,7 @@ describe('NewAssociatePanelComponent', () => {
 
     let closed = false;
     fixture.componentInstance.closed.subscribe(() => (closed = true));
-    card.querySelector<HTMLButtonElement>('.associate-welcome__done')!.click();
+    card.querySelector<HTMLButtonElement>('.aw__done')!.click();
     expect(closed).toBeTrue();
   });
 
@@ -138,7 +138,7 @@ describe('NewAssociatePanelComponent', () => {
     photo.flush(null);
     fixture.detectChanges();
     expect(fixture.componentInstance.provisioned?.userId).toBe('VP00099');
-    expect(fixture.nativeElement.querySelector('img.associate-welcome__photo')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('img.aw__photo')).not.toBeNull();
   });
 
   it('maps PAN_TAKEN to a PAN field error', () => {

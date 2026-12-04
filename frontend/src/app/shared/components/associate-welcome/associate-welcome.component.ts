@@ -14,64 +14,64 @@ import { apiUrl } from '../../../core/api/api-url';
   imports: [CommonModule, TranslateModule],
   styleUrl: './associate-welcome.component.scss',
   template: `
-    <div class="associate-welcome">
-      <section class="associate-welcome__cert" aria-labelledby="associate-welcome-name">
-        <svg class="associate-welcome__ribbon associate-welcome__ribbon--tl" viewBox="0 0 300 190" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0 0H300C200 8 70 60 0 190Z" class="associate-welcome__ribbon-fill"></path>
-          <path d="M300 0C196 14 66 70 0 190" class="associate-welcome__ribbon-edge"></path>
-          <path d="M260 0C170 20 58 80 0 150" class="associate-welcome__ribbon-line"></path>
+    <div class="aw">
+      <section class="aw__cert" aria-labelledby="associate-welcome-name">
+        <svg class="aw__ribbon aw__ribbon--tl" viewBox="0 0 300 190" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 0H300C200 8 70 60 0 190Z" class="aw__ribbon-fill"></path>
+          <path d="M300 0C196 14 66 70 0 190" class="aw__ribbon-edge"></path>
+          <path d="M260 0C170 20 58 80 0 150" class="aw__ribbon-line"></path>
         </svg>
-        <svg class="associate-welcome__ribbon associate-welcome__ribbon--br" viewBox="0 0 360 150" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M360 0V150H0C140 148 280 110 360 0Z" class="associate-welcome__ribbon-fill"></path>
-          <path d="M360 0C280 106 140 142 0 150" class="associate-welcome__ribbon-edge"></path>
-          <path d="M360 36C292 118 160 146 60 150" class="associate-welcome__ribbon-line"></path>
+        <svg class="aw__ribbon aw__ribbon--br" viewBox="0 0 360 150" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M360 0V150H0C140 148 280 110 360 0Z" class="aw__ribbon-fill"></path>
+          <path d="M360 0C280 106 140 142 0 150" class="aw__ribbon-edge"></path>
+          <path d="M360 36C292 118 160 146 60 150" class="aw__ribbon-line"></path>
         </svg>
 
-        <div class="associate-welcome__brand">
-          <img *ngIf="logoSrc" class="associate-welcome__logo" [src]="logoSrc" alt="" (error)="logoFailed = true" />
-          <span class="associate-welcome__brand-name">{{ company }}</span>
-          <span class="associate-welcome__brand-tag" *ngIf="tagline">{{ tagline }}</span>
+        <div class="aw__brand">
+          <img *ngIf="logoSrc" class="aw__logo" [src]="logoSrc" alt="" (error)="logoFailed = true" />
+          <span class="aw__brand-name">{{ company }}</span>
+          <span class="aw__brand-tag" *ngIf="tagline">{{ tagline }}</span>
         </div>
 
-        <div class="associate-welcome__headline">
-          <svg class="associate-welcome__laurel" viewBox="0 0 46 80" aria-hidden="true"><ng-container *ngTemplateOutlet="laurel"></ng-container></svg>
-          <h2 class="associate-welcome__title">{{ 'epinRegister.join.congratulations' | translate }}</h2>
-          <svg class="associate-welcome__laurel associate-welcome__laurel--r" viewBox="0 0 46 80" aria-hidden="true"><ng-container *ngTemplateOutlet="laurel"></ng-container></svg>
+        <div class="aw__headline">
+          <svg class="aw__laurel" viewBox="0 0 46 80" aria-hidden="true"><ng-container *ngTemplateOutlet="laurel"></ng-container></svg>
+          <h2 class="aw__title">{{ 'epinRegister.join.congratulations' | translate }}</h2>
+          <svg class="aw__laurel aw__laurel--r" viewBox="0 0 46 80" aria-hidden="true"><ng-container *ngTemplateOutlet="laurel"></ng-container></svg>
         </div>
-        <svg class="associate-welcome__swash" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true">
+        <svg class="aw__swash" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true">
           <path d="M2 10C80 2 200 2 298 8C220 5 110 6 40 12Z"></path>
         </svg>
 
-        <div class="associate-welcome__body">
-          <div class="associate-welcome__portrait">
-            <div class="associate-welcome__medallion">
-              <div class="associate-welcome__medallion-in">
-                <img *ngIf="photoUrl; else initialTpl" class="associate-welcome__photo" [src]="photoUrl" [alt]="'epinRegister.join.photoAlt' | translate: { name: name }" />
-                <ng-template #initialTpl><span class="associate-welcome__initial" aria-hidden="true">{{ initial }}</span></ng-template>
+        <div class="aw__body">
+          <div class="aw__portrait">
+            <div class="aw__medallion">
+              <div class="aw__medallion-in">
+                <img *ngIf="photoUrl; else initialTpl" class="aw__photo" [src]="photoUrl" [alt]="'epinRegister.join.photoAlt' | translate: { name: name }" />
+                <ng-template #initialTpl><span class="aw__initial" aria-hidden="true">{{ initial }}</span></ng-template>
               </div>
             </div>
-            <p class="associate-welcome__photo-error" *ngIf="photoFailed" role="alert">{{ 'epinRegister.join.photoFailed' | translate }}</p>
+            <p class="aw__photo-error" *ngIf="photoFailed" role="alert">{{ 'epinRegister.join.photoFailed' | translate }}</p>
           </div>
 
-          <div class="associate-welcome__main">
-            <p class="associate-welcome__dear" id="associate-welcome-name">
+          <div class="aw__main">
+            <p class="aw__dear" id="associate-welcome-name">
               {{ 'epinRegister.join.dear' | translate }} <strong>{{ firstName }},</strong>
             </p>
-            <p class="associate-welcome__lede">
+            <p class="aw__lede">
               {{ 'epinRegister.join.registeredPre' | translate }}<strong>{{ company }}</strong>{{ 'epinRegister.join.registeredPost' | translate }}
             </p>
 
-            <dl class="associate-welcome__creds">
-              <div class="associate-welcome__cred" *ngFor="let c of creds">
-                <span class="associate-welcome__cred-icon" aria-hidden="true">
+            <dl class="aw__creds">
+              <div class="aw__cred" *ngFor="let c of creds">
+                <span class="aw__cred-icon" aria-hidden="true">
                   <svg *ngIf="c.key === 'id'" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"></path></svg>
-                  <svg *ngIf="c.key === 'login'" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path><circle cx="12" cy="15" r="1.3" class="associate-welcome__dot"></circle></svg>
+                  <svg *ngIf="c.key === 'login'" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path><circle cx="12" cy="15" r="1.3" class="aw__dot"></circle></svg>
                   <svg *ngIf="c.key === 'txn'" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"></path><path d="M8.5 12l2.5 2.5 4.5-5"></path></svg>
                 </span>
                 <dt>{{ c.label | translate }}</dt>
-                <span class="associate-welcome__cred-rule" aria-hidden="true"></span>
+                <span class="aw__cred-rule" aria-hidden="true"></span>
                 <dd>{{ c.value }}</dd>
-                <button type="button" class="associate-welcome__copy" [class.associate-welcome__copy--done]="copied === c.key"
+                <button type="button" class="aw__copy" [class.aw__copy--done]="copied === c.key"
                   [attr.aria-label]="'epinRegister.join.copyAria' | translate: { label: (c.label | translate) }" (click)="copy(c.key, c.value)">
                   <svg *ngIf="copied !== c.key" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="1.5"></rect><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"></path></svg>
                   <svg *ngIf="copied === c.key" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
@@ -82,8 +82,8 @@ import { apiUrl } from '../../../core/api/api-url';
           </div>
         </div>
 
-        <div class="associate-welcome__sign">
-          <div class="associate-welcome__sign-rule" aria-hidden="true">
+        <div class="aw__sign">
+          <div class="aw__sign-rule" aria-hidden="true">
             <svg width="44" height="28" viewBox="0 0 44 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
               <path d="M2 10l8-6 7 3"></path><path d="M42 10l-8-6-9 4-6 5c-1.5 1.5 0 3.5 2 2.5l5-3"></path><path d="M10 4l-6 12 4 3"></path><path d="M34 4l6 12-6 5"></path>
               <path d="M8 19l3 3c1 1 2.5 0 2-1.2M12 17l4 4c1 1 2.6 0 2-1.3M16 15l4 4c1 1 2.6 0 2-1.3M26 13l8 8c1 1-.5 2.5-1.5 1.5L28 18"></path>
@@ -93,24 +93,24 @@ import { apiUrl } from '../../../core/api/api-url';
         </div>
       </section>
 
-      <div class="associate-welcome__actions">
-        <button type="button" class="associate-welcome__ghost" (click)="copy('all', shareText())">
+      <div class="aw__actions">
+        <button type="button" class="aw__ghost" (click)="copy('all', shareText())">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="1.5"></rect><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"></path></svg>
           {{ (copied === 'all' ? 'epinRegister.join.copiedAll' : 'epinRegister.join.copyAll') | translate }}
         </button>
-        <button type="button" class="associate-welcome__ghost associate-welcome__ghost--wa" (click)="shareWhatsApp()">
+        <button type="button" class="aw__ghost aw__ghost--wa" (click)="shareWhatsApp()">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.3-4.1A8.5 8.5 0 1 1 8 19.4z"></path><path d="M9 9.5c.3 2.4 2.6 4.8 5.2 5.3l1.3-1.3 2 1-.6 1.6c-3.8.3-8.4-4.3-8.2-8.1L10.3 7l1 2z"></path></svg>
           {{ 'epinRegister.join.whatsapp' | translate }}
         </button>
-        <button type="button" class="associate-welcome__done" (click)="done.emit()">{{ doneLabel | translate }}</button>
+        <button type="button" class="aw__done" (click)="done.emit()">{{ doneLabel | translate }}</button>
       </div>
     </div>
 
     <ng-template #laurel>
-      <svg:path d="M34 78C14 66 8 40 22 6" class="associate-welcome__laurel-stem"></svg:path>
+      <svg:path d="M34 78C14 66 8 40 22 6" class="aw__laurel-stem"></svg:path>
       <ng-container *ngFor="let l of laurelLeaves">
         <svg:ellipse [attr.cx]="l.x" [attr.cy]="l.y" rx="6.5" ry="2.6" [attr.transform]="'rotate(' + l.a + ' ' + l.x + ' ' + l.y + ')'"
-          [class.associate-welcome__leaf--light]="l.light" class="associate-welcome__leaf"></svg:ellipse>
+          [class.aw__leaf--light]="l.light" class="aw__leaf"></svg:ellipse>
       </ng-container>
     </ng-template>
   `

@@ -79,7 +79,7 @@ describe('EPinJoinComponent', () => {
     fixture.detectChanges();
     expect(c.joined).toEqual({ phone: '9876543210' });
     expect(c.photoUrl).toMatch(/^blob:/);
-    expect((fixture.nativeElement as HTMLElement).querySelector('img.associate-welcome__photo')).not.toBeNull();
+    expect((fixture.nativeElement as HTMLElement).querySelector('img.aw__photo')).not.toBeNull();
   });
 
   it('still shows the card when the photo is not saved', () => {
@@ -92,7 +92,7 @@ describe('EPinJoinComponent', () => {
     fixture.detectChanges();
     expect(c.result?.userId).toBe('VP00009');
     expect(c.photoFailed).toBeTrue();
-    expect((fixture.nativeElement as HTMLElement).querySelector('.associate-welcome__photo-error')).not.toBeNull();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.aw__photo-error')).not.toBeNull();
   });
 
   it('maps a duplicate PAN conflict to a field error and clears the password', () => {
