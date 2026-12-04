@@ -130,43 +130,66 @@
   @media (max-width: 768px) {
     min-height: 100%; border-radius: 0;
 
-    &__cert { flex: 1 0 auto; padding: 1.5rem 1.125rem 2.75rem; }
+    // Fits one screen (host dialog is 100dvh): the certificate is a flex column and spare height goes
+    // between the sections; everything is compact, and short phones also drop the decoration (below).
+    &__cert { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between; padding: 1rem 1rem 1.5rem; }
     &__cert::after { inset: 6px; }
-    &__ribbon--tl { width: 150px; height: 100px; }
-    &__ribbon--br { width: 170px; height: 56px; }
+    &__ribbon--tl { width: 130px; height: 84px; }
+    &__ribbon--br { width: 150px; height: 48px; }
     &__ribbon-edge { stroke-width: 4; }
-    &__logo { width: 40px; height: 40px; }
-    &__brand-name { font-size: 1.0625rem; }
+    &__logo { width: 32px; height: 32px; }
+    &__brand-name { font-size: 1rem; }
+    &__brand-tag { font-size: 0.6875rem; }
 
-    &__headline { gap: 0.375rem; margin-top: 0.75rem; }
-    &__title { font-size: 2.25rem; }
-    &__laurel { width: 24px; height: 44px; }
+    &__headline { gap: 0.25rem; margin-top: 0.5rem; }
+    &__title { font-size: 2rem; }
+    &__laurel { width: 20px; height: 38px; }
+    &__swash { height: 10px; margin-top: 0.125rem; }
 
     // One centered column: photo, greeting, sentence; the details box runs full width below.
-    &__body { grid-template-columns: minmax(0, 1fr); gap: 0; justify-items: center; text-align: center; margin-top: 1.25rem; }
+    &__body { grid-template-columns: minmax(0, 1fr); gap: 0; justify-items: center; text-align: center; margin-top: 0.75rem; }
     &__main { display: contents; }
-    &__portrait { margin: 0; gap: 0.5rem; }
-    &__medallion { width: 7rem; padding: 4px; }
-    &__initial { font-size: 3rem; }
-    &__dear { margin-top: 0.75rem; font-size: 1.625rem; }
-    &__lede { margin-top: 0.375rem; font-size: 1rem; }
+    &__portrait { margin: 0; gap: 0.375rem; }
+    &__medallion { width: 5.5rem; padding: 3px; }
+    &__initial { font-size: 2.5rem; }
+    &__dear { margin-top: 0.5rem; font-size: 1.375rem; }
+    &__lede { margin-top: 0.25rem; font-size: 0.9375rem; line-height: 1.35; }
     &__creds, &__once { justify-self: stretch; text-align: left; }
 
-    &__creds { padding: 0.125rem 0.875rem; }
+    &__creds { margin-top: 0.75rem; padding: 0.125rem 0.75rem; }
     &__cred {
-      grid-template-columns: 1.5rem minmax(0, 1fr) auto; gap: 0.125rem 0.75rem; padding: 0.625rem 0;
-      dt { grid-column: 2; grid-row: 1; font-size: 0.8125rem; color: var(--text-muted); }
-      dd { grid-column: 2; grid-row: 2; font-size: 1.25rem; }
+      grid-template-columns: 1.5rem minmax(0, 1fr) auto; gap: 0 0.625rem; padding: 0.4rem 0;
+      dt { grid-column: 2; grid-row: 1; font-size: 0.75rem; line-height: 1.2; color: var(--text-muted); }
+      dd { grid-column: 2; grid-row: 2; font-size: 1.125rem; line-height: 1.25; }
     }
-    &__cred-icon { grid-column: 1; grid-row: 1 / 3; svg { width: 22px; height: 22px; } }
+    &__cred-icon { grid-column: 1; grid-row: 1 / 3; svg { width: 20px; height: 20px; } }
     &__cred-rule { display: none; }
-    &__copy { grid-column: 3; grid-row: 1 / 3; min-width: 4.75rem; height: 44px; }
+    &__copy { grid-column: 3; grid-row: 1 / 3; min-width: 4.5rem; height: 40px; }
 
-    &__sign p { margin-inline: auto; max-width: 15em; font-size: 1.375rem; }
+    &__once { margin-top: 0.5rem; font-size: 0.75rem; line-height: 1.4; }
 
-    &__actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; padding: 0.875rem 1.125rem 1.25rem; }
+    &__sign { margin-top: 0.75rem; }
+    &__sign p { margin: 0.25rem auto 0; max-width: 18em; font-size: 1.125rem; }
+
+    &__actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.375rem; padding: 0.625rem 1rem 0.875rem; }
+    &__ghost, &__done { height: 40px; }
     &__ghost { justify-content: center; padding: 0 0.5rem; font-size: 0.8125rem; }
     &__done { grid-column: 1 / -1; margin-left: 0; }
+  }
+
+  // ---------- short phones (under ~760px tall): drop the purely decorative parts ----------
+  @media (max-width: 768px) and (max-height: 760px) {
+    &__brand-tag, &__laurel, &__swash, &__sign { display: none; }
+    &__cert { padding-bottom: 1rem; }
+    &__medallion { width: 4.5rem; }
+    &__initial { font-size: 2rem; }
+    &__lede { font-size: 0.875rem; line-height: 1.3; }
+    &__body { margin-top: 0.5rem; }
+    &__cred { padding: 0.3rem 0; }
+    &__copy { height: 38px; }
+    &__once { font-size: 0.6875rem; line-height: 1.35; }
+    &__actions { padding-top: 0.5rem; padding-bottom: 0.625rem; }
+    &__ghost, &__done { height: 38px; }
   }
 }
 
