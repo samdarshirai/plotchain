@@ -748,8 +748,7 @@
       "title": "Still there?",
       "countdown": "For your security you'll be logged out in {{seconds}} seconds because of inactivity.",
       "stay": "Stay logged in",
-      "logoutNow": "Log out now",
-      "loggedOut": "You were logged out after 15 minutes of inactivity. Please sign in again."
+      "logoutNow": "Log out now"
     },
     "heading": "Sign in",
     "subheading": "Welcome back to your associate account.",

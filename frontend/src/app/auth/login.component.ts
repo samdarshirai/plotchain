@@ -14,13 +14,12 @@ import { BrandingBootstrapService } from '../core/theme/branding-bootstrap.servi
 import { BrandButtonComponent } from '../shared/components/brand-button/brand-button.component';
 import { FieldErrorComponent } from '../shared/components/field-error/field-error.component';
 import { ErrorSummaryComponent } from '../shared/components/error-summary/error-summary.component';
-import { InlineBannerComponent } from '../shared/components/inline-banner/inline-banner.component';
 import { FormIssue, collectIssues } from '../shared/validation/validation';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, TranslateModule, BrandButtonComponent, FieldErrorComponent, ErrorSummaryComponent, InlineBannerComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, TranslateModule, BrandButtonComponent, FieldErrorComponent, ErrorSummaryComponent],
   template: `
     <div class="login-page" [class.login-page--preview]="previewMode" [class.login-page--admin]="realm === 'admin'">
       <aside class="login-brand">
@@ -53,7 +52,6 @@ import { FormIssue, collectIssues } from '../shared/validation/validation';
           <h1 class="login-heading">{{ 'auth.heading' | translate }}</h1>
           <p class="login-subheading">{{ (realm === 'admin' ? 'auth.adminSubheading' : 'auth.subheading') | translate }}</p>
 
-          <app-inline-banner *ngIf="idleLogout && !error" tone="info">{{ 'auth.idle.loggedOut' | translate }}</app-inline-banner>
           <app-error-summary [issues]="issues"></app-error-summary>
           <ng-container *ngIf="realm === 'admin'" [ngTemplateOutlet]="loginErrors"></ng-container>
           <label>
@@ -112,8 +110,6 @@ export class LoginComponent implements OnInit {
   private setupService = inject(SetupService);
   private router = inject(Router);
   readonly realm: 'admin' | 'associate' = inject(ActivatedRoute).snapshot.data['realm'] === 'admin' ? 'admin' : 'associate';
-  // Set by IdleTimeoutService when it ends a session after 15 minutes of inactivity.
-  readonly idleLogout = inject(ActivatedRoute).snapshot.queryParamMap.get('reason') === 'idle';
   readonly year = new Date().getFullYear();
   readonly userIdName = this.realm === 'admin' ? 'Admin ID' : 'User ID';
   private brandingBootstrap = inject(BrandingBootstrapService);

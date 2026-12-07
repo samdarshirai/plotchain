@@ -65,7 +65,7 @@ describe('IdleTimeoutService', () => {
     discardPeriodicTasks();
   }));
 
-  it('shows the warning one minute before the deadline and logs out at 15 minutes with reason=idle', fakeAsync(() => {
+  it('shows the warning one minute before the deadline and logs out at 15 minutes', fakeAsync(() => {
     signIn('associate');
     setUrl('/dashboard');
     service.start();
@@ -77,7 +77,7 @@ describe('IdleTimeoutService', () => {
     expect(service.warningSeconds$.value).toBe(59);
 
     advance(59_000);
-    expect(router.navigate).toHaveBeenCalledWith(['/login'], { queryParams: { reason: 'idle' } });
+    expect(router.navigate).toHaveBeenCalledWith(['/login']);
     expect(auth.getToken('associate')).toBeNull();
     expect(service.warningSeconds$.value).toBeNull();
     discardPeriodicTasks();
@@ -89,7 +89,7 @@ describe('IdleTimeoutService', () => {
     service.start(); // too close to the deadline for anything but a refresh; let it fail
     httpMock.expectOne('/api/auth/refresh').flush({}, { status: 401, statusText: 'Unauthorized' });
     advance(1000);
-    expect(router.navigate).toHaveBeenCalledWith(['/admin/login'], { queryParams: { reason: 'idle' } });
+    expect(router.navigate).toHaveBeenCalledWith(['/admin/login']);
     expect(auth.getToken('admin')).toBeNull();
     discardPeriodicTasks();
   }));
@@ -143,13 +143,13 @@ describe('IdleTimeoutService', () => {
     discardPeriodicTasks();
   }));
 
-  it('"Log out now" logs out without the idle message', fakeAsync(() => {
+  it('"Log out now" logs out', fakeAsync(() => {
     signIn('associate');
     setUrl('/dashboard');
     service.start();
     httpMock.expectOne('/api/auth/refresh').flush({ token: token() });
     service.logoutNow();
-    expect(router.navigate).toHaveBeenCalledWith(['/login'], {});
+    expect(router.navigate).toHaveBeenCalledWith(['/login']);
     expect(auth.getToken('associate')).toBeNull();
     discardPeriodicTasks();
   }));
@@ -172,7 +172,7 @@ describe('IdleTimeoutService', () => {
     httpMock.expectOne('/api/auth/refresh').flush({ token: token() });
     expect(sessionStorage.getItem('plotchain.auth.expiresAt')).toBe(String(now + 15 * MIN));
     advance(15 * MIN);
-    expect(router.navigate).toHaveBeenCalledWith(['/login'], { queryParams: { reason: 'idle' } });
+    expect(router.navigate).toHaveBeenCalledWith(['/login']);
     expect(sessionStorage.getItem('plotchain.auth.token')).toBeNull();
     discardPeriodicTasks();
   }));

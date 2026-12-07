@@ -66,7 +66,7 @@ export class IdleTimeoutService implements OnDestroy {
 
   // "Log out now" on the warning.
   logoutNow(): void {
-    this.endSession(this.auth.currentRealm(), false);
+    this.endSession(this.auth.currentRealm());
   }
 
   private activeRealm(): AuthRealm | null {
@@ -114,7 +114,7 @@ export class IdleTimeoutService implements OnDestroy {
     }
     const left = deadline - Date.now();
     if (left <= 0) {
-      this.endSession(realm, true);
+      this.endSession(realm);
     } else if (left <= WARNING_BEFORE_MS) {
       this.setWarning(Math.ceil(left / 1000));
     } else {
@@ -122,12 +122,11 @@ export class IdleTimeoutService implements OnDestroy {
     }
   }
 
-  private endSession(realm: AuthRealm, idle: boolean): void {
+  private endSession(realm: AuthRealm): void {
     this.setWarning(null);
     this.zone.run(() => {
       this.auth.logout(realm);
-      this.router.navigate([realm === 'admin' ? '/admin/login' : '/login'],
-        idle ? { queryParams: { reason: 'idle' } } : {});
+      this.router.navigate([realm === 'admin' ? '/admin/login' : '/login']);
     });
   }
 
