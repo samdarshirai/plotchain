@@ -21,8 +21,14 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: maven
-      - run: mvn -B test
+      # actions/cache (not setup-java's cache: maven) because it saves only after a successful job, so a run
+      # broken by Central's 429s can't pin a partial repository under the pom-hash key. Bump v2 to reset it.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: maven-v2-${{ hashFiles('backend/pom.xml') }}
+      # package (runs the tests too) so the shared Maven cache also holds the e2e job's jar/repackage plugins.
+      - run: mvn -B package
 
   frontend:
     runs-on: ubuntu-latest
@@ -62,7 +68,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: maven
+      # actions/cache (not setup-java's cache: maven) because it saves only after a successful job, so a run
+      # broken by Central's 429s can't pin a partial repository under the pom-hash key. Bump v2 to reset it.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: maven-v2-${{ hashFiles('backend/pom.xml') }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
