@@ -43,7 +43,8 @@ for (const width of [1280, 1366, 1440]) {
           associates: [{ id: 'a1', userId: 'VP00001', name: 'Associate With A Longer Display Name', phone: '9876543210', sponsorUserId: 'VP00002',
             position: 'L', status: 'ACTIVE', kycStatus: 'VERIFIED', role: 'ASSOCIATE', plotBuyer: true,
             loginPassword: 'Ab3dEf9hJk', transactionPassword: 'Xy7zQw2mNp', joinedAt: '2026-10-01T12:00:00Z' }],
-          page: 0, size: 20, totalElements: 1 } }));
+          // deletableIds renders the Delete button too, so the Actions cell carries all four buttons.
+          page: 0, size: 20, totalElements: 1, deletableIds: ['a1'] } }));
         await page.route('**/api/admin/kyc?*', r => r.fulfill({ json: {
           entries: [{ id: 'k1', userId: 'VP00001', name: 'Associate With A Longer Display Name', kycStatus: new URL(r.request().url()).searchParams.get('status') ?? 'PENDING',
             joinedAt: '2026-10-01T12:00:00Z' }],
@@ -51,6 +52,7 @@ for (const width of [1280, 1366, 1440]) {
         await page.route('**/api/admin/kyc/counts', r => r.fulfill({ json: { pending: 1, verified: 1, rejected: 1 } }));
         await page.goto(`/admin/settings/${screen}`, { waitUntil: 'networkidle' });
         await expect(page.locator(`.${screen} .editable-table tbody tr`)).toHaveCount(1);
+        if (screen === 'associate-directory') await expect(page.locator('.associate-directory__delete')).toHaveCount(1);
         await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
         const cramped = await page.locator(`.${screen} .editable-table tbody tr:first-child td`).evaluateAll(tds =>
           tds.map((td, i) => ({ i, w: td.clientWidth, over: td.scrollWidth - td.clientWidth }))
