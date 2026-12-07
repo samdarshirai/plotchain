@@ -2,6 +2,7 @@ import { formatIst } from '../../shared/utils/ist-date';
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { forkJoin } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { AuthService } from '../../auth/auth.service';
@@ -57,6 +58,7 @@ const VIEWS: DirectoryView[] = ['all', 'green', 'red', 'left', 'right', 'byDate'
 
       <p *ngIf="loadError" class="associate-directory__load-error">{{ 'admin.associateDirectory.loadError' | translate }}</p>
       <p *ngIf="actionError" class="associate-directory__action-error">{{ 'admin.associateDirectory.actionError' | translate }}</p>
+      <p *ngIf="deleteError" class="associate-directory__action-error">{{ deleteError }}</p>
       <p *ngIf="loginError" class="associate-directory__login-error">{{ 'admin.associateDirectory.loginError' | translate }}</p>
 
       <!-- Filter panel and table sit flush against each other (0 gap, table's border-top:none
@@ -131,6 +133,9 @@ const VIEWS: DirectoryView[] = ['all', 'green', 'red', 'left', 'right', 'byDate'
               <button type="button" class="associate-directory__recalculate" *ngIf="a.status === 'SUSPENDED'" (click)="reactivate(a.id)">
                 {{ 'admin.associateDirectory.reactivateAction' | translate }}
               </button>
+              <button type="button" class="associate-directory__recalculate associate-directory__delete" *ngIf="canDelete(a.id)" (click)="remove(a.id, a.userId, a.name)">
+                {{ 'admin.associateDirectory.deleteAction' | translate }}
+              </button>
             </ng-container>
           </div>
         </ng-template>
@@ -165,6 +170,8 @@ export class AssociateDirectoryComponent implements OnInit {
   editId: string | null = null;
   loadError = false;
   actionError = false;
+  deleteError: string | null = null;
+  private readonly isManager = this.authService.getRole() === 'MANAGER';
   loginError = false;
   recalculatingId: string | null = null;
   recalculatedId: string | null = null;
@@ -296,6 +303,23 @@ export class AssociateDirectoryComponent implements OnInit {
     this.associateDirectoryService.suspend(id).subscribe({
       next: () => { this.loadPage(); this.loadCounts(); },
       error: () => (this.actionError = true)
+    });
+  }
+
+  // Server lists the deletable rows (admin only); managers never see the button.
+  canDelete(id: string): boolean {
+    return !this.isManager && !!this.page?.deletableIds?.includes(id);
+  }
+
+  remove(id: string, userId: string, name: string): void {
+    if (!window.confirm(this.translate.instant('admin.associateDirectory.deleteConfirm', { name, userId }))) {
+      return;
+    }
+    this.deleteError = null;
+    this.associateDirectoryService.delete(id).subscribe({
+      next: () => { this.loadPage(); this.loadCounts(); },
+      error: (err: HttpErrorResponse) =>
+        (this.deleteError = (err.error as { error?: string } | null)?.error ?? this.translate.instant('admin.associateDirectory.deleteError'))
     });
   }
 

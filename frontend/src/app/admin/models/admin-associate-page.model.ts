@@ -5,6 +5,8 @@ export interface AdminAssociatePage {
   page: number;
   size: number;
   totalElements: number;
+  // Rows this admin may permanently delete (no business, nobody under them); empty for managers.
+  deletableIds?: string[];
 }
 
 export interface AdminAssociateFilters {

@@ -24,7 +24,7 @@ public class EPinEvent {
     @Column(name = "event_type", nullable = false)
     private EPinEventType eventType;
 
-    @Column(name = "actor_id", nullable = false)
+    @Column(name = "actor_id")
     private UUID actorId;
 
     @Column(name = "from_associate_id")

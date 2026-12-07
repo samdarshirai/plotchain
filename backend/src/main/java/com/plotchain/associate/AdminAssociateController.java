@@ -4,6 +4,7 @@ import com.plotchain.auth.AuthService;
 import com.plotchain.auth.LoginResponse;
 import com.plotchain.cycle.CycleService;
 import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import com.plotchain.adminuser.AdminUserController;
 import org.springframework.security.core.Authentication;
@@ -24,10 +25,12 @@ public class AdminAssociateController {
     private final AssociateBankDetailsService bankDetailsService;
     private final AssociateNomineeService nomineeService;
     private final CycleService cycleService;
+    private final AssociateDeletionService deletionService;
 
     public AdminAssociateController(AdminAssociateService adminAssociateService, AuthService authService,
         AssociateProfileService profileService, AssociateBankDetailsService bankDetailsService,
-        AssociateNomineeService nomineeService, CycleService cycleService) {
+        AssociateNomineeService nomineeService, CycleService cycleService, AssociateDeletionService deletionService) {
+        this.deletionService = deletionService;
         this.cycleService = cycleService;
         this.profileService = profileService;
         this.bankDetailsService = bankDetailsService;
@@ -48,11 +51,25 @@ public class AdminAssociateController {
         @RequestParam(defaultValue = "false") boolean newestFirst,
         @RequestParam(required = false) String leg,
         @RequestParam(defaultValue = "0") int page,
-        @RequestParam(defaultValue = "20") int size
+        @RequestParam(defaultValue = "20") int size,
+        Authentication auth
     ) {
         page = Math.max(page, 0);
         size = Math.min(size, 100);
-        return adminAssociateService.list(search, rank, kycStatus, excludeKycStatus, status, joinedFrom, joinedTo, newestFirst, leg, page, size);
+        AdminAssociatePageResponse result = adminAssociateService.list(search, rank, kycStatus, excludeKycStatus, status, joinedFrom, joinedTo, newestFirst, leg, page, size);
+        if (auth == null || AdminUserController.actorRole(auth) != AssociateRole.ADMIN) {
+            return result;
+        }
+        return result.withDeletableIds(deletionService.deletable(
+            result.associates().stream().map(AdminAssociateSummaryResponse::id).toList()));
+    }
+
+    // Permanent delete of an associate with no business and nobody under them (ADMIN only, not MANAGER).
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('ADMIN')")
+    public ResponseEntity<Void> delete(@PathVariable UUID id, @AuthenticationPrincipal UUID actorId, Authentication auth) {
+        deletionService.delete(id, actorId, AdminUserController.actorRole(auth));
+        return ResponseEntity.noContent().build();
     }
 
     // View Associate Downline (admin): any associate's downline; blank rootUserId = whole company.

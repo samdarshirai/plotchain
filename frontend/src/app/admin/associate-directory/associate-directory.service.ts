@@ -36,6 +36,10 @@ export class AssociateDirectoryService {
     return this.http.post<AdminAssociateDetail>(`/api/admin/associates/${id}/suspend`, {});
   }
 
+  delete(id: string): Observable<void> {
+    return this.http.delete<void>(`/api/admin/associates/${id}`);
+  }
+
   recalculate(id: string): Observable<AdminAssociateDetail> {
     return this.http.post<AdminAssociateDetail>(`/api/admin/associates/${id}/recalculate`, {});
   }

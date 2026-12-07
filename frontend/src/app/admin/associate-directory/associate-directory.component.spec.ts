@@ -85,6 +85,45 @@ describe('AssociateDirectoryComponent', () => {
 
   });
 
+  function flushDeletable(ids: string[]): void {
+    fixture.componentInstance.loadPage();
+    httpMock.expectOne('/api/admin/associates?page=0&size=100')
+      .flush({ associates: [{ id: 'a1', userId: 'VP00001', name: 'Jane', designation: null, kycStatus: 'PENDING', status: 'ACTIVE', joinedAt: '2026-01-01T00:00:00Z', sponsorUserId: 'VP00000', position: 'L', lastActiveAt: null, role: 'ASSOCIATE' }], page: 0, size: 20, totalElements: 1, deletableIds: ids });
+    fixture.detectChanges();
+  }
+
+  it('shows Delete only on rows the server marks deletable', () => {
+    flushDeletable([]);
+    expect(fixture.nativeElement.querySelector('.associate-directory__delete')).toBeNull();
+    flushDeletable(['a1']);
+    expect(fixture.nativeElement.querySelector('.associate-directory__delete')).not.toBeNull();
+  });
+
+  it('deletes after confirm and reloads the page', () => {
+    spyOn(window, 'confirm').and.returnValue(true);
+    fixture.componentInstance.remove('a1', 'VP00001', 'Jane');
+
+    const req = httpMock.expectOne('/api/admin/associates/a1');
+    expect(req.request.method).toBe('DELETE');
+    req.flush(null, { status: 204, statusText: 'No Content' });
+    httpMock.expectOne('/api/admin/associates?page=0&size=100').flush({ associates: [], page: 0, size: 20, totalElements: 0 });
+    flushCounts(httpMock);
+  });
+
+  it('does nothing when the confirm is cancelled', () => {
+    spyOn(window, 'confirm').and.returnValue(false);
+    fixture.componentInstance.remove('a1', 'VP00001', 'Jane');
+    httpMock.expectNone('/api/admin/associates/a1');
+  });
+
+  it('shows the server reason when delete is refused', () => {
+    spyOn(window, 'confirm').and.returnValue(true);
+    fixture.componentInstance.remove('a1', 'VP00001', 'Jane');
+    httpMock.expectOne('/api/admin/associates/a1')
+      .flush({ error: 'VP00001 cannot be deleted: has a sale' }, { status: 409, statusText: 'Conflict' });
+    expect(fixture.componentInstance.deleteError).toBe('VP00001 cannot be deleted: has a sale');
+  });
+
   it('shows a load error when the page reload fails, without silently doing nothing', () => {
     fixture.componentInstance.loadPage();
 

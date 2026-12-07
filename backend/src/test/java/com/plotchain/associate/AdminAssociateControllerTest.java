@@ -34,6 +34,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -58,6 +59,7 @@ class AdminAssociateControllerTest {
     @MockBean CycleService cycleService;
     @MockBean AssociateBankDetailsRepository bankDetailsRepository;
     @MockBean AssociateNomineeRepository nomineeRepository;
+    @MockBean AssociateDeletionService deletionService;
 
     private static final UUID ASSOCIATE_ID = UUID.randomUUID();
     private final RankTier rank = new RankTier(UUID.randomUUID(), "Sales Associate", 1, BigDecimal.valueOf(5000));
@@ -148,6 +150,41 @@ class AdminAssociateControllerTest {
                 .header("Authorization", "Bearer " + tokenFor(AssociateRole.ADMIN)))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.status").value("SUSPENDED"));
+    }
+
+    @Test
+    void deleteReturns204ForAnAdmin() throws Exception {
+        mockMvc.perform(delete("/api/admin/associates/" + ASSOCIATE_ID)
+                .header("Authorization", "Bearer " + tokenFor(AssociateRole.ADMIN)))
+            .andExpect(status().isNoContent());
+        verify(deletionService).delete(eq(ASSOCIATE_ID), any(), eq(AssociateRole.ADMIN));
+    }
+
+    @Test
+    void deletePassesManagerRoleSoTheServiceRefuses() throws Exception {
+        mockMvc.perform(delete("/api/admin/associates/" + ASSOCIATE_ID)
+                .header("Authorization", "Bearer " + tokenFor(AssociateRole.MANAGER)))
+            .andExpect(status().isNoContent());
+        verify(deletionService).delete(eq(ASSOCIATE_ID), any(), eq(AssociateRole.MANAGER));
+    }
+
+    @Test
+    void deleteBlockedReturns409WithReason() throws Exception {
+        org.mockito.Mockito.doThrow(new com.plotchain.adminuser.AdminUserException(
+                org.springframework.http.HttpStatus.CONFLICT, "VP00001 cannot be deleted: has a sale"))
+            .when(deletionService).delete(eq(ASSOCIATE_ID), any(), any());
+        mockMvc.perform(delete("/api/admin/associates/" + ASSOCIATE_ID)
+                .header("Authorization", "Bearer " + tokenFor(AssociateRole.ADMIN)))
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.error").value("VP00001 cannot be deleted: has a sale"));
+    }
+
+    @Test
+    void deleteIsForbiddenForAnAssociateToken() throws Exception {
+        mockMvc.perform(delete("/api/admin/associates/" + ASSOCIATE_ID)
+                .header("Authorization", "Bearer " + tokenFor(AssociateRole.ASSOCIATE)))
+            .andExpect(status().isForbidden());
+        verify(deletionService, never()).delete(any(), any(), any());
     }
 
     @Test
