@@ -585,6 +585,13 @@
   &:disabled { opacity: 0.6; cursor: default; }
 }
 
+// Delete stands out from the outline actions: solid gold, dark text (white on this gold is too faint at 11px).
+.associate-directory__delete {
+  border-color: var(--status-warning);
+  background: var(--status-warning);
+  color: var(--ink);
+}
+
 @media (max-width: 767px) {
   .associate-directory__login,
   .associate-directory__recalculate { flex: 1; }
