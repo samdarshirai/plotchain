@@ -185,6 +185,16 @@ describe('PaymentsKycStepComponent', () => {
     expect(component.strictnessOptions.map(o => o.value)).toEqual(['STRICT', 'RELAXED']);
   });
 
+  it('does not show any credentials setup or change-credentials control', () => {
+    flushInitialLoads();
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+
+    expect(el.querySelector('.payments-kyc-step__credentials')).toBeNull();
+    expect(el.querySelector('.payments-kyc-step__credentials-link')).toBeNull();
+    expect(el.querySelector('input[type="password"]')).toBeNull();
+  });
+
   it('the "Save credentials" action does not fire on an unrelated gateway autosave', fakeAsync(() => {
     flushInitialLoads();
     const component = fixture.componentInstance;

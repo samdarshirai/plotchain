@@ -111,29 +111,6 @@ const RENDERED_PAYOUT_FIELD_ERROR_KEYS = ['bankName', 'accountHolder', 'accountN
           </button>
         </div>
 
-        <div class="payments-kyc-step__credentials">
-          <p class="payments-kyc-step__hint" *ngIf="!credentialsConfigured">
-            {{ 'setup.paymentsKyc.credentialsRequiredHint' | translate }}
-          </p>
-          <div class="payments-kyc-step__credentials-status" *ngIf="!showCredentialsInput">
-            <span>
-              {{ (credentialsConfigured ? 'setup.paymentsKyc.credentialsConfigured' : 'setup.paymentsKyc.credentialsNotConfigured') | translate }}
-            </span>
-            <button type="button" class="payments-kyc-step__credentials-link" (click)="revealCredentialsInput()">
-              {{ 'setup.paymentsKyc.changeCredentialsLabel' | translate }}
-            </button>
-          </div>
-          <div class="payments-kyc-step__credentials-edit" *ngIf="showCredentialsInput">
-            <input type="password" [value]="credentialsInputValue" (input)="credentialsInputValue = $any($event.target).value" />
-            <button type="button" class="payments-kyc-step__credentials-link" (click)="saveCredentials()">
-              {{ 'setup.paymentsKyc.saveCredentialsLabel' | translate }}
-            </button>
-          </div>
-          <app-field-error [message]="credentialsSubmitError ?? undefined"></app-field-error>
-          <div class="payments-kyc-step__saved" *ngIf="credentialsSavedJustNow">
-            {{ 'setup.paymentsKyc.savedIndicator' | translate }}
-          </div>
-        </div>
 
         <app-inline-banner *ngIf="paymentSubmitError" tone="danger">{{ paymentSubmitError }}</app-inline-banner>
         <div class="payments-kyc-step__saved" *ngIf="paymentSavedJustNow">
