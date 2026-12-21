@@ -1436,7 +1436,7 @@
     },
     "invoicePayments": {
       "eyebrow": "Invoice", "title": "Payment Details", "subtitle": "Review advance loan repayments received from associates and print receipts.",
-      "filterFrom": "From", "filterTo": "To", "search": "Search", "searchPlaceholder": "Search by Buyer Id, name or mobile", "apply": "Apply",
+      "filterFrom": "From", "filterTo": "To", "filterCycle": "Cycle", "allCycles": "All cycles", "search": "Search", "searchPlaceholder": "Search by Buyer Id, name or mobile", "apply": "Apply",
       "columnSNo": "S No", "paymentDate": "Payment Date", "associateId": "Buyer Id", "associateName": "Buyer Name", "mobileNo": "Mobile No",
       "paymentType": "Payment Type", "receiptNo": "Receipt No", "amount": "Amount", "payMode": "Payment Mode", "bankName": "Bank Name", "txnNo": "TXN No", "print": "Print",
       "paymentTypeLoanRepayment": "Loan Repayment", "printAction": "Print", "emptyState": "No payments for these filters.", "loadError": "Could not load payments.",

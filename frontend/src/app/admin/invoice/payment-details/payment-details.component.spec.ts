@@ -10,11 +10,15 @@ describe('PaymentDetailsComponent', () => {
   const row = { id: 'r1', loanId: 'l1', receiptNo: 'RCP-000001', paymentDate: '2026-10-02', associateId: 'a1', associateUserId: 'VP00001',
     associateName: 'Asha', associatePhone: '9999999999', amount: 250, payMode: 'UPI', bankName: 'HDFC', txnNo: 'T1' };
 
+  const cycle = { id: 'c1', periodStart: '2026-10-01', periodEnd: '2026-10-15', status: 'CLOSED' };
+  const openCycle = { id: 'c2', periodStart: '2026-10-16', periodEnd: null, status: 'OPEN' };
+
   beforeEach(() => {
     TestBed.configureTestingModule({ imports: [PaymentDetailsComponent, HttpClientTestingModule, TranslateModule.forRoot()], providers: [provideRouter([])] });
     fixture = TestBed.createComponent(PaymentDetailsComponent);
     httpMock = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
+    httpMock.expectOne(r => r.url === '/api/admin/cycles').flush({ cycles: [cycle, openCycle], page: 0, size: 100, totalElements: 2 });
     httpMock.expectOne(r => r.url === '/api/admin/loan-repayments').flush([row]);
     fixture.detectChanges();
   });
@@ -89,5 +93,31 @@ describe('PaymentDetailsComponent', () => {
     expect(amountCell(0).className).not.toContain('editable-table__cell--fit');
     expect(amountCell(1).classList).toContain('editable-table__cell--fit-md');
     expect(amountCell(2).classList).toContain('editable-table__cell--fit-sm');
+  });
+
+  it('showsACycleFilterInTheFilterRowWithAllCyclesAndEveryCycle', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const select = el.querySelector('form.invoice-payments__filters .invoice-payments__field select') as HTMLSelectElement;
+    expect(select).not.toBeNull();
+    expect(Array.from(select.options).map(o => o.value)).toEqual(['', 'c1', 'c2']);
+    expect(select.options[1].textContent).toContain('Oct 1, 2026');
+  });
+
+  it('selectingACycleRefetchesWithThatCycleId', () => {
+    const select = (fixture.nativeElement as HTMLElement).querySelector('#invoice-payments-cycle') as HTMLSelectElement;
+    select.value = 'c1';
+    select.dispatchEvent(new Event('input'));
+    select.dispatchEvent(new Event('change'));
+    const req = httpMock.expectOne(r => r.url === '/api/admin/loan-repayments');
+    expect(req.request.params.get('cycleId')).toBe('c1');
+    req.flush([{ ...row, receiptNo: 'IN-CYCLE' }]);
+    expect(fixture.componentInstance.rows.map(r => r.receiptNo)).toEqual(['IN-CYCLE']);
+  });
+
+  it('noCycleSelectedSendsNoCycleIdParam', () => {
+    fixture.componentInstance.apply();
+    const req = httpMock.expectOne(r => r.url === '/api/admin/loan-repayments');
+    expect(req.request.params.has('cycleId')).toBeFalse();
+    req.flush([]);
   });
 });

@@ -6409,7 +6409,8 @@ app-tree-node-card {
     margin-bottom: 6px;
   }
 
-  input {
+  input,
+  select {
     width: 100%;
     padding: 9px 12px;
     border: 1px solid var(--border-subtle);

@@ -197,6 +197,16 @@ class AdvanceLoanServiceTest {
         verify(repayments).search(any(), any(), eq("%\\%%"));
     }
 
+    @Test
+    void repaymentsWithCycleUseTheCycleQueryAndWithoutItTheSearchQuery() {
+        UUID cycleId = UUID.randomUUID();
+        when(repayments.searchInCycle(eq(cycleId), any(), any(), eq("%"))).thenReturn(List.of());
+        service.repayments(null, null, null, cycleId);
+        verify(repayments).searchInCycle(eq(cycleId), any(), any(), eq("%"));
+        service.repayments(null, null, null, null);
+        verify(repayments).search(any(), any(), eq("%"));
+    }
+
     private LoanRepayment repayment(UUID loanId, String amount) {
         return new LoanRepayment(UUID.randomUUID(), loanId, "RCP-000001", LocalDate.of(2026, 10, 2), new BigDecimal(amount),
             PayMode.UPI, null, null);
