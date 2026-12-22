@@ -29,6 +29,7 @@ import { TableToolsComponent } from '../../../shared/components/table-tools/tabl
       </div>
 
       <app-inline-banner *ngIf="loadError" tone="danger" [dismissible]="true" (dismissed)="loadError = false">{{ 'admin.invoicePayments.loadError' | translate }}</app-inline-banner>
+      <app-inline-banner *ngIf="cyclesError" tone="danger" [dismissible]="true" (dismissed)="cyclesError = false">{{ 'admin.invoicePayments.cyclesError' | translate }}</app-inline-banner>
       <app-inline-banner *ngIf="filterError" tone="danger">{{ 'admin.invoicePayments.filterError' | translate }}</app-inline-banner>
 
       <form class="card invoice-payments__filters" [formGroup]="filters" (ngSubmit)="apply()">
@@ -112,6 +113,8 @@ export class PaymentDetailsComponent implements OnInit {
     return this.rows.reduce((acc, r) => acc + r.amount, 0);
   }
   loadError = false;
+  // Separate from loadError, which every payments reload clears.
+  cyclesError = false;
   filterError = false;
   filters = this.fb.nonNullable.group({ from: [''], to: [''], q: [''], cycleId: [''] });
 
@@ -121,7 +124,7 @@ export class PaymentDetailsComponent implements OnInit {
       switchMap(() => this.service.repayments(this.filters.getRawValue()).pipe(catchError(() => { this.loadError = true; return of(null); }))),
       takeUntilDestroyed(this.destroyRef)
     ).subscribe(items => { if (items) { this.rows = items; } });
-    this.cycleService.list('', 0, 100).subscribe({ next: r => (this.cycles = r.cycles), error: () => undefined });
+    this.cycleService.list('', 0, 100).subscribe({ next: r => (this.cycles = r.cycles), error: () => (this.cyclesError = true) });
     this.load();
   }
 

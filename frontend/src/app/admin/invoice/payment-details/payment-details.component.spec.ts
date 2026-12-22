@@ -128,4 +128,30 @@ describe('PaymentDetailsComponent', () => {
     expect(req.request.params.has('cycleId')).toBeFalse();
     req.flush([]);
   });
+
+  it('showsNoCycleErrorWhenTheCyclesLoad', () => {
+    expect((fixture.nativeElement as HTMLElement).querySelector('app-inline-banner')).toBeNull();
+  });
+
+  it('tellsTheAdminWhenTheCycleListFailsToLoadAndKeepsThePaymentsUsable', () => {
+    const failed = TestBed.createComponent(PaymentDetailsComponent);
+    failed.detectChanges();
+    httpMock.expectOne(r => r.url === '/api/admin/cycles').flush('boom', { status: 500, statusText: 'Server Error' });
+    httpMock.expectOne(r => r.url === '/api/admin/loan-repayments').flush([row]);
+    failed.detectChanges();
+    const el = failed.nativeElement as HTMLElement;
+    const banner = () => el.querySelector('.inline-banner--danger');
+    expect(banner()?.textContent).toContain('admin.invoicePayments.cyclesError');
+    expect(el.textContent).toContain('RCP-000001');
+
+    // Reloading the payments doesn't hide it: the cycle list is still missing.
+    failed.componentInstance.apply();
+    httpMock.expectOne(r => r.url === '/api/admin/loan-repayments').flush([row]);
+    failed.detectChanges();
+    expect(banner()?.textContent).toContain('admin.invoicePayments.cyclesError');
+
+    el.querySelector<HTMLButtonElement>('.inline-banner__dismiss')!.click();
+    failed.detectChanges();
+    expect(banner()).toBeNull();
+  });
 });

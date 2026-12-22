@@ -1439,7 +1439,7 @@
       "filterFrom": "From", "filterTo": "To", "filterCycle": "Cycle", "allCycles": "All cycles", "search": "Search", "searchPlaceholder": "Search by Buyer Id, name or mobile", "apply": "Apply",
       "columnSNo": "S No", "paymentDate": "Payment Date", "associateId": "Buyer Id", "associateName": "Buyer Name", "mobileNo": "Mobile No",
       "paymentType": "Payment Type", "receiptNo": "Receipt No", "amount": "Amount", "payMode": "Payment Mode", "bankName": "Bank Name", "txnNo": "TXN No", "print": "Print",
-      "paymentTypeLoanRepayment": "Loan Repayment", "printAction": "Print", "emptyState": "No payments for these filters.", "loadError": "Could not load payments.",
+      "paymentTypeLoanRepayment": "Loan Repayment", "printAction": "Print", "emptyState": "No payments for these filters.", "loadError": "Could not load payments.", "cyclesError": "Could not load cycles. Reload the page to filter by cycle.",
       "filterError": "The From date cannot be after the To date.",
       "payModes": { "CASH": "Cash", "CHEQUE": "Cheque", "DD": "Demand Draft", "UPI": "UPI", "BANK_TRANSFER": "Bank Transfer" }
     },
