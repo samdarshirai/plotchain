@@ -56,8 +56,9 @@ public class AdvanceLoanController {
     public List<LoanRepaymentResponse> repayments(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
-            @RequestParam(required = false) String q) {
-        return service.repayments(from, to, q);
+            @RequestParam(required = false) String q,
+            @RequestParam(required = false) UUID cycleId) {
+        return service.repayments(from, to, q, cycleId);
     }
 
     @GetMapping("/loan-repayments/{id}")

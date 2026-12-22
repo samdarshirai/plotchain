@@ -6399,7 +6399,8 @@ app-tree-node-card {
 
 .invoice-payments__field {
   min-width: 0;
-  flex: 1 1 180px;
+  // Small enough that all four fields and Apply stay on one row from 1280px up.
+  flex: 1 1 136px;
 
   label {
     font-size: 12.5px;
@@ -6409,8 +6410,11 @@ app-tree-node-card {
     margin-bottom: 6px;
   }
 
-  input {
+  input,
+  select {
     width: 100%;
+    // Browsers size date, select and search boxes differently; one height keeps the row aligned.
+    height: 44px;
     padding: 9px 12px;
     border: 1px solid var(--border-subtle);
     border-radius: 3px;
@@ -6420,7 +6424,15 @@ app-tree-node-card {
   }
 }
 
-.invoice-payments__field--wide { flex: 2 1 280px; }
+// Fixed width that shows a full "Nov 30, 2026 – Dec 15, 2026" period; the left indent stays like the other fields.
+.invoice-payments__field--cycle {
+  flex: 0 0 248px;
+
+  select { padding-right: 4px; }
+}
+
+// Search takes most of the spare room: a clipped placeholder hint matters less than a clipped value.
+.invoice-payments__field--wide { flex: 4 1 136px; }
 
 // Same as `.card:has(> app-editable-table)` above: the table runs edge to edge inside its card (this one is a plain <table>).
 .invoice-payments__table-card {

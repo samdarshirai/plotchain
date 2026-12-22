@@ -98,8 +98,18 @@ public class AdvanceLoanService {
 
     @Transactional(readOnly = true)
     public List<LoanRepaymentResponse> repayments(LocalDate from, LocalDate to, String q) {
+        return repayments(from, to, q, null);
+    }
+
+    // cycleId (optional): only payments dated inside that cycle's period.
+    @Transactional(readOnly = true)
+    public List<LoanRepaymentResponse> repayments(LocalDate from, LocalDate to, String q, UUID cycleId) {
         checkRange(from, to);
-        List<LoanRepayment> rows = repayments.search(from == null ? MIN_DATE : from, to == null ? MAX_DATE : to, likePattern(q));
+        LocalDate f = from == null ? MIN_DATE : from;
+        LocalDate t = to == null ? MAX_DATE : to;
+        List<LoanRepayment> rows = cycleId == null
+            ? repayments.search(f, t, likePattern(q))
+            : repayments.searchInCycle(cycleId, f, t, likePattern(q));
         return rows.stream().map(this::toResponse).toList();
     }
 

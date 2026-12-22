@@ -63,7 +63,7 @@ export class InvoiceService {
     return this.http.post<RepaymentRow>(`/api/admin/advance-loans/${loanId}/repayments`, b);
   }
 
-  repayments(f: { from?: string; to?: string; q?: string }): Observable<RepaymentRow[]> {
+  repayments(f: { from?: string; to?: string; q?: string; cycleId?: string }): Observable<RepaymentRow[]> {
     return this.http.get<RepaymentRow[]>('/api/admin/loan-repayments', { params: params(f) });
   }
 

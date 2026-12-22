@@ -1345,10 +1345,10 @@
     },
     "invoicePayments": {
       "eyebrow": "इनवॉइस", "title": "भुगतान विवरण", "subtitle": "एसोसिएट्स से प्राप्त अग्रिम ऋण की किस्तें देखें और रसीदें प्रिंट करें।",
-      "filterFrom": "से", "filterTo": "तक", "search": "खोजें", "searchPlaceholder": "खरीदार आईडी, नाम या मोबाइल से खोजें", "apply": "लागू करें",
+      "filterFrom": "से", "filterTo": "तक", "filterCycle": "साइकिल", "allCycles": "सभी साइकिल", "search": "खोजें", "searchPlaceholder": "खरीदार आईडी, नाम या मोबाइल से खोजें", "apply": "लागू करें",
       "columnSNo": "क्र.सं.", "paymentDate": "भुगतान तिथि", "associateId": "खरीदार आईडी", "associateName": "खरीदार का नाम", "mobileNo": "मोबाइल नंबर",
       "paymentType": "भुगतान प्रकार", "receiptNo": "रसीद संख्या", "amount": "राशि", "payMode": "भुगतान माध्यम", "bankName": "बैंक का नाम", "txnNo": "लेन-देन संख्या", "print": "प्रिंट",
-      "paymentTypeLoanRepayment": "ऋण वापसी", "printAction": "प्रिंट", "emptyState": "इन फ़िल्टर के लिए कोई भुगतान नहीं।", "loadError": "भुगतान लोड नहीं हो सके।",
+      "paymentTypeLoanRepayment": "ऋण वापसी", "printAction": "प्रिंट", "emptyState": "इन फ़िल्टर के लिए कोई भुगतान नहीं।", "loadError": "भुगतान लोड नहीं हो सके।", "cyclesError": "साइकिल लोड नहीं हो सके। साइकिल से फ़िल्टर करने के लिए पेज फिर से लोड करें।",
       "filterError": "शुरू की तिथि अंतिम तिथि के बाद की नहीं हो सकती।",
       "payModes": { "CASH": "नकद", "CHEQUE": "चेक", "DD": "डिमांड ड्राफ्ट", "UPI": "यूपीआई", "BANK_TRANSFER": "बैंक ट्रांसफर" }
     },

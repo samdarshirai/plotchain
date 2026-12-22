@@ -34,4 +34,16 @@ public interface LoanRepaymentRepository extends JpaRepository<LoanRepayment, UU
         order by r.paymentDate desc, r.createdAt desc
         """)
     List<LoanRepayment> search(@Param("from") LocalDate from, @Param("to") LocalDate to, @Param("q") String q);
+
+    // Same as search, limited to payments dated inside the cycle's period (null periodEnd = open-ended).
+    // An unknown cycle id matches nothing.
+    @Query("""
+        select r from LoanRepayment r, AdvanceLoan l, Associate a, com.plotchain.cycle.Cycle c
+        where r.loanId = l.id and l.associateId = a.id and c.id = :cycleId
+          and r.paymentDate >= c.periodStart and (c.periodEnd is null or r.paymentDate <= c.periodEnd)
+          and r.paymentDate between :from and :to
+          and (lower(a.userId) like :q escape '\\' or lower(a.name) like :q escape '\\' or a.phone like :q escape '\\')
+        order by r.paymentDate desc, r.createdAt desc
+        """)
+    List<LoanRepayment> searchInCycle(@Param("cycleId") UUID cycleId, @Param("from") LocalDate from, @Param("to") LocalDate to, @Param("q") String q);
 }
