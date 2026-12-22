@@ -103,6 +103,14 @@ describe('PaymentDetailsComponent', () => {
     expect(select.options[1].textContent).toContain('Oct 1, 2026');
   });
 
+  it('givesTheCycleFilterTheSameBoxHeightAndLeftIndentAsTheOtherFilters', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const controls = Array.from(el.querySelectorAll<HTMLElement>('.invoice-payments__field input, .invoice-payments__field select'));
+    expect(controls.length).toBe(4);
+    expect(new Set(controls.map(c => c.offsetHeight))).toEqual(new Set([44]));
+    expect(new Set(controls.map(c => getComputedStyle(c).paddingLeft))).toEqual(new Set(['12px']));
+  });
+
   it('selectingACycleRefetchesWithThatCycleId', () => {
     const select = (fixture.nativeElement as HTMLElement).querySelector('#invoice-payments-cycle') as HTMLSelectElement;
     select.value = 'c1';

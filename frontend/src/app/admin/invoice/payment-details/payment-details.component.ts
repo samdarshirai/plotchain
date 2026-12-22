@@ -40,7 +40,7 @@ import { TableToolsComponent } from '../../../shared/components/table-tools/tabl
           <label>{{ 'admin.invoicePayments.filterTo' | translate }}</label>
           <input type="date" formControlName="to" />
         </div>
-        <div class="invoice-payments__field">
+        <div class="invoice-payments__field invoice-payments__field--cycle">
           <label for="invoice-payments-cycle">{{ 'admin.invoicePayments.filterCycle' | translate }}</label>
           <select id="invoice-payments-cycle" formControlName="cycleId" (change)="apply()">
             <option value="">{{ 'admin.invoicePayments.allCycles' | translate }}</option>
