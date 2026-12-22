@@ -1,0 +1,30 @@
+name: factory-intake
+
+# Copy this file into each target repo (for example plotchain). It only
+# wakes the factory; all real work runs in the dark-factory repo.
+#
+# Needs one secret in the target repo, FACTORY_WAKE_TOKEN: a fine-grained
+# token limited to the dark-factory repo with "Actions: read and write" and
+# nothing else. It can start the factory workflow and cannot change any code.
+#
+# For a repo other than Plotchain, change target=plotchain below to the name of
+# this repo's file in config/targets, without .json.
+on:
+  issues:
+    types: [labeled, reopened]
+
+permissions: {}
+
+jobs:
+  wake:
+    if: >-
+      github.event.action == 'reopened' ||
+      github.event.label.name == 'factory' ||
+      github.event.label.name == 'approved'
+    runs-on: ubuntu-latest
+    steps:
+      # --ref names the branch so gh does not look up the default branch, which this token cannot do.
+      - name: Wake the factory
+        env:
+          GH_TOKEN: ${{ secrets.FACTORY_WAKE_TOKEN }}
+        run: gh workflow run factory.yml --repo samdarshirai/dark-factory --ref main -f target=plotchain
