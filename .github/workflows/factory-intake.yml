@@ -23,7 +23,8 @@ jobs:
       github.event.label.name == 'approved'
     runs-on: ubuntu-latest
     steps:
+      # --ref names the branch so gh does not look up the default branch, which this token cannot do.
       - name: Wake the factory
         env:
           GH_TOKEN: ${{ secrets.FACTORY_WAKE_TOKEN }}
-        run: gh workflow run factory.yml --repo samdarshirai/dark-factory -f target=plotchain
+        run: gh workflow run factory.yml --repo samdarshirai/dark-factory --ref main -f target=plotchain
